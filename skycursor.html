@@ -265,6 +265,12 @@ details.more .txt{margin:6px 0 10px}
       <a id="apkBtnPaired" class="btn secondary" href="https://github.com/yslove0111-oss/bat-sonar/releases/download/skycursor-v1.5.1/skycursor-debug-v1.5.1.apk" download>📥 APK 다운로드</a>
     </div>
 
+    <details class="more" id="promptCodeBox">
+      <summary>🔑 프롬프트에 넣을 새 6자리 코드 (선택)</summary>
+      <p class="note">페어링 코드는 1회용이라 지금 연결에 쓴 코드는 이미 사용되었습니다. 앱 화면에 새로 표시된 6자리 코드를 넣고 <b>🤖 챗봇 프롬프트 복사</b> 를 누르면 1탭 링크가 바로 동작합니다. 비워 두면 마지막으로 쓴 코드가 들어갑니다.</p>
+      <input id="promptCodeInput" class="txt" type="text" inputmode="numeric" maxlength="6" placeholder="새 6자리 코드 (선택)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="프롬프트용 새 6자리 코드">
+    </details>
+
     <div class="modes" role="tablist" aria-label="조작 모드">
       <button id="modeChat" class="mode on" type="button" role="tab" aria-selected="true">💬 채팅 명령</button>
       <button id="modePad" class="mode" type="button" role="tab" aria-selected="false">🖱️ 화면 패드</button>
@@ -373,7 +379,7 @@ details.more .txt{margin:6px 0 10px}
     urlInput: $('urlInput'),
     codeInput: $('codeInput'), pairBtn: $('pairBtn'), pairMsg: $('pairMsg'),
     tokenInput: $('tokenInput'), tokenBtn: $('tokenBtn'),
-    copyPromptBtn: $('copyPromptBtn'),
+    copyPromptBtn: $('copyPromptBtn'), promptCodeInput: $('promptCodeInput'),
     stDevice: $('stDevice'), stAcc: $('stAcc'), stCursor: $('stCursor'),
     logoutBtn: $('logoutBtn'),
     modeChat: $('modeChat'), modePad: $('modePad'),
@@ -801,9 +807,15 @@ details.more .txt{margin:6px 0 10px}
 
   // ------------------------------------------------------------------ 🤖 chatbot prompt copy (paired UI)
 
+  function freshPromptCode() {
+    var raw = '';
+    try { raw = String((el.promptCodeInput && el.promptCodeInput.value) || '').replace(/[^0-9]/g, '').slice(0, 6); } catch (e) { raw = ''; }
+    return raw.length === 6 ? raw : '';
+  }
+
   function buildChatPrompt() {
     var base = state.base;
-    var code = state.code || '______';
+    var code = freshPromptCode() || state.code || '______';
     var link = SITE_URL + '#url=' + encodeURIComponent(base) + '&code=' + code;
     var lines = [];
     lines.push('원클릭 자동 연결 링크(휴대폰 브라우저에서 열면 코드 입력 없이 바로 연결 · 공식 고정 웹사이트 · Termux 불필요): ' + link);
@@ -843,13 +855,16 @@ details.more .txt{margin:6px 0 10px}
 
   el.copyPromptBtn.addEventListener('click', function () {
     if (!state.base || !state.token) { toast('먼저 휴대폰과 연결해 주세요.', true); return; }
+    var fresh = freshPromptCode();
     var prompt = buildChatPrompt();
     copyText(prompt).then(function (ok) {
       if (ok) {
-        if (!state.code) {
+        if (fresh) {
+          toast('새 코드 ' + fresh + ' 로 챗봇 프롬프트를 복사했습니다 — 챗봇에 붙여넣으면 1탭으로 바로 연결됩니다.');
+        } else if (!state.code) {
           toast('챗봇 프롬프트를 복사했습니다 — 링크의 ______ 자리에 앱 화면의 6자리 코드를 넣어 주세요.', false);
         } else {
-          toast('챗봇 프롬프트를 복사했습니다. (코드는 1회용 — 만료됐다면 앱의 새 코드로 바꿔 주세요)');
+          toast('챗봇 프롬프트를 복사했습니다. (코드는 1회용 — 앱 화면의 새 코드를 🔑 칸에 넣고 다시 복사하면 바로 동작합니다)');
         }
       } else {
         toast('클립보드를 사용할 수 없습니다.', true);
