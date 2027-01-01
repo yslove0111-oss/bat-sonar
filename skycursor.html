@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050b1a">
+<meta name="robots" content="noindex,nofollow">
+<title>SkyCursor 공식 웹 리모컨 · v1.5.1</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;min-height:100dvh;
+  background:radial-gradient(1100px 620px at 50% -12%,#123059 0%,#0a1730 46%,#050b1a 100%);
+  background-color:#050b1a;background-attachment:fixed;
+  color:#eaf8ff;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  font-size:15px;line-height:1.45;
+  padding:calc(12px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:460px;margin:0 auto}
+[hidden]{display:none!important}
+button{font-family:inherit}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:36px;height:36px;flex:0 0 auto;border-radius:12px;background:linear-gradient(160deg,#10294b,#0a1730);border:1px solid rgba(103,232,249,.38);padding:7px;filter:drop-shadow(0 0 8px rgba(34,211,238,.4))}
+.mark path{fill:#67e8f9}
+.brand h1{margin:0;font-size:18px;letter-spacing:.04em;line-height:1.2}
+.brand p{margin:1px 0 0;font-size:11px;color:#6f8ba6;letter-spacing:.02em}
+.topright{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{flex:0 0 auto;font-size:12px;font-weight:800;white-space:nowrap;padding:6px 11px;border-radius:999px;border:1px solid rgba(124,147,172,.4);background:rgba(12,26,48,.78);color:#9fbed8}
+.pill.on{color:#4ade80;border-color:rgba(74,222,128,.5)}
+.pill.busy{color:#67e8f9;border-color:rgba(103,232,249,.55)}
+.pill.bad{color:#f87171;border-color:rgba(248,113,113,.55)}
+a.pill{text-decoration:none}
+.pill.dlpill{color:#04121f;background:linear-gradient(180deg,#7deefb,#22d3ee);border-color:transparent;box-shadow:0 4px 14px rgba(34,211,238,.28)}
+
+/* ---------- cards ---------- */
+.card{
+  background:linear-gradient(165deg,rgba(22,43,79,.86),rgba(8,19,39,.74));
+  border:1px solid rgba(69,200,240,.2);
+  border-radius:20px;padding:16px;margin-top:12px;
+  box-shadow:0 14px 34px rgba(2,8,20,.45),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.title{margin:0 0 8px;font-size:16px;font-weight:800;letter-spacing:.01em}
+.note{margin:0 0 10px;font-size:13px;color:#9fbed8}
+.note b{color:#a5f3fc}
+.msg{min-height:18px;margin:10px 2px 0;font-size:12.5px;font-weight:600;color:#fca5a5;word-break:keep-all}
+.hometip{margin:10px 2px 0;padding:9px 12px;border-radius:12px;border:1px dashed rgba(103,232,249,.28);background:rgba(10,26,50,.55);font-size:11.5px;line-height:1.55;color:#8fb0cc}
+.hometip b{color:#a5f3fc}
+.corsnote{margin:10px 2px 0;padding:9px 12px;border-radius:12px;border:1px solid rgba(251,191,36,.35);background:rgba(52,42,12,.45);font-size:11.5px;line-height:1.55;color:#fde68a}
+.corsnote b{color:#fef3c7}
+
+/* ---------- APK download / install card ---------- */
+.dlbtn{min-height:52px;font-size:15px;text-decoration:none}
+.dlmeta{margin:8px 2px 0;font-size:11px;color:#6f8ba6;text-align:center;line-height:1.5}
+.steps{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.steps li{display:flex;gap:9px;font-size:12.5px;color:#9fbed8;line-height:1.5;background:rgba(7,20,40,.6);border:1px solid rgba(62,199,234,.16);border-radius:12px;padding:9px 11px}
+.steps .num{flex:0 0 auto;font-size:17px;line-height:1.2;color:#67e8f9;margin-top:1px}
+.steps b{color:#a5f3fc}
+
+/* ---------- inputs ---------- */
+.fieldlabel{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:#6f8ba6;margin:10px 2px 6px}
+.code{
+  display:block;width:100%;height:64px;margin:4px 0 12px;text-align:center;letter-spacing:.4em;text-indent:.4em;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:30px;font-weight:800;color:#67e8f9;
+  background:rgba(7,20,40,.88);border:1px solid rgba(103,232,249,.4);border-radius:16px;outline:none;
+}
+.code::placeholder{color:rgba(111,139,166,.5);letter-spacing:.28em}
+.code:focus{border-color:#67e8f9;box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+.txt{
+  display:block;width:100%;height:46px;padding:0 13px;font-size:15px;color:#eaf8ff;
+  background:rgba(7,20,40,.88);border:1px solid rgba(62,199,234,.28);border-radius:13px;outline:none;
+}
+.txt::placeholder{color:#5d7b96}
+.txt:focus{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.urlinput{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;margin-bottom:4px}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:48px;padding:0 12px;border-radius:14px;border:1px solid transparent;
+  font-size:14px;font-weight:800;letter-spacing:.01em;cursor:pointer;text-decoration:none;
+  transition:transform .06s ease,filter .15s ease,opacity .15s ease;
+  user-select:none;-webkit-user-select:none;
+}
+.btn:active{transform:scale(.98);filter:brightness(1.08)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.wide{width:100%}
+.btn.small{flex:0 0 auto;min-height:46px;padding:0 17px}
+.btn.primary{background:linear-gradient(180deg,#7deefb,#22d3ee);color:#04121f;box-shadow:0 6px 18px rgba(34,211,238,.28)}
+.btn.secondary{background:#1a3560;border-color:rgba(125,211,252,.32);color:#a5f3fc}
+.btn.danger{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.6);color:#fecaca}
+
+details.more{margin-top:14px;border-top:1px solid rgba(62,199,234,.16);padding-top:10px}
+details.more summary{cursor:pointer;font-size:13px;font-weight:700;color:#9fbed8;padding:4px 0}
+details.more .txt{margin:6px 0 10px}
+
+/* ---------- status strip ---------- */
+.strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stat{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(10,26,50,.82);border:1px solid rgba(62,199,234,.18);font-size:12px;white-space:nowrap}
+.stat .k{color:#6f8ba6;font-weight:700}
+.stat .v{color:#eaf8ff;font-weight:800}
+.stat .v.good{color:#4ade80}
+.stat .v.bad{color:#f87171}
+.link{margin-left:auto;background:none;border:none;color:#7f9ab5;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px 2px}
+.toolrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.toolrow .btn{min-height:46px;font-size:13px;padding:0 8px}
+
+/* ---------- mode switcher + free chat mode ---------- */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.mode{
+  min-height:46px;border-radius:14px;border:1px solid rgba(62,199,234,.28);
+  background:rgba(10,26,50,.82);color:#9fbed8;font-size:14px;font-weight:800;
+  cursor:pointer;user-select:none;-webkit-user-select:none;
+}
+.mode.on{background:linear-gradient(180deg,#7deefb,#22d3ee);color:#04121f;border-color:transparent;box-shadow:0 6px 18px rgba(34,211,238,.24)}
+.mode:active{transform:scale(.98)}
+.chatlog{
+  display:flex;flex-direction:column;gap:8px;
+  max-height:46vh;min-height:190px;overflow-y:auto;
+  padding:4px 2px 8px;-webkit-overflow-scrolling:touch;
+}
+.bubble{
+  max-width:88%;padding:10px 13px;border-radius:16px;
+  font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;
+  box-shadow:0 6px 16px rgba(2,8,20,.28);
+}
+.bubble.user{
+  align-self:flex-end;background:linear-gradient(180deg,#7deefb,#22d3ee);
+  color:#04121f;border-bottom-right-radius:5px;font-weight:700;
+}
+.bubble.bot{
+  align-self:flex-start;background:rgba(12,30,58,.92);
+  border:1px solid rgba(62,199,234,.26);color:#eaf8ff;border-bottom-left-radius:5px;
+}
+.bubble.bot.bad{border-color:rgba(248,113,113,.6);color:#fecaca;background:rgba(52,18,25,.9)}
+.bubble.pending{color:#9fbed8;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{
+  min-height:34px;padding:0 11px;border-radius:999px;
+  border:1px solid rgba(62,199,234,.32);background:rgba(10,26,50,.86);
+  color:#a5f3fc;font-size:12px;font-weight:800;cursor:pointer;
+}
+.chip:active{transform:scale(.97)}
+.chip.danger{border-color:rgba(248,113,113,.55);color:#fecaca;background:rgba(248,113,113,.14)}
+.chatinputrow{margin-top:2px}
+
+/* ---------- screen pad ---------- */
+.padhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.padhint{font-size:11px;color:#6f8ba6;text-align:right}
+.padshell{display:flex;justify-content:center;padding:2px 0}
+.pad{
+  position:relative;width:210px;height:455px;border-radius:18px;overflow:hidden;flex:0 0 auto;
+  touch-action:none;cursor:crosshair;outline:none;
+  user-select:none;-webkit-user-select:none;
+  border:1px solid rgba(103,232,249,.4);
+  background:
+    linear-gradient(rgba(103,232,249,.07) 1px,transparent 1px) 0 0/100% 25%,
+    linear-gradient(90deg,rgba(103,232,249,.07) 1px,transparent 1px) 0 0/25% 100%,
+    radial-gradient(120% 90% at 50% 0%,#0e2344 0%,#081733 60%,#061127 100%);
+  box-shadow:0 0 0 1px rgba(4,12,26,.9),0 18px 40px rgba(0,0,0,.5),inset 0 0 42px rgba(34,211,238,.08);
+}
+.pad .wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:.34em;color:rgba(111,139,166,.34);pointer-events:none}
+.pad svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#padLine{stroke:#67e8f9;stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:0;filter:drop-shadow(0 0 6px rgba(34,211,238,.9))}
+.pad-dot{
+  position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;pointer-events:none;
+  border:2px solid #67e8f9;background:rgba(34,211,238,.2);box-shadow:0 0 14px rgba(34,211,238,.8);
+  opacity:0;transform:scale(.6);transition:opacity .08s ease,transform .08s ease;
+}
+.pad-dot.on{opacity:1;transform:scale(1)}
+
+/* ---------- quick actions ---------- */
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rowlabel{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;color:#6f8ba6;margin:13px 2px 6px}
+.inputrow{display:flex;gap:8px}
+.inputrow .txt{flex:1 1 auto;min-width:0}
+.stoprow{margin-top:14px}
+
+/* ---------- toast + footer ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;
+  transform:translate(-50%,14px);max-width:min(92vw,420px);padding:10px 16px;border-radius:999px;
+  font-size:13px;font-weight:700;text-align:center;
+  background:rgba(12,34,60,.96);color:#a5f3fc;border:1px solid rgba(103,232,249,.5);
+  box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.bad{color:#fecaca;border-color:rgba(248,113,113,.6);background:rgba(52,18,25,.96)}
+.foot{margin:18px 0 4px;text-align:center;font-size:11px;color:#50698a;line-height:1.6}
+.noscript{margin:12px 0;padding:12px;border-radius:14px;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.5);color:#fecaca;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 2.2 L4.5 19.3 L8.9 15.2 L11.8 21.4 L14.4 20.2 L11.5 14.1 L17.6 13.6 Z"/></svg>
+      <div>
+        <h1>SkyCursor</h1>
+        <p>공식 고정 웹사이트 · 무료 채팅 웹 리모컨 v1.5.1</p>
+      </div>
+    </div>
+    <div class="topright">
+      <a id="apkTop" class="pill dlpill" href="https://github.com/yslove0111-oss/bat-sonar/releases/download/skycursor-v1.5.1/skycursor-debug-v1.5.1.apk" download>📥 APK</a>
+      <span id="pill" class="pill">● 연결 전</span>
+    </div>
+  </header>
+
+  <noscript><div class="noscript">이 웹 리모컨은 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요.</div></noscript>
+
+  <!-- ============================ APK download + 3-step install guide ============================ -->
+  <section id="installCard" class="card">
+    <h2 class="title">📥 SkyCursor 앱 설치</h2>
+    <a id="apkBtn" class="btn primary wide dlbtn" href="https://github.com/yslove0111-oss/bat-sonar/releases/download/skycursor-v1.5.1/skycursor-debug-v1.5.1.apk" download>📥 SkyCursor APK 다운로드 (v1.5.1)</a>
+    <p class="dlmeta">skycursor-debug-v1.5.1.apk · 20.7 MB · Android 8.0+ (arm64-v8a) · v1.5.0 위에 덮어쓰기 설치 가능<br>디버그 서명 SHA-256 dc25fd47…a0dd · 이 페이지는 외부 CDN·폰트·트래커를 쓰지 않습니다</p>
+    <ol class="steps">
+      <li><span class="num">①</span><span><b>APK 설치</b> — 내려받은 <b>skycursor-debug-v1.5.1.apk</b> 를 눌러 설치합니다. (출처를 알 수 없는 앱 → 브라우저/내 파일 허용)</span></li>
+      <li><span class="num">②</span><span><b>접근성 → SkyCursor 켜기</b> — 앱에서 <b>접근성 설정 열기</b> → 설치된 앱 → <b>SkyCursor</b> → <b>사용</b> 을 켭니다. (제한된 설정 허용)</span></li>
+      <li><span class="num">③</span><span><b>🌐 원클릭 AI 마우스 연결</b> — 앱에서 버튼 한 번을 누르면 공개 HTTPS 주소가 만들어지고, <b>🌐 채팅 웹앱 바로 열기</b> 로 이 사이트가 코드 입력 없이 자동 연결됩니다.</span></li>
+    </ol>
+  </section>
+
+  <!-- ============================ pairing ============================ -->
+  <section id="pairView" class="card">
+    <h2 class="title">휴대폰과 연결</h2>
+    <p class="note">앱의 <b>🌐 채팅 웹앱 바로 열기</b> · <b>🔗 원클릭 링크 복사</b> 로 열면 <b>터널 주소와 6자리 코드가 자동으로</b> 채워져 바로 연결됩니다. 직접 열었다면 앱 화면에 표시된 값을 아래에 입력하세요.</p>
+    <label class="fieldlabel" for="urlInput">터널 주소 (https://….trycloudflare.com)</label>
+    <input id="urlInput" class="txt urlinput" type="url" inputmode="url" placeholder="https://xxxx.trycloudflare.com" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="터널 주소">
+    <label class="fieldlabel" for="codeInput">6자리 페어링 코드</label>
+    <input id="codeInput" class="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-label="6자리 페어링 코드">
+    <button id="pairBtn" class="btn primary wide" type="button">연결하기</button>
+    <p id="pairMsg" class="msg" role="alert"></p>
+    <p class="corsnote">⚠️ <b>SkyCursor v1.5.1 이상이 필요합니다.</b> 구버전(v1.5.0 이하)은 이 사이트에서의 교차 출처(CORS) 연결을 지원하지 않아 연결할 수 없습니다. 앱을 v1.5.1로 업데이트한 뒤 <b>🌐 원클릭 AI 마우스 연결</b> 을 켜 주세요.</p>
+    <details class="more">
+      <summary>Bearer 토큰 직접 붙여넣기</summary>
+      <p class="note">이미 받은 토큰이 있으면 코드 없이 바로 연결할 수 있습니다. 터널 주소는 위 입력칸에 먼저 넣어 주세요.</p>
+      <input id="tokenInput" class="txt" type="password" placeholder="Bearer 토큰" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Bearer 토큰">
+      <button id="tokenBtn" class="btn secondary wide" type="button">토큰으로 연결</button>
+    </details>
+  </section>
+
+  <!-- ============================ remote ============================ -->
+  <section id="remoteView" hidden>
+    <div class="card">
+      <div class="strip">
+        <span class="stat"><span class="k">화면</span><span id="stDevice" class="v">—</span></span>
+        <span class="stat"><span class="k">접근성</span><span id="stAcc" class="v">—</span></span>
+        <span class="stat"><span class="k">커서</span><span id="stCursor" class="v">—</span></span>
+        <button id="logoutBtn" class="link" type="button">연결 해제</button>
+      </div>
+    </div>
+
+    <!-- v1.5.1 — shareable chatbot prompt + APK download inside the paired UI -->
+    <div class="toolrow">
+      <button id="copyPromptBtn" class="btn secondary" type="button">🤖 챗봇 프롬프트 복사</button>
+      <a id="apkBtnPaired" class="btn secondary" href="https://github.com/yslove0111-oss/bat-sonar/releases/download/skycursor-v1.5.1/skycursor-debug-v1.5.1.apk" download>📥 APK 다운로드</a>
+    </div>
+
+    <div class="modes" role="tablist" aria-label="조작 모드">
+      <button id="modeChat" class="mode on" type="button" role="tab" aria-selected="true">💬 채팅 명령</button>
+      <button id="modePad" class="mode" type="button" role="tab" aria-selected="false">🖱️ 화면 패드</button>
+    </div>
+
+    <div id="homeTip" class="hometip">
+      📲 <b>홈 화면에 추가 팁</b> — 삼성 인터넷: <b>≡ → 현재 페이지 추가 → 홈 화면</b> · Chrome: <b>⋮ → 홈 화면에 추가</b>. 다음부터는 홈 화면 아이콘을 눌러 바로 열 수 있어요.
+    </div>
+
+    <!-- ============================ 💬 chat mode (default) ============================ -->
+    <div id="chatView">
+      <div class="card chatcard">
+        <div id="chatLog" class="chatlog" aria-live="polite">
+          <div class="bubble bot">안녕하세요! SkyCursor <b>공식 웹 리모컨</b>의 무료 채팅 명령입니다. ChatGPT Plus도, Termux도 필요 없어요.<br>하고 싶은 일을 한국어로 말하듯 입력해 보세요. 예: <b>유튜브 열고 아래로 내려</b></div>
+        </div>
+        <div class="chips" id="chatChips">
+          <button class="chip" type="button" data-chat="유튜브 열어">유튜브 열어</button>
+          <button class="chip" type="button" data-chat="아래로 내려">아래로 내려</button>
+          <button class="chip" type="button" data-chat="뒤로 가">뒤로 가</button>
+          <button class="chip" type="button" data-chat="앱 목록">앱 목록</button>
+          <button class="chip" type="button" data-chat="상태 확인">상태 확인</button>
+          <button class="chip danger" type="button" data-chat="■ 정지">■ 정지</button>
+        </div>
+        <div class="inputrow chatinputrow">
+          <input id="chatInput" class="txt" type="text" placeholder="유튜브 열고 아래로 내려" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="채팅 명령 입력">
+          <button id="chatSend" class="btn primary small" type="button">전송</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ 🖱️ touch pad mode ============================ -->
+    <div id="padView" hidden>
+      <div class="card">
+        <div class="padhead">
+          <h2 class="title" style="margin:0">화면 패드</h2>
+          <span id="padHint" class="padhint">탭 = 클릭 · 드래그 = 스와이프</span>
+        </div>
+        <div class="padshell">
+          <div id="pad" class="pad" role="application" aria-label="화면 패드: 탭하면 클릭, 드래그하면 스와이프">
+            <span class="wm">SKYCURSOR</span>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line id="padLine" x1="0" y1="0" x2="0" y2="0"/></svg>
+            <span id="padDot" class="pad-dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="title">빠른 동작</h2>
+        <div class="grid2">
+          <button class="btn secondary" type="button" data-act="show">커서 보이기</button>
+          <button class="btn secondary" type="button" data-act="hide">숨기기</button>
+        </div>
+        <div class="grid3" style="margin-top:8px">
+          <button class="btn secondary" type="button" data-nav="back">뒤로</button>
+          <button class="btn secondary" type="button" data-nav="home">홈</button>
+          <button class="btn secondary" type="button" data-nav="recents">최근 앱</button>
+        </div>
+
+        <label class="rowlabel" for="appInput">앱 열기</label>
+        <div class="inputrow">
+          <input id="appInput" class="txt" type="text" placeholder="com.android.settings · 설정" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="appBtn" class="btn primary small" type="button">열기</button>
+        </div>
+
+        <label class="rowlabel" for="textInput">텍스트 입력</label>
+        <div class="inputrow">
+          <input id="textInput" class="txt" type="text" placeholder="입력창에 넣을 텍스트" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="textBtn" class="btn primary small" type="button">입력</button>
+        </div>
+
+        <label class="rowlabel" for="cmdInput">자연어 명령 (한국어 한 줄)</label>
+        <div class="inputrow">
+          <input id="cmdInput" class="txt" type="text" placeholder="유튜브 열고 아래로 내려" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="cmdBtn" class="btn primary small" type="button">실행</button>
+        </div>
+
+        <div class="stoprow">
+          <button class="btn danger wide" type="button" data-act="stop">■ 긴급 정지</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">SkyCursor v1.5.1 · 공식 고정 웹사이트 · 원클릭 자동 페어링 · 무료 채팅 웹 UI · MCP(/mcp) · 외부 CDN·폰트·트래커 없음<br>고정 주소: yslove0111-oss.github.io/bat-sonar/skycursor.html</p>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SITE_URL = 'https://yslove0111-oss.github.io/bat-sonar/skycursor.html';
+  var TOKEN_KEY = 'skycursor_token';
+  var BASE_KEY = 'skycursor_token_base';
+  var URL_KEY = 'skycursor_tunnel_url';
+  var DEVICE_DEFAULT = { width: 1080, height: 2340 };
+  var AUTO_CLIENT_NAME = 'skycursor-official-web';
+
+  function $(id) { return document.getElementById(id); }
+
+  var el = {
+    pill: $('pill'),
+    installCard: $('installCard'),
+    pairView: $('pairView'), remoteView: $('remoteView'),
+    urlInput: $('urlInput'),
+    codeInput: $('codeInput'), pairBtn: $('pairBtn'), pairMsg: $('pairMsg'),
+    tokenInput: $('tokenInput'), tokenBtn: $('tokenBtn'),
+    copyPromptBtn: $('copyPromptBtn'),
+    stDevice: $('stDevice'), stAcc: $('stAcc'), stCursor: $('stCursor'),
+    logoutBtn: $('logoutBtn'),
+    modeChat: $('modeChat'), modePad: $('modePad'),
+    chatView: $('chatView'), padView: $('padView'),
+    chatLog: $('chatLog'), chatInput: $('chatInput'), chatSend: $('chatSend'),
+    pad: $('pad'), padDot: $('padDot'), padLine: $('padLine'), padHint: $('padHint'),
+    appInput: $('appInput'), appBtn: $('appBtn'),
+    textInput: $('textInput'), textBtn: $('textBtn'),
+    cmdInput: $('cmdInput'), cmdBtn: $('cmdBtn'),
+    toast: $('toast')
+  };
+
+  var state = {
+    base: '',
+    token: '',
+    code: '',
+    device: { width: DEVICE_DEFAULT.width, height: DEVICE_DEFAULT.height },
+    polling: 0,
+    pending: 0,
+    mode: 'chat'
+  };
+
+  var PAD_HINT_DEFAULT = '탭 = 클릭 · 드래그 = 스와이프';
+
+  // ------------------------------------------------------------------ ui helpers
+
+  var toastTimer = 0;
+  function toast(message, bad) {
+    el.toast.textContent = message;
+    el.toast.className = 'toast on' + (bad ? ' bad' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.className = 'toast'; }, bad ? 4200 : 2200);
+  }
+
+  function setPill(text, cls) {
+    el.pill.textContent = text;
+    el.pill.className = 'pill' + (cls ? ' ' + cls : '');
+  }
+
+  function refreshPill() {
+    if (!state.token) { setPill('● 연결 전', ''); return; }
+    if (state.pending > 0) { setPill('● 실행 중…', 'busy'); return; }
+    setPill('● 연결됨', 'on');
+  }
+
+  function setPaired(paired) {
+    el.installCard.hidden = paired;
+    el.pairView.hidden = paired;
+    el.remoteView.hidden = !paired;
+  }
+
+  function clearSession() {
+    state.token = '';
+    state.base = '';
+    state.pending = 0;
+    try { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(BASE_KEY); } catch (e) {}
+    if (state.polling) { clearInterval(state.polling); state.polling = 0; }
+  }
+
+  function showPair(message) {
+    clearSession();
+    try {
+      if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }
+    } catch (e) {}
+    setPaired(false);
+    el.pairMsg.textContent = message || '';
+    refreshPill();
+  }
+
+  function saveUrl(base) {
+    try { if (base) { localStorage.setItem(URL_KEY, base); } } catch (e) {}
+  }
+
+  // ------------------------------------------------------------------ tunnel URL + CORS notes
+
+  /** Only https://*.trycloudflare.com and https://*.ts.net tunnel addresses are accepted. */
+  function normalizeTunnelUrl(raw) {
+    var s = String(raw || '').trim();
+    if (!s) { return ''; }
+    if (!/^https:\/\//i.test(s)) { return ''; }
+    var u;
+    try { u = new URL(s); } catch (e) { return ''; }
+    if (u.protocol !== 'https:') { return ''; }
+    if (u.username || u.password) { return ''; }
+    var host = u.hostname.toLowerCase();
+    var cf = '.trycloudflare.com';
+    var ts = '.ts.net';
+    var okCf = host.length > cf.length && host.slice(-cf.length) === cf;
+    var okTs = host.length > ts.length && host.slice(-ts.length) === ts;
+    if (!okCf && !okTs) { return ''; }
+    return u.origin;
+  }
+
+  function networkMessage() {
+    return '서버에 연결할 수 없습니다. 휴대폰에서 SkyCursor 앱의 🌐 원클릭 AI 마우스 연결이 켜져 있는지, 터널 주소가 https://….trycloudflare.com 인지 확인하세요. 구버전(v1.5.0 이하)은 이 사이트 연결용 CORS를 지원하지 않습니다 — SkyCursor v1.5.1 이상이 필요합니다.';
+  }
+
+  // ------------------------------------------------------------------ v1.4.0 mode switcher
+
+  function setMode(mode) {
+    state.mode = mode === 'pad' ? 'pad' : 'chat';
+    var chat = state.mode === 'chat';
+    el.chatView.hidden = !chat;
+    el.padView.hidden = chat;
+    el.modeChat.className = 'mode' + (chat ? ' on' : '');
+    el.modePad.className = 'mode' + (chat ? '' : ' on');
+    el.modeChat.setAttribute('aria-selected', chat ? 'true' : 'false');
+    el.modePad.setAttribute('aria-selected', chat ? 'false' : 'true');
+    if (!chat) { fitPad(); }
+  }
+
+  function unlock() {
+    setPaired(true);
+    el.pairMsg.textContent = '';
+    el.codeInput.value = '';
+    el.tokenInput.value = '';
+    setMode('chat');
+    fitPad();
+    refreshPill();
+    if (state.polling) clearInterval(state.polling);
+    state.polling = setInterval(function () { refreshStatus(true).catch(function () {}); }, 5000);
+  }
+
+  // ------------------------------------------------------------------ api
+
+  function api(path, opts) {
+    var o = opts || {};
+    var headers = { 'Accept': 'application/json' };
+    if (state.token) { headers['Authorization'] = 'Bearer ' + state.token; }
+    var init = { method: o.method || (o.body === undefined ? 'GET' : 'POST'), headers: headers, cache: 'no-store' };
+    if (o.body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(o.body);
+    }
+    return fetch(state.base + path, init).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) {}
+        if (res.status === 401 && o.auth !== false) {
+          showPair('세션이 만료되었습니다. 앱에 표시된 새 6자리 코드로 다시 연결하세요.');
+          throw { code: 'unauthorized', message: '세션이 만료되었습니다.' };
+        }
+        if (!res.ok || !data || data.ok !== true) {
+          throw {
+            code: (data && data.code) || ('http_' + res.status),
+            message: (data && data.error) || ('요청을 처리하지 못했습니다 (HTTP ' + res.status + ')')
+          };
+        }
+        return data;
+      });
+    }, function () {
+      throw { code: 'network', message: networkMessage() };
+    });
+  }
+
+  function run(path, body, okLabel) {
+    state.pending += 1;
+    refreshPill();
+    return api(path, { body: body }).then(function () {
+      if (okLabel) { toast(okLabel); }
+    }, function (e) {
+      if (e && e.code !== 'unauthorized') { toast((e && e.message) || '요청을 처리하지 못했습니다.', true); }
+    }).then(function () {
+      state.pending = Math.max(0, state.pending - 1);
+      refreshPill();
+    });
+  }
+
+  // ------------------------------------------------------------------ status
+
+  function applyStatusData(d) {
+    if (d.device && d.device.width > 0 && d.device.height > 0) {
+      state.device.width = Number(d.device.width);
+      state.device.height = Number(d.device.height);
+      fitPad();
+    }
+    el.stDevice.textContent = Math.round(state.device.width) + ' × ' + Math.round(state.device.height);
+    el.stAcc.textContent = d.accessibility_connected ? '켜짐' : '꺼짐';
+    el.stAcc.className = 'v ' + (d.accessibility_connected ? 'good' : 'bad');
+    el.stCursor.textContent = d.cursor_visible ? '보임' : '숨김';
+    el.stCursor.className = 'v ' + (d.cursor_visible ? 'good' : '');
+  }
+
+  function refreshStatus(silent) {
+    return api('/api/status').then(function (d) {
+      applyStatusData(d);
+      if (silent) { refreshPill(); }
+      return d;
+    }, function (e) {
+      if (silent && e && e.code === 'network') { setPill('● 연결 끊김', 'bad'); }
+      throw e;
+    });
+  }
+
+  // ------------------------------------------------------------------ free chat mode
+
+  function chatScroll() {
+    try { el.chatLog.scrollTop = el.chatLog.scrollHeight; } catch (e) {}
+  }
+
+  function addBubble(who, text, extraClass) {
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble ' + who + (extraClass ? ' ' + extraClass : '');
+    bubble.textContent = text;
+    el.chatLog.appendChild(bubble);
+    chatScroll();
+    return bubble;
+  }
+
+  function commandReplyText(d) {
+    var lines = [];
+    lines.push((d && d.summary) || '명령을 실행했습니다.');
+    var steps = (d && d.steps) || [];
+    for (var i = 0; i < steps.length; i++) {
+      var s = steps[i] || {};
+      lines.push((s.ok ? '✓ ' : '✗ ') + (s.label || '') + (s.detail ? ' — ' + s.detail : ''));
+    }
+    return lines.join('\n');
+  }
+
+  function statusReplyText(d) {
+    var dev = (d && d.device) || {};
+    var w = dev.width || state.device.width;
+    var h = dev.height || state.device.height;
+    var lines = [];
+    lines.push('상태: ' + (d.accessibility_connected ? '접근성 켜짐' : '접근성 꺼짐') + ' · 커서 ' + (d.cursor_visible ? '보임' : '숨김'));
+    lines.push('화면: ' + Math.round(w) + ' × ' + Math.round(h) + ' · 포트 ' + ((d.port && d.port > 0) ? d.port : '중지됨'));
+    lines.push('버전: SkyCursor v' + (d.version || '1.5.1'));
+    if (d.tunnel_url) { lines.push('터널: ' + d.tunnel_url); }
+    return lines.join('\n');
+  }
+
+  function appsReplyText(d) {
+    var apps = (d && d.apps) || [];
+    var total = (d && typeof d.count === 'number') ? d.count : apps.length;
+    var lines = ['설치된 실행 가능 앱 ' + total + '개'];
+    var max = Math.min(apps.length, 12);
+    for (var i = 0; i < max; i++) {
+      var a = apps[i] || {};
+      lines.push('· ' + (a.name || a.package || '?') + ' (' + (a.package || '') + ')');
+    }
+    if (apps.length > max) { lines.push('… 외 ' + (apps.length - max) + '개'); }
+    return lines.join('\n');
+  }
+
+  function sendChat(rawText) {
+    var text = String(rawText || '').trim();
+    if (!text) { toast('명령을 입력하세요. 예: 유튜브 열고 아래로 내려', true); return; }
+    addBubble('user', text);
+    var bubble = addBubble('bot', '실행 중…', 'pending');
+    state.pending += 1;
+    refreshPill();
+
+    var kind = 'command';
+    var request;
+    if (text === '상태 확인' || text === '상태') {
+      kind = 'status';
+      request = api('/api/status');
+    } else if (text === '앱 목록') {
+      kind = 'apps';
+      request = api('/api/apps');
+    } else if (text === '■ 정지' || text === '긴급 정지' || text === '정지') {
+      kind = 'stop';
+      request = api('/api/cursor/emergency_stop', { body: {} });
+    } else {
+      request = api('/api/cursor/command', { body: { text: text } });
+    }
+
+    request.then(function (d) {
+      bubble.className = 'bubble bot';
+      if (kind === 'status') {
+        applyStatusData(d);
+        bubble.textContent = statusReplyText(d);
+      } else if (kind === 'apps') {
+        bubble.textContent = appsReplyText(d);
+      } else if (kind === 'stop') {
+        bubble.textContent = (d && d.message) || '긴급 정지 — 진행 중인 동작을 모두 멈췄습니다.';
+        toast(bubble.textContent);
+      } else {
+        bubble.textContent = commandReplyText(d);
+      }
+      chatScroll();
+    }, function (e) {
+      if (e && e.code === 'unauthorized') { return; }
+      bubble.className = 'bubble bot bad';
+      bubble.textContent = (e && e.message) || '명령을 실행하지 못했습니다.';
+      chatScroll();
+    }).then(function () {
+      state.pending = Math.max(0, state.pending - 1);
+      refreshPill();
+    });
+  }
+
+  el.chatSend.addEventListener('click', function () {
+    var text = el.chatInput.value.trim();
+    if (!text) { toast('명령을 입력하세요. 예: 유튜브 열고 아래로 내려', true); return; }
+    el.chatInput.value = '';
+    sendChat(text);
+  });
+  el.chatInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); el.chatSend.click(); }
+  });
+
+  var chatChips = document.querySelectorAll('[data-chat]');
+  for (var c = 0; c < chatChips.length; c++) {
+    chatChips[c].addEventListener('click', function () {
+      sendChat(this.getAttribute('data-chat'));
+    });
+  }
+
+  el.modeChat.addEventListener('click', function () { setMode('chat'); });
+  el.modePad.addEventListener('click', function () { setMode('pad'); });
+
+  // ------------------------------------------------------------------ pairing (cross-origin)
+
+  function pairRequest(base, code) {
+    return fetch(base + '/pair', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ code: code, client_name: AUTO_CLIENT_NAME }),
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) {}
+        return { res: res, data: data };
+      });
+    }).then(function (r) {
+      if (!r.res.ok || !r.data || r.data.ok !== true) {
+        throw {
+          code: (r.data && r.data.code) || ('http_' + r.res.status),
+          message: (r.data && r.data.error) || ('페어링하지 못했습니다 (HTTP ' + r.res.status + ')')
+        };
+      }
+      return r.data;
+    }, function () {
+      throw { code: 'network', message: networkMessage() };
+    });
+  }
+
+  function adoptSession(token, base, code) {
+    var t = String(token || '').trim().replace(/^Bearer\s+/i, '');
+    if (!t) { el.pairMsg.textContent = '토큰이 비어 있습니다.'; return Promise.resolve(false); }
+    state.token = t;
+    state.base = base;
+    if (code) { state.code = code; }
+    return refreshStatus(false).then(function () {
+      try {
+        sessionStorage.setItem(TOKEN_KEY, t);
+        sessionStorage.setItem(BASE_KEY, base);
+      } catch (e) {}
+      saveUrl(base);
+      unlock();
+      return true;
+    }, function (e) {
+      if (!e || e.code !== 'unauthorized') {
+        state.token = '';
+        state.base = '';
+        el.pairMsg.textContent = (e && e.message) || '연결하지 못했습니다.';
+      }
+      return false;
+    });
+  }
+
+  function pairWithCode(base, code) {
+    el.pairMsg.textContent = '';
+    el.pairBtn.disabled = true;
+    setPill('● 연결 중…', 'busy');
+    pairRequest(base, code).then(function (d) {
+      return adoptSession(d.token, base, code);
+    }, function (e) {
+      return { failed: e };
+    }).then(function (result) {
+      el.pairBtn.disabled = false;
+      if (result === true) {
+        toast('연결 완료! 💬 채팅 명령 화면으로 들어왔습니다.');
+      } else if (result && result.failed) {
+        refreshPill();
+        el.pairMsg.textContent = (result.failed && result.failed.message) || '페어링하지 못했습니다.';
+      }
+    });
+  }
+
+  el.codeInput.addEventListener('input', function () {
+    var digits = el.codeInput.value.replace(/[^0-9]/g, '').slice(0, 6);
+    if (el.codeInput.value !== digits) { el.codeInput.value = digits; }
+    el.pairMsg.textContent = '';
+  });
+  el.codeInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); el.pairBtn.click(); }
+  });
+  el.urlInput.addEventListener('change', function () {
+    var base = normalizeTunnelUrl(el.urlInput.value);
+    if (base) { el.urlInput.value = base; saveUrl(base); }
+  });
+  el.pairBtn.addEventListener('click', function () {
+    var base = normalizeTunnelUrl(el.urlInput.value);
+    if (!base) {
+      el.pairMsg.textContent = '터널 주소는 https://….trycloudflare.com (또는 https://….ts.net) 형식의 HTTPS 주소여야 합니다. 앱의 🌐 원클릭 AI 마우스 연결을 켜면 표시됩니다.';
+      return;
+    }
+    el.urlInput.value = base;
+    saveUrl(base);
+    var code = el.codeInput.value.replace(/[^0-9]/g, '');
+    el.codeInput.value = code;
+    if (code.length !== 6) { el.pairMsg.textContent = '6자리 숫자 코드를 입력하세요.'; return; }
+    pairWithCode(base, code);
+  });
+  el.tokenBtn.addEventListener('click', function () {
+    var base = normalizeTunnelUrl(el.urlInput.value);
+    if (!base) {
+      el.pairMsg.textContent = 'Bearer 토큰으로 연결하려면 먼저 위의 터널 주소(https://….trycloudflare.com)를 입력하세요.';
+      return;
+    }
+    el.urlInput.value = base;
+    saveUrl(base);
+    adoptSession(el.tokenInput.value, base, '');
+  });
+  el.tokenInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); el.tokenBtn.click(); }
+  });
+  el.logoutBtn.addEventListener('click', function () {
+    showPair('연결을 해제했습니다. 다시 연결하려면 앱에 표시된 6자리 코드를 입력하세요.');
+  });
+
+  // ------------------------------------------------------------------ 🤖 chatbot prompt copy (paired UI)
+
+  function buildChatPrompt() {
+    var base = state.base;
+    var code = state.code || '______';
+    var link = SITE_URL + '#url=' + encodeURIComponent(base) + '&code=' + code;
+    var lines = [];
+    lines.push('원클릭 자동 연결 링크(휴대폰 브라우저에서 열면 코드 입력 없이 바로 연결 · 공식 고정 웹사이트 · Termux 불필요): ' + link);
+    lines.push('위 링크를 눌러 SkyCursor 무료 채팅 웹앱을 열면 끝. 앱이 없다면 같은 사이트(' + SITE_URL + ')의 📥 SkyCursor APK 다운로드(v1.5.1) 버튼으로 설치해. AI 에이전트·Custom GPT Actions 용 OpenAPI 문서: ' + base + '/openapi-fast.json — 6자리 페어링 코드 ' + code + ' 를 POST ' + base + '/pair 에 {"code":"' + code + '","client_name":"chatbot"} 로 보내 Bearer 토큰을 받고, 모든 요청에 Authorization: Bearer <토큰> 헤더를 붙여.');
+    lines.push('getStatus 로 화면 크기(device.width × device.height)를 확인한 뒤 move · click · swipe · open_app · action 으로 실제 커서를 움직여. 멈추려면 POST ' + base + '/api/cursor/emergency_stop.');
+    lines.push('한국어 자연어 한 줄은 POST ' + base + '/api/cursor/command {"text":"유튜브 열고 아래로 내려"} 로 실행하고, MCP 클라이언트면 Bearer 토큰과 함께 POST ' + base + '/mcp (JSON-RPC 2.0: initialize → tools/list → tools/call) 를 쓰면 돼. 6자리 코드는 1회용·5분 유효라 만료됐다면 앱 화면의 새 코드로 바꿔 주세요.');
+    return lines.join('\n');
+  }
+
+  function copyTextFallback(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return copyTextFallback(text); });
+    }
+    return Promise.resolve(copyTextFallback(text));
+  }
+
+  el.copyPromptBtn.addEventListener('click', function () {
+    if (!state.base || !state.token) { toast('먼저 휴대폰과 연결해 주세요.', true); return; }
+    var prompt = buildChatPrompt();
+    copyText(prompt).then(function (ok) {
+      if (ok) {
+        if (!state.code) {
+          toast('챗봇 프롬프트를 복사했습니다 — 링크의 ______ 자리에 앱 화면의 6자리 코드를 넣어 주세요.', false);
+        } else {
+          toast('챗봇 프롬프트를 복사했습니다. (코드는 1회용 — 만료됐다면 앱의 새 코드로 바꿔 주세요)');
+        }
+      } else {
+        toast('클립보드를 사용할 수 없습니다.', true);
+      }
+    });
+  });
+
+  // ------------------------------------------------------------------ screen pad (🖱️ pad mode)
+
+  function fitPad() {
+    var shell = el.pad.parentElement;
+    var box = shell ? shell.clientWidth : 320;
+    if (!box || box <= 0) { return; }
+    var ar = state.device.width / state.device.height;
+    var maxH = Math.min(window.innerHeight * 0.56, 560);
+    var h = maxH;
+    var w = h * ar;
+    if (w > box) { w = box; h = w / ar; }
+    w = Math.max(120, Math.floor(w));
+    h = Math.max(180, Math.floor(h));
+    el.pad.style.width = w + 'px';
+    el.pad.style.height = h + 'px';
+  }
+
+  function padFraction(clientX, clientY) {
+    var r = el.pad.getBoundingClientRect();
+    return {
+      fx: Math.min(1, Math.max(0, (clientX - r.left) / r.width)),
+      fy: Math.min(1, Math.max(0, (clientY - r.top) / r.height))
+    };
+  }
+
+  function padPoint(clientX, clientY) {
+    var f = padFraction(clientX, clientY);
+    return {
+      x: Math.round(f.fx * (state.device.width - 1)),
+      y: Math.round(f.fy * (state.device.height - 1))
+    };
+  }
+
+  var drag = null;
+
+  function paintMark(clientX, clientY) {
+    var f = padFraction(clientX, clientY);
+    el.padDot.style.left = (f.fx * 100) + '%';
+    el.padDot.style.top = (f.fy * 100) + '%';
+    el.padDot.className = 'pad-dot on';
+    el.padHint.textContent = 'x ' + Math.round(f.fx * (state.device.width - 1)) + ' · y ' + Math.round(f.fy * (state.device.height - 1));
+  }
+
+  function clearMark() {
+    el.padDot.className = 'pad-dot';
+    el.padLine.style.opacity = '0';
+    el.padHint.textContent = PAD_HINT_DEFAULT;
+  }
+
+  el.pad.addEventListener('pointerdown', function (ev) {
+    if (ev.pointerType === 'mouse' && ev.button !== 0) { return; }
+    ev.preventDefault();
+    try { el.pad.setPointerCapture(ev.pointerId); } catch (e) {}
+    drag = { id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false };
+    var f = padFraction(ev.clientX, ev.clientY);
+    el.padLine.setAttribute('x1', f.fx * 100);
+    el.padLine.setAttribute('y1', f.fy * 100);
+    el.padLine.setAttribute('x2', f.fx * 100);
+    el.padLine.setAttribute('y2', f.fy * 100);
+    paintMark(ev.clientX, ev.clientY);
+  });
+
+  el.pad.addEventListener('pointermove', function (ev) {
+    if (!drag || ev.pointerId !== drag.id) { return; }
+    ev.preventDefault();
+    var dx = ev.clientX - drag.sx;
+    var dy = ev.clientY - drag.sy;
+    if (!drag.moved && Math.sqrt(dx * dx + dy * dy) > 12) { drag.moved = true; }
+    paintMark(ev.clientX, ev.clientY);
+    if (drag.moved) {
+      var a = padFraction(drag.sx, drag.sy);
+      var b = padFraction(ev.clientX, ev.clientY);
+      el.padLine.setAttribute('x1', a.fx * 100);
+      el.padLine.setAttribute('y1', a.fy * 100);
+      el.padLine.setAttribute('x2', b.fx * 100);
+      el.padLine.setAttribute('y2', b.fy * 100);
+      el.padLine.style.opacity = '1';
+    }
+  });
+
+  function endPadDrag(ev, cancelled) {
+    if (!drag || ev.pointerId !== drag.id) { return; }
+    var d = drag;
+    drag = null;
+    var a = padPoint(d.sx, d.sy);
+    var b = padPoint(ev.clientX, ev.clientY);
+    clearMark();
+    if (cancelled) { return; }
+    if (d.moved) {
+      run('/api/cursor/swipe', { x1: a.x, y1: a.y, x2: b.x, y2: b.y },
+        '스와이프 (' + a.x + ', ' + a.y + ') → (' + b.x + ', ' + b.y + ')');
+    } else {
+      run('/api/cursor/click', { x: a.x, y: a.y }, '탭 (' + a.x + ', ' + a.y + ')');
+    }
+  }
+
+  el.pad.addEventListener('pointerup', function (ev) { endPadDrag(ev, false); });
+  el.pad.addEventListener('pointercancel', function (ev) { endPadDrag(ev, true); });
+
+  // ------------------------------------------------------------------ quick actions
+
+  var actButtons = document.querySelectorAll('[data-act]');
+  for (var i = 0; i < actButtons.length; i++) {
+    actButtons[i].addEventListener('click', function () {
+      var act = this.getAttribute('data-act');
+      if (act === 'show') {
+        run('/api/cursor/show', {}, '커서를 표시했습니다.');
+      } else if (act === 'hide') {
+        run('/api/cursor/hide', {}, '커서를 숨겼습니다.');
+      } else if (act === 'stop') {
+        run('/api/cursor/emergency_stop', {}, '긴급 정지 — 진행 중인 동작을 모두 멈췄습니다.');
+      }
+    });
+  }
+
+  var navButtons = document.querySelectorAll('[data-nav]');
+  for (var j = 0; j < navButtons.length; j++) {
+    navButtons[j].addEventListener('click', function () {
+      var action = this.getAttribute('data-nav');
+      var label = action === 'back' ? '뒤로' : (action === 'home' ? '홈' : '최근 앱');
+      run('/api/cursor/action', { action: action }, label);
+    });
+  }
+
+  el.appBtn.addEventListener('click', function () {
+    var q = el.appInput.value.trim();
+    if (!q) { toast('앱 패키지명이나 이름을 입력하세요.', true); return; }
+    run('/api/cursor/open_app', { app: q }, '앱을 실행했습니다.');
+  });
+  el.appInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); el.appBtn.click(); }
+  });
+
+  el.textBtn.addEventListener('click', function () {
+    var text = el.textInput.value;
+    if (!text) { toast('입력할 텍스트를 적어 주세요.', true); return; }
+    run('/api/cursor/type', { text: text }, '텍스트를 입력했습니다.');
+  });
+  el.textInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); el.textBtn.click(); }
+  });
+
+  el.cmdBtn.addEventListener('click', function () {
+    var text = el.cmdInput.value.trim();
+    if (!text) { toast('명령을 입력하세요. 예: 유튜브 열고 아래로 내려', true); return; }
+    state.pending += 1;
+    refreshPill();
+    api('/api/cursor/command', { body: { text: text } }).then(function (d) {
+      toast((d && d.summary) || '명령을 실행했습니다.');
+    }, function (e) {
+      if (e && e.code !== 'unauthorized') { toast((e && e.message) || '명령을 실행하지 못했습니다.', true); }
+    }).then(function () {
+      state.pending = Math.max(0, state.pending - 1);
+      refreshPill();
+    });
+  });
+  el.cmdInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); el.cmdBtn.click(); }
+  });
+
+  window.addEventListener('resize', fitPad);
+  window.addEventListener('orientationchange', function () { setTimeout(fitPad, 150); });
+
+  // ------------------------------------------------------------------ v1.5.1 hash-fragment auto-pair
+
+  /** Reads #url=<https tunnel>&code=<6 digits> from the fragment; the fragment never leaves the browser. */
+  function readHashParams() {
+    var out = {};
+    var raw = '';
+    try { raw = String(window.location.hash || ''); } catch (e) { raw = ''; }
+    if (!raw || raw.length < 2) { return out; }
+    var body = raw.charAt(0) === '#' ? raw.slice(1) : raw;
+    var parts = body.split('&');
+    for (var i = 0; i < parts.length; i++) {
+      var piece = parts[i];
+      var eq = piece.indexOf('=');
+      var key = eq >= 0 ? piece.slice(0, eq) : piece;
+      var value = eq >= 0 ? piece.slice(eq + 1) : '';
+      try { value = decodeURIComponent(value); } catch (e) {}
+      out[key] = value;
+    }
+    return out;
+  }
+
+  /** Drops #url=...&code=... from the address bar and history the moment it has been read. */
+  function clearHashNow() {
+    try {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    } catch (e) {}
+  }
+
+  function autoPairFailureMessage(e) {
+    if (e && e.code === 'network') {
+      return '원클릭 자동 연결에 실패했습니다. ' + networkMessage() + ' 앱에 표시된 6자리 코드를 아래에 직접 입력해 주세요.';
+    }
+    var detail = (e && e.message) ? (' (' + e.message + ')') : '';
+    return '원클릭 자동 연결에 실패했습니다. 페어링 코드가 만료되었거나 이미 사용되었습니다.' + detail + ' 앱에 표시된 새 6자리 코드를 아래에 직접 입력해 주세요.';
+  }
+
+  function autoPairFromHash(base, code) {
+    el.pairMsg.textContent = '';
+    el.pairBtn.disabled = true;
+    el.urlInput.value = base;
+    setPill('● 자동 연결 중…', 'busy');
+    pairRequest(base, code).then(function (d) {
+      return adoptSession(d.token, base, code);
+    }, function (e) {
+      return { failed: e };
+    }).then(function (result) {
+      el.pairBtn.disabled = false;
+      if (result === true) {
+        toast('원클릭 자동 연결 완료! 코드 입력 없이 바로 연결되었습니다.');
+      } else if (result && result.failed) {
+        showPair(autoPairFailureMessage(result.failed));
+      }
+    });
+  }
+
+  // ------------------------------------------------------------------ boot
+
+  function boot() {
+    fitPad();
+    var params = readHashParams();
+    var hasHash = false;
+    try { hasHash = String(window.location.hash || '').length > 1; } catch (e) {}
+    // Always clear the fragment first — before any network request — so url/code never linger.
+    if (hasHash) { clearHashNow(); }
+
+    var savedUrl = '';
+    try { savedUrl = localStorage.getItem(URL_KEY) || ''; } catch (e) {}
+    var savedBase = normalizeTunnelUrl(savedUrl);
+    if (savedBase) { el.urlInput.value = savedBase; }
+
+    if (params.url !== undefined || params.code !== undefined) {
+      var base = normalizeTunnelUrl(params.url);
+      var code = String(params.code || '').replace(/[^0-9]/g, '').slice(0, 6);
+      if (!base) {
+        refreshPill();
+        showPair('원클릭 링크의 터널 주소가 올바르지 않습니다. https://….trycloudflare.com (또는 https://….ts.net) 주소만 사용할 수 있습니다. 앱에 표시된 주소와 6자리 코드를 아래에 직접 입력해 주세요.');
+        return;
+      }
+      el.urlInput.value = base;
+      saveUrl(base);
+      if (code.length === 6) {
+        refreshPill();
+        autoPairFromHash(base, code);
+        return;
+      }
+      refreshPill();
+      showPair('원클릭 링크의 페어링 코드가 올바르지 않습니다(6자리 숫자). 앱에 표시된 새 6자리 코드를 아래에 직접 입력해 주세요.');
+      return;
+    }
+
+    var savedToken = '';
+    try { savedToken = sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+    var tokenBase = '';
+    try { tokenBase = normalizeTunnelUrl(sessionStorage.getItem(BASE_KEY) || ''); } catch (e) {}
+    if (savedToken && tokenBase) {
+      state.token = savedToken;
+      state.base = tokenBase;
+      refreshStatus(false).then(function () {
+        unlock();
+      }, function (e) {
+        if (!e || e.code !== 'unauthorized') {
+          state.token = '';
+          state.base = '';
+          setPaired(false);
+          el.pairMsg.textContent = (e && e.message) || '저장된 연결을 확인하지 못했습니다.';
+          refreshPill();
+        }
+      });
+      return;
+    }
+    refreshPill();
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
