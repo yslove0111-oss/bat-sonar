@@ -1,0 +1,2357 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03070b">
+<meta name="color-scheme" content="dark">
+<title>BAT SONAR · 초음파 박쥐 소나</title>
+<style>
+  :root{
+    --bg:#03070b;
+    --cyan:#2ef2d6;
+    --green:#36f99f;
+    --amber:#ffb443;
+    --red:#ff4d6d;
+    --ink:#e6fbf7;
+    --muted:#7ea6ad;
+    --dim:#5f8f96;
+    --mono:ui-monospace,"SFMono-Regular","Roboto Mono","Menlo",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Pretendard","Malgun Gothic","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{background:var(--bg)}
+  body{
+    min-height:100dvh;
+    color:var(--ink);
+    font-family:var(--sans);
+    background:
+      radial-gradient(120% 55% at 50% -8%, rgba(46,242,214,.16), transparent 62%),
+      radial-gradient(90% 45% at 105% 102%, rgba(255,180,67,.06), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    padding-left:env(safe-area-inset-left);
+    padding-right:env(safe-area-inset-right);
+    padding-bottom:env(safe-area-inset-bottom);
+    overflow-x:hidden;
+  }
+  [hidden]{display:none !important}
+  .app{max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px 130px;display:flex;flex-direction:column;gap:12px}
+
+  /* ---------- header ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 0}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .bat{width:42px;height:36px;display:grid;place-items:center;color:var(--cyan);filter:drop-shadow(0 0 8px rgba(46,242,214,.75));flex:none}
+  .bat svg{width:40px;height:auto;display:block}
+  .titles{min-width:0}
+  .eyebrow{font:600 8.5px/1.2 var(--mono);letter-spacing:.16em;color:var(--dim);margin-bottom:2px;white-space:nowrap}
+  h1{margin:0;font-size:19px;line-height:1.1;letter-spacing:.02em;font-weight:800}
+  h1 .grad{background:linear-gradient(90deg,#2ef2d6,#8fffe9 55%,#36f99f);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:9.5px;color:var(--muted);margin-top:3px;font-weight:600;letter-spacing:-.01em}
+  .status{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid rgba(46,242,214,.18);border-radius:999px;background:rgba(8,24,31,.65);font:600 10.5px/1 var(--mono);color:#9ec6c9;white-space:nowrap;flex:none}
+  .dot{width:7px;height:7px;border-radius:50%;background:#4c6a70;display:block}
+  .dot.run{background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 1.3s ease-in-out infinite}
+  .dot.cal{background:var(--amber);box-shadow:0 0 10px var(--amber);animation:pulse .7s ease-in-out infinite}
+  .dot.pause{background:#7c989c}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+
+  /* ---------- mode tabs ---------- */
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;border-radius:16px;background:rgba(5,15,20,.72);border:1px solid rgba(46,242,214,.12)}
+  .mode-btn{appearance:none;border:0;background:transparent;color:var(--muted);font-family:var(--sans);padding:9px 3px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s;touch-action:manipulation}
+  .mode-btn span{font:700 8px/1 var(--mono);letter-spacing:.1em;opacity:.75}
+  .mode-btn b{font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .mode-btn.active{background:linear-gradient(180deg,rgba(46,242,214,.20),rgba(46,242,214,.07));color:#eafffb;box-shadow:0 0 0 1px rgba(46,242,214,.45) inset,0 0 18px rgba(46,242,214,.18)}
+
+  /* ---------- error ---------- */
+  .err{margin:0;padding:14px 14px 12px;border-radius:16px;border:1px solid rgba(255,77,109,.45);background:linear-gradient(180deg,rgba(60,14,26,.88),rgba(28,8,14,.88));box-shadow:0 0 24px rgba(255,77,109,.15)}
+  .err h2{margin:0 0 6px;font-size:14px;color:#ffd7de;display:flex;gap:7px;align-items:center}
+  .err p{margin:0 0 10px;font-size:12px;line-height:1.65;color:#ffc2cc;word-break:keep-all}
+  .err button{appearance:none;border:1px solid rgba(255,150,170,.6);background:rgba(255,77,109,.18);color:#ffe3e8;border-radius:10px;padding:9px 14px;font:800 12px/1 var(--sans);cursor:pointer}
+
+  /* ---------- cards ---------- */
+  .card{background:linear-gradient(180deg,rgba(10,28,36,.72),rgba(6,17,23,.72));border:1px solid rgba(46,242,214,.14);border-radius:18px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 34px rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+  .radial-wrap{position:relative;width:100%;height:clamp(250px,72vw,330px)}
+  .radial-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .ov-tag{position:absolute;top:4px;left:6px;font:700 9px/1 var(--mono);letter-spacing:.08em;color:#7fb9bb;background:rgba(3,10,14,.55);padding:5px 8px;border-radius:999px;border:1px solid rgba(46,242,214,.16);pointer-events:none;white-space:nowrap}
+  .ov-state{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font:800 12px/1 var(--sans);letter-spacing:.02em;padding:7px 13px;border-radius:999px;background:rgba(3,10,14,.74);border:1px solid rgba(54,249,159,.35);color:var(--green);white-space:nowrap;pointer-events:none;text-shadow:0 0 10px rgba(54,249,159,.5);box-shadow:0 4px 18px rgba(0,0,0,.4)}
+  .ov-state[data-state="approach"]{color:var(--amber);border-color:rgba(255,180,67,.45);text-shadow:0 0 10px rgba(255,180,67,.55)}
+  .ov-state[data-state="strong"]{color:#ff6b84;border-color:rgba(255,77,109,.55);text-shadow:0 0 12px rgba(255,77,109,.7)}
+  .ov-state[data-state="recede"]{color:var(--cyan);border-color:rgba(46,242,214,.45);text-shadow:0 0 10px rgba(46,242,214,.6)}
+  .ov-state[data-state="far"]{color:var(--cyan);border-color:rgba(46,242,214,.4)}
+  .ov-state[data-state="cal"]{color:var(--amber);border-color:rgba(255,180,67,.45)}
+
+  .wf-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 4px 0;font-size:10px;color:#86b3b6;font-weight:700;letter-spacing:.01em}
+  .wf-head em{font:600 8px/1.2 var(--mono);font-style:normal;color:var(--dim);letter-spacing:.01em;text-align:right}
+  .wf-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(46,242,214,.14);background:#03070b}
+  .wf-wrap canvas{display:block;width:100%;height:138px}
+  .wf-axis{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:5px 0 5px 6px;font:700 8px/1 var(--mono);color:rgba(200,255,250,.68);text-shadow:0 1px 3px #000,0 0 6px #000;letter-spacing:.02em}
+  .echo-wrap canvas{height:118px}
+  .echo-axis{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px 5px 0;text-align:right;font:700 8px/1 var(--mono);color:rgba(200,255,250,.68);text-shadow:0 1px 3px #000,0 0 6px #000}
+
+  /* ---------- chips ---------- */
+  .chips{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+  .chip{grid-column:span 2;background:linear-gradient(180deg,rgba(10,28,36,.78),rgba(6,17,23,.78));border:1px solid rgba(46,242,214,.13);border-radius:14px;padding:9px 10px 8px;display:flex;flex-direction:column;gap:5px;min-width:0;box-shadow:0 8px 20px rgba(0,0,0,.28)}
+  .chip:nth-child(4),.chip:nth-child(5){grid-column:span 3}
+  .chip .k{font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip .k em{font-style:normal;font:600 8px/1 var(--mono);color:var(--dim);margin-left:2px;letter-spacing:.02em}
+  .chip .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(13px,4vw,16px);font-weight:700;color:#eafffb;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+  .chip .v[data-state="approach"]{color:var(--amber)}
+  .chip .v[data-state="strong"]{color:var(--red)}
+  .chip .v[data-state="recede"]{color:var(--cyan)}
+  .chip .v[data-state="far"]{color:var(--cyan)}
+  .chip .v[data-state="cal"]{color:var(--amber)}
+
+  /* ---------- micro card ---------- */
+  .micro-card{padding:11px 12px 9px;display:flex;flex-direction:column;gap:8px}
+  .row-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .row-title{font-size:11px;font-weight:800;color:#9dc5c8;letter-spacing:.02em}
+  .row-title em{font-style:normal;font:600 8.5px/1 var(--mono);color:var(--dim);margin-left:4px;letter-spacing:.02em}
+  .rhythm{font:700 9.5px/1 var(--mono);color:var(--muted);letter-spacing:0;white-space:nowrap}
+  .rhythm[data-state="coherent"]{color:var(--green);text-shadow:0 0 10px rgba(54,249,159,.5)}
+  .micro-wrap{border-radius:12px;overflow:hidden;border:1px solid rgba(46,242,214,.16);background:#030a0d}
+  .micro-wrap canvas{display:block;width:100%;height:108px}
+  .micro-note{margin:0;font-size:9.5px;color:var(--muted);letter-spacing:.01em;text-align:right}
+
+  /* ---------- gesture log ---------- */
+  .log-card{padding:11px 12px;display:flex;flex-direction:column;gap:8px}
+  .glog{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;align-items:center}
+  .gempty{font-size:10.5px;color:#6b959a;line-height:1.5}
+  .gchip{display:inline-flex;align-items:baseline;gap:5px;padding:6px 9px;border-radius:999px;border:1px solid rgba(46,242,214,.22);background:rgba(46,242,214,.08);animation:chipin .25s ease-out}
+  .gchip b{font-size:11px;font-weight:800;letter-spacing:-.01em}
+  .gchip em{font:700 9.5px/1 var(--mono);font-style:normal;font-variant-numeric:tabular-nums;opacity:.85}
+  .gchip i{font:600 8.5px/1 var(--mono);font-style:normal;opacity:.6}
+  .gchip.push{border-color:rgba(255,180,67,.45);background:rgba(255,180,67,.12);color:#ffcf8a}
+  .gchip.pull{border-color:rgba(46,242,214,.45);background:rgba(46,242,214,.10);color:#9ffbee}
+  .gchip.swipe{border-color:rgba(255,77,109,.5);background:rgba(255,77,109,.14);color:#ffb3c0}
+  .gchip.double{border-color:rgba(54,249,159,.45);background:rgba(54,249,159,.10);color:#a6ffd2}
+  @keyframes chipin{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
+
+  /* ---------- control panel ---------- */
+  .panel{padding:13px 13px 14px;display:flex;flex-direction:column;gap:13px}
+  .snap-btn{appearance:none;border:1px solid rgba(46,242,214,.32);background:rgba(46,242,214,.10);color:#c9fff7;border-radius:999px;padding:8px 12px;font:800 10.5px/1 var(--sans);letter-spacing:.01em;display:flex;align-items:center;gap:5px;cursor:pointer;touch-action:manipulation}
+  .snap-btn:active{transform:scale(.97)}
+  .row-hint{font:600 9px/1.2 var(--mono);color:var(--dim)}
+  .freq-box{display:flex;flex-direction:column;gap:8px;transition:opacity .2s}
+  .freq-box.dim{opacity:.38;pointer-events:none}
+  .freq-chips{display:flex;gap:5px}
+  .fchip{appearance:none;flex:1 1 0;min-width:0;border:1px solid rgba(46,242,214,.2);background:rgba(6,20,26,.8);color:#9bc4c6;border-radius:10px;padding:9px 0;font:700 11.5px/1 var(--mono);font-variant-numeric:tabular-nums;cursor:pointer;transition:all .15s;touch-action:manipulation}
+  .fchip.active{color:#03181a;background:linear-gradient(180deg,#5cf7e2,#2ef2d6);border-color:var(--cyan);box-shadow:0 0 16px rgba(46,242,214,.45)}
+
+  .cal-btn{width:100%;appearance:none;border:1px solid rgba(46,242,214,.4);background:linear-gradient(180deg,rgba(46,242,214,.16),rgba(46,242,214,.05));color:#c9fff7;border-radius:12px;padding:12px 10px;font:800 12.5px/1 var(--sans);letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;box-shadow:0 0 20px rgba(46,242,214,.10);touch-action:manipulation}
+  .cal-btn:disabled{opacity:.5;cursor:default}
+  .cal-btn .ico{font-size:12px}
+  .cal-btn .row-hint{margin-left:2px}
+  .cal-chart{display:none;align-items:flex-end;gap:4px;height:92px;padding:8px 6px 4px;border-radius:12px;border:1px solid rgba(46,242,214,.12);background:rgba(3,12,16,.65);margin-top:8px}
+  .cal-chart.show{display:flex}
+  .cal-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;min-width:0}
+  .cal-val{font:700 8px/1 var(--mono);color:#8fb6b9;white-space:nowrap}
+  .cal-bar{width:100%;max-width:20px;flex:1;display:flex;align-items:flex-end;background:rgba(46,242,214,.07);border-radius:5px 5px 3px 3px;overflow:hidden}
+  .cal-bar i{display:block;width:100%;height:0%;background:linear-gradient(180deg,#7bffe9,#2ef2d6 55%,#128d8a);border-radius:4px 4px 0 0;transition:height .35s cubic-bezier(.2,.9,.3,1)}
+  .cal-col.best .cal-bar i{background:linear-gradient(180deg,#ffe0a3,#ffb443 60%,#c77b18);box-shadow:0 0 12px rgba(255,180,67,.65)}
+  .cal-col.best .cal-val{color:var(--amber)}
+  .cal-col.measuring .cal-bar{background:rgba(255,180,67,.14);animation:calpulse .6s ease-in-out infinite}
+  @keyframes calpulse{0%,100%{opacity:.35}50%{opacity:1}}
+  .cal-f{font:700 8.5px/1 var(--mono);color:#6f9b9f}
+  .cal-status{font-size:10.5px;color:#8fb6b9;line-height:1.5;min-height:14px;margin-top:6px}
+
+  .vol-row{display:flex;align-items:center;gap:10px}
+  .vol-row label{font-size:11px;font-weight:800;color:#9dc5c8;white-space:nowrap}
+  input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:26px;background:transparent;margin:0;min-width:0}
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,rgba(46,242,214,.75) var(--fill,46%),rgba(46,242,214,.14) var(--fill,46%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d6fffa,#2ef2d6 60%,#0c8c82);border:0;margin-top:-7px;box-shadow:0 0 12px rgba(46,242,214,.65)}
+  .vol-val{font:700 11px/1 var(--mono);color:#c9fff7;width:34px;text-align:right;font-variant-numeric:tabular-nums}
+
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .toggle-row.dim{opacity:.38}
+  .toggle-row .t{font-size:11px;font-weight:800;color:#9dc5c8;line-height:1.35}
+  .toggle-row .t small{display:block;font-weight:500;font-size:9.5px;color:#638d92;margin-top:2px;line-height:1.45}
+  .switch{position:relative;width:46px;height:27px;flex:none}
+  .switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:2;width:100%;height:100%}
+  .switch input:disabled{cursor:default}
+  .switch i{position:absolute;inset:0;border-radius:99px;background:rgba(46,242,214,.1);border:1px solid rgba(46,242,214,.25);transition:background .2s,box-shadow .2s}
+  .switch i::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#6c959a;transition:transform .2s,background .2s;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .switch input:checked + i{background:rgba(46,242,214,.28);box-shadow:0 0 14px rgba(46,242,214,.25)}
+  .switch input:checked + i::after{transform:translateX(19px);background:linear-gradient(180deg,#d6fffa,#2ef2d6);box-shadow:0 0 10px rgba(46,242,214,.8)}
+
+  .audible-note{font-size:10.5px;line-height:1.55;color:#ffe2b8;background:rgba(255,180,67,.1);border:1px solid rgba(255,180,67,.3);border-radius:10px;padding:8px 10px}
+  .audible-note b{color:var(--amber)}
+
+  .mti-box{display:flex;flex-direction:column;gap:7px}
+  .mti-btn{appearance:none;width:100%;border:1px solid rgba(255,180,67,.35);background:linear-gradient(180deg,rgba(255,180,67,.14),rgba(255,180,67,.04));color:#ffe0b5;border-radius:12px;padding:12px 12px;font:800 12px/1 var(--sans);display:flex;align-items:center;gap:7px;cursor:pointer;touch-action:manipulation}
+  .mti-btn .mti-state{margin-left:auto;font:700 9px/1 var(--mono);letter-spacing:.08em;color:var(--amber);padding:4px 7px;border-radius:999px;border:1px solid rgba(255,180,67,.35);background:rgba(3,10,14,.5)}
+  .mti-btn.active{border-color:rgba(255,180,67,.75);box-shadow:0 0 18px rgba(255,180,67,.22);color:#fff3df}
+  .mti-btn.learning{border-color:rgba(255,180,67,.8);animation:calpulse .8s ease-in-out infinite}
+  .mti-status{font-size:10px;line-height:1.55;color:#8fb6b9}
+
+  /* ---------- info ---------- */
+  .info{padding:13px 14px;display:flex;flex-direction:column;gap:9px}
+  .info h3{margin:0;font-size:11.5px;font-weight:800;color:#9dc5c8;letter-spacing:.02em}
+  .info p{margin:0;font-size:10.8px;line-height:1.68;color:#86adb2;word-break:keep-all}
+  .info b{color:#bfeee9;font-weight:700}
+  .formula{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .formula div{background:rgba(3,12,16,.6);border:1px solid rgba(46,242,214,.12);border-radius:10px;padding:8px 9px;font:600 9.5px/1.55 var(--mono);color:#a8d5d4}
+  .formula b{display:block;color:var(--cyan);font-size:10px;letter-spacing:.02em;margin-bottom:2px;font-family:var(--sans)}
+  .safety{color:#ffcf9a;background:rgba(255,180,67,.08);border:1px solid rgba(255,180,67,.22);border-radius:10px;padding:9px 10px;font-size:10.5px;line-height:1.6;word-break:keep-all}
+
+  .foot{text-align:center;font:600 9px/1.6 var(--mono);color:#456a70;letter-spacing:.08em;padding:2px 0 6px}
+
+  /* ---------- dock ---------- */
+  .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(452px,calc(100vw - 28px));z-index:30;display:flex;gap:8px;padding:8px;border-radius:20px;background:rgba(4,14,19,.86);border:1px solid rgba(46,242,214,.2);box-shadow:0 -8px 30px rgba(0,0,0,.45),0 0 24px rgba(46,242,214,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .btn-start{flex:1;appearance:none;border:0;border-radius:14px;padding:14px 10px;font:800 14px/1 var(--sans);letter-spacing:.01em;color:#02181a;background:linear-gradient(180deg,#8cffee,#2ef2d6 55%,#1bc7b2);box-shadow:0 6px 22px rgba(46,242,214,.35),inset 0 1px 0 rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;touch-action:manipulation}
+  .btn-start.running{color:#eafffb;background:linear-gradient(180deg,rgba(46,242,214,.22),rgba(46,242,214,.08));box-shadow:0 0 0 1px rgba(46,242,214,.45) inset}
+  .btn-start:disabled{opacity:.55}
+  .btn-start .ico{font-size:12px}
+  .btn-stop{flex:none;appearance:none;border:1px solid rgba(255,77,109,.5);border-radius:14px;padding:14px 15px;font:800 13px/1 var(--sans);color:#ffd7de;background:linear-gradient(180deg,rgba(255,77,109,.26),rgba(255,77,109,.10));box-shadow:0 0 18px rgba(255,77,109,.16);cursor:pointer;display:flex;align-items:center;gap:6px;touch-action:manipulation}
+  .btn-stop:active{transform:scale(.98)}
+
+  .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%, 8px);background:rgba(6,22,28,.95);border:1px solid rgba(46,242,214,.35);color:#d6fffa;padding:10px 14px;border-radius:999px;font-size:11px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="bat" aria-hidden="true">
+        <svg viewBox="0 0 64 40">
+          <path d="M32 16c-2.6-3.8-7-5-11.4-3.4 1.8 1 2.9 2.6 3.2 4.6-3.6-1.7-8-1.4-11.8 1.2 3.2.2 5.8 1.5 7.8 3.9-2.4.2-4.3 1.1-5.8 2.8 3.2-.7 6.6-.1 9.5 1.8 1.7-3.4 4.5-5.3 8.5-5.3s6.8 1.9 8.5 5.3c2.9-1.9 6.3-2.5 9.5-1.8-1.5-1.7-3.4-2.6-5.8-2.8 2-2.4 4.6-3.7 7.8-3.9-3.8-2.6-8.2-2.9-11.8-1.2.3-2 1.4-3.6 3.2-4.6C39 11 34.6 12.2 32 16z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle cx="32" cy="17.2" r="1.2" fill="currentColor"/>
+          <path d="M45.5 9.5c2.6 3.4 4 7.2 4 11.5M50 6c3.4 4.6 5.2 9.6 5.2 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="titles">
+        <div class="eyebrow">ULTRASONIC ECHOLOCATION</div>
+        <h1><span class="grad">BAT SONAR</span></h1>
+        <div class="sub">초음파 박쥐 소나 · 실시간 도플러 &amp; 에코 레이더</div>
+      </div>
+    </div>
+    <div class="status"><i class="dot idle" id="statusDot"></i><span id="statusText">대기</span></div>
+  </header>
+
+  <nav class="modes" aria-label="측정 모드">
+    <button type="button" class="mode-btn active" data-mode="doppler" aria-pressed="true"><span>MODE A</span><b>도플러 레이더</b></button>
+    <button type="button" class="mode-btn" data-mode="chirp" aria-pressed="false"><span>MODE B</span><b>에코 소나</b></button>
+    <button type="button" class="mode-btn" data-mode="audible" aria-pressed="false"><span>MODE C</span><b>가청 테스트</b></button>
+  </nav>
+
+  <section class="err" id="errCard" hidden role="alert">
+    <h2>⚠ <span id="errTitle">마이크를 열 수 없습니다</span></h2>
+    <p id="errMsg"></p>
+    <button type="button" id="btnRetry">다시 시도</button>
+  </section>
+
+  <section class="card hero">
+    <div class="radial-wrap">
+      <canvas id="radial" aria-label="방사형 소나 화면"></canvas>
+      <div class="ov-tag" id="ovMode">MODE A · CW 도플러 레이더</div>
+      <div class="ov-state" id="ovState" data-state="idle">대기</div>
+    </div>
+
+    <div class="wf-head">
+      <span>도플러 스펙트로그램</span>
+      <em id="wfLegend">▲ 다가옴 (+Hz) · ▼ 멀어짐 (−Hz)</em>
+    </div>
+    <div class="wf-wrap">
+      <canvas id="waterfall" aria-label="도플러 물결 스펙트로그램"></canvas>
+      <div class="wf-axis"><span id="wfTop">+180 Hz</span><span id="wfMid">f₀</span><span id="wfBot">−180 Hz</span></div>
+    </div>
+
+    <div class="wf-head" id="echoHead" hidden>
+      <span>에코그램 · 거리–시간</span>
+      <em>0.15 m → 3.5 m · 처프 280 ms</em>
+    </div>
+    <div class="wf-wrap echo-wrap" id="echoWrap" hidden>
+      <canvas id="echogram" aria-label="거리-시간 에코그램"></canvas>
+      <div class="echo-axis"><span>3.5 m</span><span>2 m</span><span>1 m</span><span>0.15 m</span></div>
+    </div>
+  </section>
+
+  <section class="chips" aria-label="실시간 측정값">
+    <div class="chip"><span class="k">수신 강도 <em>dB</em></span><span class="v" id="vSig">—</span></div>
+    <div class="chip"><span class="k">주파수 <em>kHz</em></span><span class="v" id="vFreq">18.5</span></div>
+    <div class="chip"><span class="k">속도 <em>cm/s</em></span><span class="v" id="vVel" data-state="idle">0</span></div>
+    <div class="chip"><span class="k">최근 반사 <em>m</em></span><span class="v" id="vRefl">—</span></div>
+    <div class="chip"><span class="k">제스처 감지 <em>회</em></span><span class="v" id="vGest">0</span></div>
+  </section>
+
+  <section class="card micro-card" id="microCard" hidden>
+    <div class="row-head">
+      <span class="row-title">미세 움직임 모니터 <em>f₀ ±14 Hz · ±15 cm/s 확대</em></span>
+      <span class="rhythm" id="microRhythm" data-state="idle">주기 감지 대기</span>
+    </div>
+    <div class="micro-wrap">
+      <canvas id="microPlot" aria-label="미세 도플러 속도 추이 그래프"></canvas>
+    </div>
+    <p class="micro-note">음향 실험용 추정치 · 의료기기 아님</p>
+  </section>
+
+  <section class="card log-card" id="gestureCard">
+    <div class="row-head">
+      <span class="row-title">허공 제스처 <em>TOUCHLESS</em></span>
+      <span class="row-hint" id="gestureHint">도플러 서명 분류</span>
+    </div>
+    <div class="glog" id="gestureLog" aria-live="polite"></div>
+  </section>
+
+  <section class="card panel">
+    <div class="row-head">
+      <span class="row-title">계측 제어</span>
+      <button type="button" class="snap-btn" id="btnSnap">◉ 스냅샷 저장</button>
+    </div>
+
+    <div class="freq-box" id="freqBox">
+      <div class="row-head"><span class="row-title">발신 주파수</span><span class="row-hint" id="freqHint">초음파 · 기본 18.5 kHz</span></div>
+      <div class="freq-chips" id="freqChips" role="group" aria-label="발신 주파수 선택"></div>
+    </div>
+
+    <div class="toggle-row" id="dualRow">
+      <div class="t">듀얼 주파수 송신<small>f₀ + f₀+0.6 kHz 동시 송신 · 두 측음파 추정을 합성해 정재파 사각지대 완화 (음량 자동 분배)</small></div>
+      <label class="switch"><input type="checkbox" id="dualToggle" aria-label="듀얼 주파수 송신"><i></i></label>
+    </div>
+
+    <div class="toggle-row" id="microRow">
+      <div class="t">미세 움직임 모니터<small>f₀ ±14 Hz 초협대역 · 고해상 FFT 32768 · ±15 cm/s 확대 그래프 (도플러 모드)</small></div>
+      <label class="switch"><input type="checkbox" id="microToggle" aria-label="미세 움직임 모니터"><i></i></label>
+    </div>
+
+    <div>
+      <button type="button" class="cal-btn" id="btnCal"><span class="ico">◎</span> 최적 주파수 자동 찾기 <span class="row-hint">~2초</span></button>
+      <div class="cal-chart" id="calChart" aria-label="주파수별 수신 SNR 막대 그래프"></div>
+      <div class="cal-status" id="calStatus">기기 스피커·마이크가 가장 잘 통과시키는 초음파를 찾습니다.</div>
+    </div>
+
+    <div class="vol-row">
+      <label for="volRange">음량</label>
+      <input type="range" id="volRange" min="0" max="0.75" step="0.01" value="0.35" aria-label="출력 음량 (최대 0.75)">
+      <span class="vol-val" id="volVal">0.35</span>
+    </div>
+
+    <div class="toggle-row">
+      <div class="t">제스처 효과음<small>분류된 허공 제스처마다 짧은 합성 블립 (Web Audio)</small></div>
+      <label class="switch"><input type="checkbox" id="sfxToggle" checked aria-label="제스처 효과음"><i></i></label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="t">제스처 진동 피드백<small>강한 접근·제스처가 감지되면 짧게 진동합니다 (Android)</small></div>
+      <label class="switch"><input type="checkbox" id="hapticToggle" checked aria-label="진동 피드백"><i></i></label>
+    </div>
+
+    <div class="mti-box" id="mtiBox" hidden>
+      <button type="button" class="mti-btn" id="btnMti"><span class="ico">◐</span><span id="mtiLabel">배경 제거 (빈 방 학습)</span><span class="mti-state" id="mtiState">OFF</span></button>
+      <div class="mti-status" id="mtiStatus">빈 방에서 버튼을 누르면 4개 프레임으로 정지 배경을 학습합니다.</div>
+    </div>
+
+    <div class="audible-note" id="audibleNote" hidden><b>가청 테스트 2.4 kHz</b> — 작은 음량으로 재생됩니다. 손을 스피커·마이크 앞에서 움직이면 "위잉" 하는 도플러 음높이 변화를 귀로 확인할 수 있습니다.</div>
+  </section>
+
+  <section class="card info">
+    <h3>⚛ 실제 음향 물리</h3>
+    <div class="formula">
+      <div><b>도플러 속도</b>v = Δf · c / (2 f₀)<br>Δf = 2 f₀ v / c</div>
+      <div><b>에코 거리</b>d = Δt · c / 2<br>c = 343 m/s (공기)</div>
+    </div>
+    <p>연속 정현파(CW)를 쏘고 마이크 스펙트럼에서 반송파 주변의 위·아래 측음파를 분리해 다가옴/멀어짐을 계산합니다. 에코 소나는 16.5→19.5 kHz · 6 ms Hann 윈도 처프를 280 ms마다 발사하고, 정확히 같은 파형과의 정규화 상호상관(정합 필터)으로 직접음 이후의 반사 도착 시간 Δt를 찾습니다.</p>
+    <p>에코그램은 처프 1회의 거리 프로파일을 시간축으로 흘려보낸 실제 반사 지도이며, <b>배경 제거(MTI)</b>는 빈 방 기준 4프레임을 평균내어 빼므로 새로 들어온 물체·움직이는 물체만 밝게 남깁니다. <b>듀얼 주파수</b>는 f₀와 f₀+600 Hz 두 반송파의 속도 추정을 측음파 SNR 가중치로 합성하고, <b>미세 모니터</b>는 FFT 32768로 f₀±14 Hz를 확대합니다. <b>허공 제스처</b>는 도플러 속도 시계열의 방향·피크·지속시간·방향 전환 횟수로 분류하는 어림 규칙입니다.</p>
+    <p>스피커에서 마이크로 바로 새는 직접 결합음 때문에 약 15–20 cm 안쪽은 반사가 묻힙니다. 조용한 실내일수록 더 먼 반사까지 보이며, 기기마다 17–20 kHz 통과 특성이 달라 <b>최적 주파수 자동 찾기</b>로 실측 SNR이 가장 높은 주파수를 고릅니다.</p>
+    <div class="safety">반려동물·어린이 청각 주의: 고주파 장시간 최대 음량 자제. 최대 음량은 0.75로 제한되어 있으며 <b>긴급 정지</b> 버튼으로 즉시 송신과 마이크를 끌 수 있습니다. 미세 리듬 수치는 음향 실험용 추정치이며 의료기기가 아닙니다. 모든 계산은 기기 안에서만 실행됩니다 (네트워크 없음).</div>
+  </section>
+
+  <div class="foot">BAT SONAR · LOCAL DSP · NO NETWORK</div>
+</div>
+
+<div class="dock">
+  <button type="button" class="btn-start" id="btnStart"><span class="ico">▶</span> 초음파 시작</button>
+  <button type="button" class="btn-stop" id="btnStop"><span>■</span> 긴급 정지</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+   BAT SONAR — 단독형 초음파 박쥐 소나 (실제 음향 DSP)
+   · Mode A: CW 초음파 도플러 레이더   Δf = 2 f0 v / c  → v = Δf c / (2 f0)
+   · Mode B: 처프 펄스 정합 필터 소나   d = Δt c / 2
+   · Mode C: 가청 2.4 kHz 도플러 테스트
+   · MTI 배경 제거 / 거리-시간 에코그램 / 허공 제스처 / 미세 모니터 / 듀얼 캐리어
+   외부 라이브러리 · 네트워크 · 추적자 없음. 모든 계산은 이 기기 안에서.
+   ============================================================ */
+
+const $ = id => document.getElementById(id);
+
+/* ---------- DOM ---------- */
+const statusDot = $('statusDot'), statusText = $('statusText');
+const errCard = $('errCard'), errTitle = $('errTitle'), errMsg = $('errMsg'), btnRetry = $('btnRetry');
+const ovMode = $('ovMode'), ovState = $('ovState');
+const radialCanvas = $('radial'), wfCanvas = $('waterfall'), echoCanvas = $('echogram');
+const vSig = $('vSig'), vFreq = $('vFreq'), vVel = $('vVel'), vRefl = $('vRefl'), vGest = $('vGest');
+const freqChips = $('freqChips'), freqBox = $('freqBox'), freqHint = $('freqHint');
+const btnCal = $('btnCal'), calChart = $('calChart'), calStatus = $('calStatus');
+const volRange = $('volRange'), volVal = $('volVal');
+const hapticToggle = $('hapticToggle'), sfxToggle = $('sfxToggle');
+const dualToggle = $('dualToggle'), dualRow = $('dualRow');
+const microToggle = $('microToggle'), microRow = $('microRow');
+const audibleNote = $('audibleNote');
+const btnStart = $('btnStart'), btnStop = $('btnStop');
+const btnSnap = $('btnSnap');
+const wfLegend = $('wfLegend'), wfTop = $('wfTop'), wfMid = $('wfMid'), wfBot = $('wfBot');
+const echoHead = $('echoHead'), echoWrap = $('echoWrap');
+const microCard = $('microCard'), microCanvas = $('microPlot'), microRhythm = $('microRhythm');
+const gestureLog = $('gestureLog'), gestureHint = $('gestureHint');
+const btnMti = $('btnMti'), mtiBox = $('mtiBox'), mtiLabel = $('mtiLabel'), mtiState = $('mtiState'), mtiStatus = $('mtiStatus');
+const toastEl = $('toast');
+const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+
+/* ---------- physics / tuning constants ---------- */
+const C_AIR = 343.0;                 // m/s, dry air ~20°C
+const BAND = 180;                    // Hz, Doppler zoom half-band (normal)
+const MICRO_BAND = 14;               // Hz, micro-motion zoom half-band
+const FREQ_LIST = [17000, 17500, 18000, 18500, 19000, 19500, 20000];
+const CAL_FREQS = [17000, 17500, 18000, 18500, 19000, 19500, 20000];
+const F_DEFAULT = 18500;
+const F_AUDIBLE = 2400;
+const DUAL_OFFSET = 600;             // Hz, second carrier = f0 + 600
+const CHIRP_F1 = 16500, CHIRP_F2 = 19500;
+const CHIRP_DUR = 0.006;             // 6 ms Hann-windowed linear chirp
+const CHIRP_INTERVAL = 280;          // ms
+const RANGE_MIN = 0.15, RANGE_MAX = 3.5, RANGE_SPAN_MAX = 3.6;
+const NBINS = 140;
+const SPEED_FULL = 150;              // cm/s full-scale gauge (normal)
+const MICRO_SPEED_FULL = 15;         // cm/s full-scale gauge (micro, higher gain plot)
+const MOVE_TH_CM = 22;
+const CLOSE_ALERT_CM = 95;
+const REFL_THRESH = 0.22;
+const FFT_SIZE = 8192;
+const PROC_BUFFER = 2048;
+const MICRO_RATE = 20;               // Hz sample rate of micro trace
+const MICRO_N = 400;                 // 20 s ring buffer
+
+const OPT_NORMAL = { bandHalf: BAND, carrierHalf: 12, gIn: 70, gOut: 180, thOff: 6.0, gate: 6.0, excl: 10, dFMin: 2.5, vMax: 260 };
+const OPT_MICRO  = { bandHalf: MICRO_BAND, carrierHalf: 3, gIn: 22, gOut: 70, thOff: 4.0, gate: 1.2, excl: 5, dFMin: 0.4, vMax: 22 };
+
+/* ---------- colour lookup ramps ---------- */
+function buildRamp(stops){
+  const lut = new Uint8Array(256 * 3);
+  for (let i = 0; i < 256; i++){
+    const t = i / 255;
+    let a = stops[0], b = stops[stops.length - 1];
+    for (let k = 0; k < stops.length - 1; k++){
+      if (t >= stops[k][0] && t <= stops[k + 1][0]){ a = stops[k]; b = stops[k + 1]; break; }
+    }
+    const span = (b[0] - a[0]) || 1;
+    const u = (t - a[0]) / span;
+    lut[i * 3]     = Math.round(a[1] + (b[1] - a[1]) * u);
+    lut[i * 3 + 1] = Math.round(a[2] + (b[2] - a[2]) * u);
+    lut[i * 3 + 2] = Math.round(a[3] + (b[3] - a[3]) * u);
+  }
+  return lut;
+}
+const wfLut = buildRamp([[0,3,7,11],[0.16,5,26,40],[0.36,8,78,100],[0.56,18,165,168],[0.76,46,242,214],[0.90,170,255,246],[1,255,255,255]]);
+const echoLut = buildRamp([[0,3,7,11],[0.14,5,24,34],[0.32,8,72,88],[0.52,30,190,186],[0.72,46,242,214],[0.86,255,180,67],[0.96,255,88,116],[1,255,230,236]]);
+
+/* ---------- runtime state ---------- */
+let mode = 'doppler';        // 'doppler' | 'chirp' | 'audible'
+let running = false;
+let calibrating = false;
+let btnStartBusy = false;
+let f0 = F_DEFAULT;
+let volume = 0.35;
+let hapticOn = true;
+let sfxOn = true;
+let dualOn = false;
+let microOn = false;
+
+let ctx = null;
+let masterGain = null, osc = null, oscGain = null, osc2 = null, osc2Gain = null;
+let analyser = null, micStream = null, micSource = null, proc = null, zeroGain = null;
+let freqData = null, binHz = 0;
+
+let chirpTimer = null;
+let chirpBuffer = null, chirpLen = 0, tmplC = null, tmplS = null, tmplHalfE = 0;
+let procTail = null, segBuf = null, blockAbs = 0;
+let peaks = [], envHist = [];
+
+const profile = new Float32Array(NBINS);
+const blipAngle = new Float32Array(NBINS);
+let latestEchoFrame = new Float32Array(NBINS);
+let curFrame = null;
+let lastDirectAmp = 0, lastDirectTime = 0;
+let lastReflection = null;
+
+let mtiOn = false, mtiLearning = false, mtiBaseline = null, mtiLearnFrames = [];
+
+const carrierState1 = { noiseSm: null, carrierDb: -120 };
+const carrierState2 = { noiseSm: null, carrierDb: -120 };
+let carrierDb = -120, signalDb = 0, noiseDb = -100;
+let velocity = 0, state = 'idle';
+let gestureCount = 0;
+
+let gEpisode = null, gEvents = [], gLastEventAt = 0, lastAgeTs = 0;
+const G_LABELS = { push: '밀기', pull: '당기기', swipe: '빠른 스와이프', double: '더블 웨이브' };
+
+const microSeries = new Float32Array(MICRO_N);
+const microTmp = new Float32Array(MICRO_N);
+const microR = new Float32Array(200);
+let microWrite = 0, microCount = 0, microAcc = 0, microLastTs = 0, microNextAnalyze = 0;
+let microEst = null, microEstHistory = [], microCoherentUntil = 0;
+
+let sweepAngle = -Math.PI / 2;
+let lastFrameTs = 0, lastChipTs = 0;
+
+let radialCtx = null, radialW = 0, radialH = 0, radialDpr = 1;
+let wfCtx = null, wbuf = null, wbCtx = null, wfW = 0, wfH = 0, wfCol = null;
+let echoCtx = null, echoBuf = null, echoBufCtx = null, echoW = 0, echoH = 0, echoCol = null;
+let microCtx = null, microW = 0, microH = 0, microDpr = 1;
+
+let toastTimer = null, resizeTimer = null, hiddenSuspend = false;
+let calSnrs = [null, null, null, null, null, null, null];
+const calCols = [];
+const noiseScratch = [];
+
+/* ---------- small helpers ---------- */
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const sleep = ms => new Promise(res => setTimeout(res, ms));
+function hexToRgba(hex, a){
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function setText(el, txt){ if (el && el.textContent !== txt) el.textContent = txt; }
+function pad2(n){ return String(n).padStart(2, '0'); }
+function fmtStamp(d){
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+}
+function fmtFileStamp(d){
+  return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+}
+function toast(msg){
+  if (!toastEl) return;
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.classList.remove('show'); }, 2100);
+}
+function rr(g, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+/* ============================================================
+   AUDIO GRAPH
+   ============================================================ */
+function setAnalyserFft(size){
+  if (!analyser || !ctx) return;
+  size = Math.min(32768, Math.max(2048, size));
+  analyser.fftSize = size;
+  freqData = new Float32Array(analyser.frequencyBinCount);
+  binHz = ctx.sampleRate / size;
+}
+function applyFftForMode(){
+  if (!ctx || !analyser) return;
+  const desired = microOn ? 32768 : FFT_SIZE;
+  if (analyser.fftSize !== desired) setAnalyserFft(desired);
+}
+
+async function initAudio(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    const e = new Error('getUserMedia unavailable');
+    e.name = (location.protocol === 'file:') ? 'FileProtocol' : 'InsecureContext';
+    throw e;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC){ const e = new Error('Web Audio unsupported'); e.name = 'NoWebAudio'; throw e; }
+
+  const c = new AC({ latencyHint: 'interactive' });
+  ctx = c;
+  masterGain = c.createGain();
+  masterGain.gain.value = volume;
+  masterGain.connect(c.destination);
+
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
+      video: false
+    });
+  } catch (err){
+    if (err && (err.name === 'OverconstrainedError' || err.name === 'TypeError')){
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    } else {
+      if (ctx === c){ try { c.close(); } catch(e){} ctx = null; }
+      throw err;
+    }
+  }
+  if (ctx !== c){
+    try { stream.getTracks().forEach(t => t.stop()); } catch(e){}
+    try { c.close(); } catch(e){}
+    return false;
+  }
+  micStream = stream;
+
+  micSource = c.createMediaStreamSource(stream);
+  analyser = c.createAnalyser();
+  analyser.fftSize = FFT_SIZE;
+  analyser.smoothingTimeConstant = 0.25;
+  analyser.minDecibels = -130;
+  analyser.maxDecibels = 0;
+  micSource.connect(analyser);
+  freqData = new Float32Array(analyser.frequencyBinCount);
+  binHz = c.sampleRate / analyser.fftSize;
+
+  zeroGain = c.createGain(); zeroGain.gain.value = 0; zeroGain.connect(c.destination);
+  const spFactory = c.createScriptProcessor || c.createJavaScriptNode;
+  proc = spFactory.call(c, PROC_BUFFER, 1, 1);
+  proc.onaudioprocess = onAudioProcess;
+  micSource.connect(proc);
+  proc.connect(zeroGain);
+
+  oscGain = c.createGain(); oscGain.gain.value = 0; oscGain.connect(masterGain);
+  osc = c.createOscillator(); osc.type = 'sine'; osc.frequency.value = f0;
+  osc.connect(oscGain); osc.start();
+
+  osc2Gain = c.createGain(); osc2Gain.gain.value = 0; osc2Gain.connect(masterGain);
+  osc2 = c.createOscillator(); osc2.type = 'sine'; osc2.frequency.value = f0 + DUAL_OFFSET;
+  osc2.connect(osc2Gain); osc2.start();
+
+  buildChirp();
+  return true;
+}
+
+/* ---------- chirp waveform (Hann-windowed linear FM) ---------- */
+function buildChirp(){
+  const c = ctx; if (!c) return;
+  const sr = c.sampleRate;
+  chirpLen = Math.max(64, Math.round(CHIRP_DUR * sr));
+  const L = chirpLen;
+  const T = L / sr;
+  tmplC = new Float32Array(L);
+  tmplS = new Float32Array(L);
+  const raw = new Float32Array(L);
+  let sumW2 = 0, maxAbs = 0;
+  for (let n = 0; n < L; n++){
+    const t = n / sr;
+    const w = 0.5 * (1 - Math.cos(2 * Math.PI * n / (L - 1)));      // Hann window
+    const phase = 2 * Math.PI * (CHIRP_F1 * t + (CHIRP_F2 - CHIRP_F1) * t * t / (2 * T));
+    const sn = Math.sin(phase);
+    tmplC[n] = w * Math.cos(phase);                                   // quadrature templates
+    tmplS[n] = w * sn;
+    raw[n] = w * sn;
+    sumW2 += w * w;
+    const a = Math.abs(raw[n]); if (a > maxAbs) maxAbs = a;
+  }
+  tmplHalfE = sumW2 * 0.5;
+  chirpBuffer = c.createBuffer(1, L, sr);
+  const ch = chirpBuffer.getChannelData(0);
+  const sc = 0.9 / (maxAbs || 1);
+  for (let n = 0; n < L; n++) ch[n] = raw[n] * sc;
+  procTail = new Float32Array(L - 1);
+  segBuf = null;
+}
+
+/* ============================================================
+   CHIRP MATCHED-FILTER CAPTURE (ScriptProcessor)
+   ============================================================ */
+function onAudioProcess(e){
+  const inp = e.inputBuffer.getChannelData(0);
+  const out = e.outputBuffer.getChannelData(0);
+  out.fill(0);
+  const N = inp.length;
+  if (!ctx || !running || calibrating || mode !== 'chirp' || !tmplC){
+    blockAbs += N;
+    return;
+  }
+  const L = chirpLen;
+  const segLen = N + L - 1;
+  if (!segBuf || segBuf.length !== segLen) segBuf = new Float32Array(segLen);
+  segBuf.set(procTail, 0);
+  segBuf.set(inp, L - 1);
+
+  const tC = tmplC, tS = tmplS, halfE = tmplHalfE;
+  let E = 0;
+  for (let k = 0; k < L; k++){ const v = segBuf[k]; E += v * v; }
+  const hist = envHist;
+  for (let m = 0; m < N; m++){
+    let cc = 0, cs = 0;
+    for (let k = 0; k < L; k++){
+      const x = segBuf[m + k];
+      cc += x * tC[k];
+      cs += x * tS[k];
+    }
+    let ncc = 0;
+    if (E > 1e-9 && halfE > 0){
+      const env = Math.sqrt(cc * cc + cs * cs);
+      ncc = env / Math.sqrt(E * halfE);
+    }
+    hist.push(ncc);
+    if (hist.length > 13) hist.shift();
+    if (hist.length === 13){
+      const cand = hist[6];
+      if (cand > 0.18){
+        let isMax = true;
+        for (let j = 0; j < 13; j++){
+          if (j !== 6 && hist[j] > cand){ isMax = false; break; }
+        }
+        if (isMax) peaks.push({ idx: blockAbs + m - 6, amp: cand });
+      }
+    }
+    if (m < N - 1){
+      const a = segBuf[m], b = segBuf[m + L];
+      E += b * b - a * a;
+      if (E < 0) E = 0;
+    }
+  }
+  blockAbs += N;
+  for (let k = 0; k < L - 1; k++) procTail[k] = segBuf[N + k];
+
+  const sr = ctx.sampleRate;
+  const minIdx = blockAbs - Math.round(0.05 * sr);
+  while (peaks.length && peaks[0].idx < minIdx) peaks.shift();
+
+  processChirp(performance.now());
+}
+
+function processChirp(nowMs){
+  if (!peaks.length || !ctx) return;
+  const sr = ctx.sampleRate;
+  const maxDelay = Math.round((2 * RANGE_MAX / C_AIR) * sr);
+  const minDelay = Math.max(8, Math.round((2 * RANGE_MIN / C_AIR) * sr));
+
+  let direct = null;
+  for (let i = 0; i < peaks.length; i++){
+    const p = peaks[i];
+    if (!direct || p.amp > direct.amp) direct = p;
+  }
+  if (!direct) return;
+
+  if (!curFrame || direct.idx !== curFrame.directIdx){
+    if (curFrame && !curFrame.finalized) finalizeFrame(curFrame, nowMs);
+    if (direct.amp >= 0.25){
+      curFrame = { directIdx: direct.idx, directAmp: direct.amp, bins: new Float32Array(NBINS), finalized: false, t: nowMs };
+      lastDirectAmp = direct.amp;
+      lastDirectTime = nowMs;
+    } else {
+      curFrame = null;
+    }
+  }
+  if (curFrame && !curFrame.finalized && curFrame.directIdx === direct.idx){
+    for (let i = 0; i < peaks.length; i++){
+      const p = peaks[i];
+      const dt = p.idx - curFrame.directIdx;
+      if (dt < minDelay || dt > maxDelay) continue;
+      if (p.amp < REFL_THRESH) continue;
+      if (p.amp > curFrame.directAmp * 1.02) continue;
+      const d = (dt / sr) * C_AIR * 0.5;                     // d = Δt · c / 2
+      if (d < RANGE_MIN || d > RANGE_MAX) continue;
+      const bin = clamp(Math.floor((d - RANGE_MIN) / (RANGE_SPAN_MAX - RANGE_MIN) * NBINS), 0, NBINS - 1);
+      if (p.amp > curFrame.bins[bin]) curFrame.bins[bin] = p.amp;
+    }
+    if (blockAbs - curFrame.directIdx >= maxDelay + Math.round(0.002 * sr)){
+      finalizeFrame(curFrame, nowMs);
+    }
+  }
+  if (lastReflection && performance.now() - lastReflection.t > 800) lastReflection = null;
+}
+
+function finalizeFrame(frame, nowMs){
+  frame.finalized = true;
+  const raw = frame.bins;
+
+  /* MTI learning: average 4 raw frames as static-room baseline */
+  if (mtiLearning){
+    mtiLearnFrames.push(Float32Array.from(raw));
+    if (mtiLearnFrames.length >= 4){
+      const base = new Float32Array(NBINS);
+      for (let j = 0; j < mtiLearnFrames.length; j++){
+        const fr = mtiLearnFrames[j];
+        for (let i = 0; i < NBINS; i++) base[i] += fr[i];
+      }
+      for (let i = 0; i < NBINS; i++) base[i] /= mtiLearnFrames.length;
+      mtiBaseline = base;
+      mtiLearning = false;
+      mtiOn = true;
+      mtiLearnFrames = [];
+    }
+    updateMtiUI();
+  }
+
+  let disp = raw;
+  if (mtiOn && mtiBaseline){
+    disp = new Float32Array(NBINS);
+    for (let i = 0; i < NBINS; i++){
+      const diff = raw[i] - mtiBaseline[i];
+      disp[i] = diff > 0.02 ? Math.min(1, diff * 1.6) : 0;   // clutter subtraction, clamped >= 0
+    }
+  }
+  latestEchoFrame = disp;
+
+  let nearest = null;
+  for (let i = 0; i < NBINS; i++){
+    const v = disp[i];
+    if (v > profile[i]) profile[i] = v;
+    if (v >= REFL_THRESH){
+      blipAngle[i] = sweepAngle;
+      const d = RANGE_MIN + ((i + 0.5) / NBINS) * (RANGE_SPAN_MAX - RANGE_MIN);
+      if (d >= RANGE_MIN && d <= RANGE_MAX && (!nearest || d < nearest.d)){
+        nearest = { d: d, t: nowMs, amp: v };
+      }
+    }
+  }
+  if (nearest) lastReflection = nearest;
+}
+
+/* ============================================================
+   CW DOPPLER ANALYSIS
+   ============================================================ */
+function measureCarrierAndNoise(fEff, carrierHalf, gIn, gOut){
+  const bw = binHz, n = freqData.length;
+  const cLo = Math.max(1, Math.floor((fEff - carrierHalf) / bw));
+  const cHi = Math.min(n - 1, Math.ceil((fEff + carrierHalf) / bw));
+  let cDb = -130;
+  for (let i = cLo; i <= cHi; i++){ if (freqData[i] > cDb) cDb = freqData[i]; }
+
+  noiseScratch.length = 0;
+  const ranges = [[fEff - gOut, fEff - gIn], [fEff + gIn, fEff + gOut]];
+  for (let r = 0; r < 2; r++){
+    const a = Math.max(1, Math.floor(ranges[r][0] / bw));
+    const b = Math.min(n - 1, Math.ceil(ranges[r][1] / bw));
+    for (let i = a; i <= b; i++) noiseScratch.push(freqData[i]);
+  }
+  noiseScratch.sort((x, y) => x - y);
+  const nDb = noiseScratch.length ? noiseScratch[(noiseScratch.length - 1) >> 1] : -130;
+  return { cDb: cDb, nDb: nDb };
+}
+
+function analyzeCarrier(fEff, opt, st){
+  const m = measureCarrierAndNoise(fEff, opt.carrierHalf, opt.gIn, opt.gOut);
+  if (st.noiseSm === null || st.noiseSm === undefined) st.noiseSm = m.nDb;
+  else st.noiseSm = st.noiseSm * 0.82 + m.nDb * 0.18;
+  const noise = st.noiseSm;
+  st.carrierDb = m.cDb;
+
+  const bw = binHz, n = freqData.length;
+  const iMin = Math.max(1, Math.floor((fEff - opt.bandHalf) / bw));
+  const iMax = Math.min(n - 1, Math.ceil((fEff + opt.bandHalf) / bw));
+  const thDb = noise + opt.thOff;
+  let sumW = 0, sumOff = 0;
+  for (let i = iMin; i <= iMax; i++){
+    const off = i * bw - fEff;
+    if (Math.abs(off) < opt.excl) continue;
+    const db = freqData[i];
+    if (db > thDb){
+      const w = Math.pow(10, (db - thDb) / 10);
+      sumW += w;
+      sumOff += w * off;
+    }
+  }
+  const active = sumW > opt.gate;
+  let deltaF = active ? sumOff / sumW : 0;
+  if (Math.abs(deltaF) < opt.dFMin) deltaF = 0;
+  // monostatic CW radar: Δf = 2 f0 v / c  →  v = Δf · c / (2 f0)
+  let vRaw = (deltaF / fEff) * (C_AIR * 0.5) * 100;
+  vRaw = clamp(vRaw, -opt.vMax, opt.vMax);
+  return { carrierDb: m.cDb, noise: noise, deltaF: deltaF, sumW: sumW, active: active, vRaw: vRaw };
+}
+
+function analyzeDoppler(ts){
+  if (!freqData || !ctx) return;
+  const fEff = (mode === 'audible') ? F_AUDIBLE : f0;
+  const opt1 = microOn ? OPT_MICRO : OPT_NORMAL;
+  const p = analyzeCarrier(fEff, opt1, carrierState1);
+  noiseDb = p.noise;
+  carrierDb = p.carrierDb;
+  let sig = p.carrierDb - p.noise;
+  let target = p.active ? p.vRaw : 0;
+
+  if (mode === 'doppler' && dualOn && !microOn){
+    const q = analyzeCarrier(f0 + DUAL_OFFSET, OPT_NORMAL, carrierState2);
+    const s1 = clamp(p.carrierDb - p.noise, -80, 120);
+    const s2 = clamp(q.carrierDb - q.noise, -80, 120);
+    sig = 10 * Math.log10(Math.pow(10, s1 / 10) + Math.pow(10, s2 / 10));   // fused SNR
+    const w1 = p.active ? p.sumW : 0;
+    const w2 = q.active ? q.sumW : 0;
+    const ws = w1 + w2;
+    target = ws > 0 ? (p.vRaw * w1 + q.vRaw * w2) / ws : 0;                 // SNR-weighted fusion
+    if (Math.abs(target) > opt1.vMax) target = clamp(target, -opt1.vMax, opt1.vMax);
+  }
+
+  signalDb = sig;
+  const alpha = microOn ? 0.16 : 0.28;
+  velocity += (target - velocity) * alpha;
+  if (Math.abs(velocity) < (microOn ? 0.08 : 2.5)) velocity = 0;
+
+  let s = 'idle';
+  if (microOn){
+    if (velocity > 0.8) s = 'approach';
+    else if (velocity < -0.8) s = 'recede';
+  } else {
+    if (velocity > MOVE_TH_CM) s = velocity > CLOSE_ALERT_CM ? 'strong' : 'approach';
+    else if (velocity < -MOVE_TH_CM) s = 'recede';
+  }
+  state = s;
+}
+
+/* ============================================================
+   AIR-GESTURE ENGINE (Doppler signature classifier)
+   ============================================================ */
+function updateGestures(now){
+  const v = velocity;
+  const ENTER = 18, HOLD = 12, LOBE_MIN = 26;
+  if (!gEpisode){
+    if (Math.abs(v) >= ENTER){
+      gEpisode = {
+        start: now, lastAbove: now, peak: Math.abs(v), peakSigned: v,
+        lobes: [{ sign: v > 0 ? 1 : -1, peak: Math.abs(v) }]
+      };
+    }
+    return;
+  }
+  const av = Math.abs(v);
+  if (av >= HOLD){
+    gEpisode.lastAbove = now;
+    if (av > gEpisode.peak){ gEpisode.peak = av; gEpisode.peakSigned = v; }
+    const sign = v > 0 ? 1 : -1;
+    const lastLobe = gEpisode.lobes[gEpisode.lobes.length - 1];
+    if (sign === lastLobe.sign){
+      if (av > lastLobe.peak) lastLobe.peak = av;
+    } else if (av >= ENTER){
+      if (lastLobe.peak >= LOBE_MIN && gEpisode.lobes.length < 5){
+        gEpisode.lobes.push({ sign: sign, peak: av });
+      } else {
+        gEpisode.lobes = [{ sign: sign, peak: av }];
+        gEpisode.peak = av;
+        gEpisode.peakSigned = v;
+      }
+    }
+  }
+  if (now - gEpisode.lastAbove > 230){
+    classifyEpisode(gEpisode, now);
+    gEpisode = null;
+  }
+}
+
+function classifyEpisode(ep, now){
+  const dur = ep.lastAbove - ep.start;
+  const strongLobes = ep.lobes.filter(l => l.peak >= 26);
+  const peak = ep.peak;
+  let type = null;
+  if (strongLobes.length >= 2 && dur <= 1900){
+    type = 'double';
+  } else if (peak >= 95 && dur <= 560){
+    type = 'swipe';
+  } else if (peak >= 30 && dur >= 60){
+    type = ep.peakSigned > 0 ? 'push' : 'pull';
+  }
+  if (!type) return;
+  if (now - gLastEventAt < 550) return;
+  gLastEventAt = now;
+  emitGesture(type, ep, now);
+}
+
+function emitGesture(type, ep, now){
+  gestureCount++;
+  const ev = {
+    type: type,
+    label: G_LABELS[type],
+    peak: Math.round(ep.peak),
+    peakSigned: Math.round(ep.peakSigned),
+    lobes: ep.lobes.length,
+    t: now
+  };
+  gEvents.unshift(ev);
+  if (gEvents.length > 8) gEvents.length = 8;
+  renderGestureLog();
+  playBlip(type);
+  if (hapticOn && navigator.vibrate){
+    try {
+      if (type === 'double') navigator.vibrate([12, 36, 12]);
+      else if (type === 'swipe') navigator.vibrate(18);
+      else navigator.vibrate(14);
+    } catch(e){}
+  }
+  updateChipsForce();
+}
+
+function renderGestureLog(){
+  if (!gestureLog) return;
+  gestureLog.innerHTML = '';
+  if (!gEvents.length){
+    const s = document.createElement('span');
+    s.className = 'gempty';
+    s.textContent = '아직 감지된 제스처가 없습니다. 스피커·마이크 앞에서 손을 밀거나 당겨 보세요.';
+    gestureLog.appendChild(s);
+    return;
+  }
+  for (let i = 0; i < gEvents.length; i++){
+    const ev = gEvents[i];
+    const chip = document.createElement('span');
+    chip.className = 'gchip ' + ev.type;
+    const b = document.createElement('b'); b.textContent = ev.label;
+    const em = document.createElement('em');
+    const sg = ev.peakSigned > 0 ? '+' : '−';
+    em.textContent = sg + Math.abs(ev.peakSigned) + ' cm/s';
+    const it = document.createElement('i');
+    it.dataset.t = String(ev.t);
+    it.textContent = '방금';
+    chip.appendChild(b); chip.appendChild(em); chip.appendChild(it);
+    gestureLog.appendChild(chip);
+  }
+}
+
+function updateGestureAges(now){
+  if (!gestureLog) return;
+  const els = gestureLog.querySelectorAll('i[data-t]');
+  for (let i = 0; i < els.length; i++){
+    const el = els[i];
+    const dt = (now - Number(el.dataset.t)) / 1000;
+    const txt = dt < 2 ? '방금' : Math.floor(dt) + '초 전';
+    if (el.textContent !== txt) el.textContent = txt;
+  }
+}
+
+function playBlip(type){
+  if (!sfxOn || !ctx || ctx.state !== 'running' || calibrating) return;
+  try {
+    const t = ctx.currentTime + 0.01;
+    const tone = (freqA, freqB, dur, delay) => {
+      const at = t + delay;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freqA, at);
+      if (freqB !== freqA) o.frequency.exponentialRampToValueAtTime(freqB, at + dur * 0.85);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.055, at + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(at);
+      o.stop(at + dur + 0.03);
+      o.onended = () => { try { o.disconnect(); g.disconnect(); } catch(e){} };
+    };
+    if (type === 'push') tone(880, 1320, 0.11, 0);
+    else if (type === 'pull') tone(1320, 660, 0.11, 0);
+    else if (type === 'swipe') tone(1760, 1760, 0.06, 0);
+    else { tone(784, 784, 0.065, 0); tone(1175, 1175, 0.075, 0.09); }
+  } catch(e){}
+}
+
+/* ============================================================
+   MICRO-MOTION RHYTHM MONITOR
+   ============================================================ */
+function resetMicroState(){
+  microSeries.fill(0);
+  microWrite = 0;
+  microCount = 0;
+  microAcc = 0;
+  microLastTs = 0;
+  microNextAnalyze = 0;
+  microEst = null;
+  microEstHistory = [];
+  microCoherentUntil = 0;
+}
+
+function analyzeMicroRhythm(now){
+  const M = microCount;
+  if (M < 160) return;
+  const x = microTmp;
+  let mean = 0;
+  for (let i = 0; i < M; i++){
+    const idx = (microWrite - M + i + MICRO_N) % MICRO_N;
+    const v = microSeries[idx];
+    x[i] = v;
+    mean += v;
+  }
+  mean /= M;
+  let ss = 0;
+  for (let i = 0; i < M; i++){ x[i] -= mean; ss += x[i] * x[i]; }
+  const rms = Math.sqrt(ss / M);
+  if (rms < 0.4){
+    if (now > microCoherentUntil){
+      microEst = null;
+      if (now > microCoherentUntil + 2000 && microEstHistory.length) microEstHistory.length = 0;
+    }
+    return;
+  }
+  const maxLag = Math.min(150, Math.floor(M / 2));
+  for (let lag = 16; lag <= maxLag + 1 && lag < microR.length; lag++) microR[lag] = 0;
+  for (let lag = 16; lag <= maxLag; lag++){
+    let num = 0, d1 = 0, d2 = 0;
+    const lim = M - lag;
+    for (let i = 0; i < lim; i++){
+      const a = x[i], b = x[i + lag];
+      num += a * b; d1 += a * a; d2 += b * b;
+    }
+    microR[lag] = (d1 > 1e-9 && d2 > 1e-9) ? num / Math.sqrt(d1 * d2) : 0;
+  }
+  let globalMax = 0;
+  for (let lag = 17; lag < maxLag; lag++){
+    const r = microR[lag];
+    if (r > microR[lag - 1] && r >= microR[lag + 1] && r > globalMax) globalMax = r;
+  }
+  let found = false;
+  if (globalMax >= 0.42){
+    let chosen = -1;
+    for (let lag = 17; lag < maxLag; lag++){
+      const r = microR[lag];
+      if (r > microR[lag - 1] && r >= microR[lag + 1] && r >= globalMax * 0.85){ chosen = lag; break; }
+    }
+    if (chosen > 0){
+      const y0 = microR[chosen - 1], y1 = microR[chosen], y2 = microR[chosen + 1];
+      const denom = y0 - 2 * y1 + y2;
+      let delta = Math.abs(denom) > 1e-9 ? 0.5 * (y0 - y2) / denom : 0;
+      delta = clamp(delta, -0.5, 0.5);
+      const lagRef = chosen + delta;
+      const period = lagRef / MICRO_RATE;
+      const bpm = 60 / period;
+      if (bpm >= 7 && bpm <= 60){
+        microEstHistory.push(bpm);
+        if (microEstHistory.length > 5) microEstHistory.shift();
+        const sorted = microEstHistory.slice().sort((a, b) => a - b);
+        const medBpm = sorted[sorted.length >> 1];
+        microEst = { bpm: medBpm, period: 60 / medBpm, r: y1, t: now };
+        microCoherentUntil = now + 2600;
+        found = true;
+      }
+    }
+  }
+  if (!found && now > microCoherentUntil){
+    microEst = null;
+    if (now > microCoherentUntil + 2000 && microEstHistory.length) microEstHistory.length = 0;
+  }
+}
+
+function updateMicroRhythmUI(){
+  if (!microRhythm) return;
+  if (microEst && Number.isFinite(microEst.bpm)){
+    microRhythm.textContent = '분당 주기 약 ' + microEst.bpm.toFixed(1) + '회 · ' + microEst.period.toFixed(1) + '초';
+    microRhythm.dataset.state = 'coherent';
+  } else if (microCount < 160){
+    microRhythm.textContent = '샘플링 중… ' + Math.min(8, microCount / MICRO_RATE).toFixed(1) + '/8초';
+    microRhythm.dataset.state = 'idle';
+  } else {
+    microRhythm.textContent = '주기 감지 대기';
+    microRhythm.dataset.state = 'idle';
+  }
+}
+
+/* ============================================================
+   EMISSION CONTROL
+   ============================================================ */
+function emitChirp(){
+  if (!ctx || !chirpBuffer || !running || calibrating || mode !== 'chirp') return;
+  try {
+    const srcNode = ctx.createBufferSource();
+    srcNode.buffer = chirpBuffer;
+    srcNode.connect(masterGain);
+    srcNode.onended = () => { try { srcNode.disconnect(); } catch(e){} };
+    srcNode.start();
+  } catch(e){}
+}
+function startChirps(){
+  stopChirps();
+  emitChirp();
+  chirpTimer = setInterval(emitChirp, CHIRP_INTERVAL);
+}
+function stopChirps(){
+  if (chirpTimer){ clearInterval(chirpTimer); chirpTimer = null; }
+}
+
+function updateEmission(){
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  if (!running || calibrating){
+    stopChirps();
+    if (oscGain) oscGain.gain.setTargetAtTime(0, t, 0.03);
+    if (osc2Gain) osc2Gain.gain.setTargetAtTime(0, t, 0.03);
+    return;
+  }
+  if (mode === 'chirp'){
+    if (oscGain) oscGain.gain.setTargetAtTime(0, t, 0.03);
+    if (osc2Gain) osc2Gain.gain.setTargetAtTime(0, t, 0.03);
+    startChirps();
+  } else {
+    stopChirps();
+    if (mode === 'audible'){
+      osc.frequency.setTargetAtTime(F_AUDIBLE, t, 0.012);
+      oscGain.gain.setTargetAtTime(0.3, t, 0.045);
+      osc2Gain.gain.setTargetAtTime(0, t, 0.03);
+    } else if (dualOn && !microOn){
+      osc.frequency.setTargetAtTime(f0, t, 0.012);
+      osc2.frequency.setTargetAtTime(f0 + DUAL_OFFSET, t, 0.012);
+      oscGain.gain.setTargetAtTime(0.5, t, 0.045);   // two carriers share gain: 0.5 + 0.5 <= 1.0
+      osc2Gain.gain.setTargetAtTime(0.5, t, 0.045);
+    } else {
+      osc.frequency.setTargetAtTime(f0, t, 0.012);
+      oscGain.gain.setTargetAtTime(1.0, t, 0.045);
+      osc2Gain.gain.setTargetAtTime(0, t, 0.03);
+    }
+  }
+}
+
+/* ============================================================
+   RESET / START / PAUSE / STOP
+   ============================================================ */
+function resetAnalysis(){
+  velocity = 0;
+  state = 'idle';
+  carrierDb = -120;
+  signalDb = 0;
+  noiseDb = -100;
+  carrierState1.noiseSm = null; carrierState1.carrierDb = -120;
+  carrierState2.noiseSm = null; carrierState2.carrierDb = -120;
+  lastReflection = null;
+  profile.fill(0);
+  blipAngle.fill(0);
+  latestEchoFrame = new Float32Array(NBINS);
+  curFrame = null;
+  lastDirectAmp = 0;
+  lastDirectTime = 0;
+  peaks.length = 0;
+  envHist.length = 0;
+  if (procTail) procTail.fill(0);
+  segBuf = null;
+  blockAbs = 0;
+  gEpisode = null;
+  clearWaterfall();
+  clearEchogram();
+}
+
+async function start(){
+  if (running || btnStartBusy) return;
+  btnStartBusy = true;
+  updateStartButton();
+  hideError();
+  try {
+    if (!ctx){
+      const ok = await initAudio();
+      if (!ok) return;
+    }
+    if (ctx.state === 'suspended') await ctx.resume();
+    applyFftForMode();
+    running = true;
+    resetAnalysis();
+    resetMicroState();
+    updateEmission();
+    setStatus();
+    updateChipsForce();
+  } catch (err){
+    running = false;
+    setStatus();
+    showError(err);
+  } finally {
+    btnStartBusy = false;
+    updateStartButton();
+    updateChipsForce();
+  }
+}
+
+function pause(){
+  if (!running) return;
+  running = false;
+  updateEmission();
+  setStatus();
+  updateChipsForce();
+}
+
+function emergencyStop(){
+  const wasActive = !!(ctx || running || calibrating);
+  running = false;
+  calibrating = false;
+  stopChirps();
+  const oldCtx = ctx, oldStream = micStream, oldOsc = osc, oldOsc2 = osc2;
+  const oldOscGain = oscGain, oldOsc2Gain = osc2Gain, oldMaster = masterGain;
+  if (oldCtx){
+    try { if (oldOscGain) oldOscGain.gain.setTargetAtTime(0, oldCtx.currentTime, 0.005); } catch(e){}
+    try { if (oldOsc2Gain) oldOsc2Gain.gain.setTargetAtTime(0, oldCtx.currentTime, 0.005); } catch(e){}
+    try { if (oldMaster) oldMaster.gain.setTargetAtTime(0, oldCtx.currentTime, 0.005); } catch(e){}
+  }
+  ctx = null; masterGain = null; osc = null; oscGain = null; osc2 = null; osc2Gain = null;
+  analyser = null; micStream = null; micSource = null; proc = null; zeroGain = null; freqData = null; binHz = 0;
+  chirpBuffer = null; tmplC = null; tmplS = null; procTail = null; segBuf = null; chirpLen = 0;
+  peaks.length = 0; envHist.length = 0;
+  profile.fill(0); blipAngle.fill(0);
+  latestEchoFrame = new Float32Array(NBINS);
+  curFrame = null; lastDirectAmp = 0; lastDirectTime = 0; lastReflection = null;
+  mtiOn = false; mtiLearning = false; mtiBaseline = null; mtiLearnFrames = [];
+  velocity = 0; state = 'idle'; carrierDb = -120; signalDb = 0; noiseDb = -100;
+  carrierState1.noiseSm = null; carrierState2.noiseSm = null;
+  gEpisode = null; gEvents = []; gestureCount = 0; gLastEventAt = 0;
+  resetMicroState();
+  hiddenSuspend = false;
+  if (navigator.vibrate){ try { navigator.vibrate(0); } catch(e){} }
+  setTimeout(() => {
+    try { if (oldOsc) oldOsc.stop(); } catch(e){}
+    try { if (oldOsc2) oldOsc2.stop(); } catch(e){}
+    try { if (oldStream) oldStream.getTracks().forEach(t => t.stop()); } catch(e){}
+    try { if (oldCtx && oldCtx.state !== 'closed') oldCtx.close(); } catch(e){}
+  }, 70);
+  clearWaterfall();
+  clearEchogram();
+  renderGestureLog();
+  updateMtiUI();
+  syncToggleUI();
+  setStatus();
+  updateStartButton();
+  updateChipsForce();
+  updateMicroRhythmUI();
+  if (wasActive) toast('긴급 정지 · 송신과 마이크를 껐습니다');
+}
+
+/* ============================================================
+   MODE / TOGGLES / FREQUENCY / VOLUME
+   ============================================================ */
+function fmtFreq(){
+  if (mode === 'chirp') return '16.5–19.5';
+  if (mode === 'audible') return '2.40';
+  if (dualOn && !microOn) return (f0 / 1000).toFixed(1) + '+' + ((f0 + DUAL_OFFSET) / 1000).toFixed(1);
+  return (f0 / 1000).toFixed(1);
+}
+
+function buildFreqChips(){
+  FREQ_LIST.forEach(f => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'fchip';
+    b.dataset.f = String(f);
+    b.textContent = (f / 1000).toFixed(1);
+    b.setAttribute('aria-label', (f / 1000).toFixed(1) + ' 킬로헤르츠');
+    b.addEventListener('click', () => selectFreq(f));
+    freqChips.appendChild(b);
+  });
+  updateFreqChips();
+}
+function updateFreqChips(){
+  const kids = freqChips.children;
+  for (let i = 0; i < kids.length; i++){
+    const b = kids[i];
+    const active = Number(b.dataset.f) === f0;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+}
+function selectFreq(f){
+  if (calibrating) return;
+  f0 = f;
+  updateFreqChips();
+  resetAnalysis();
+  if (running && ctx) updateEmission();
+  updateChipsForce();
+}
+
+function updateVolUI(){
+  volVal.textContent = volume.toFixed(2);
+  volRange.style.setProperty('--fill', (clamp(volume / 0.75, 0, 1) * 100).toFixed(1) + '%');
+}
+
+function syncToggleUI(){
+  if (!dualToggle || !microToggle) return;
+  dualToggle.checked = dualOn;
+  microToggle.checked = microOn;
+  hapticToggle.checked = hapticOn;
+  sfxToggle.checked = sfxOn;
+  const dualAllowed = (mode === 'doppler') && !microOn && !calibrating;
+  const microAllowed = (mode === 'doppler') && !calibrating;
+  dualToggle.disabled = !dualAllowed;
+  microToggle.disabled = !microAllowed;
+  dualRow.classList.toggle('dim', !dualAllowed);
+  microRow.classList.toggle('dim', !microAllowed);
+  const bw = microOn ? MICRO_BAND : BAND;
+  wfTop.textContent = '+' + bw + ' Hz';
+  wfMid.textContent = 'f₀';
+  wfBot.textContent = '−' + bw + ' Hz';
+  wfLegend.textContent = microOn ? '미세 대역 ±14 Hz · 고해상 FFT 32768' : '▲ 다가옴 (+Hz) · ▼ 멀어짐 (−Hz)';
+  microCard.hidden = !microOn;
+  echoHead.hidden = mode !== 'chirp';
+  echoWrap.hidden = mode !== 'chirp';
+  mtiBox.hidden = mode !== 'chirp';
+  gestureHint.textContent = mode === 'chirp' ? '에코 소나 모드에서는 도플러 제스처가 꺼집니다'
+    : microOn ? '미세 모니터 중에는 제스처 분류를 쉬습니다'
+    : '도플러 서명 분류 · 밀기 / 당기기 / 스와이프 / 더블 웨이브';
+  freqHint.textContent = mode === 'audible' ? '가청 테스트는 2.40 kHz 고정'
+    : mode === 'chirp' ? '처프 16.5–19.5 kHz 고정'
+    : microOn ? '미세 모니터 · f₀ ±14 Hz'
+    : dualOn ? '듀얼 송신 · f₀ + f₀+0.6 kHz'
+    : '초음파 · 기본 18.5 kHz';
+}
+
+function updateModeUI(){
+  modeBtns.forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  ovMode.textContent = mode === 'doppler' ? (microOn ? 'MODE A · 미세 움직임 모니터' : dualOn ? 'MODE A · 듀얼 도플러' : 'MODE A · CW 도플러 레이더')
+    : mode === 'chirp' ? 'MODE B · 처프 에코 소나'
+    : 'MODE C · 가청 테스트 2.40 kHz';
+  audibleNote.hidden = mode !== 'audible';
+  freqBox.classList.toggle('dim', mode === 'audible');
+  syncToggleUI();
+  resizeAfterUI();
+}
+
+function resizeAfterUI(){
+  requestAnimationFrame(() => { sizeCanvases(); });
+}
+
+/* ============================================================
+   MTI UI
+   ============================================================ */
+function updateMtiUI(){
+  if (!btnMti) return;
+  btnMti.classList.toggle('active', mtiOn);
+  btnMti.classList.toggle('learning', mtiLearning);
+  if (mtiLearning){
+    mtiLabel.textContent = '빈 방 기준 학습 중…';
+    mtiState.textContent = mtiLearnFrames.length + '/4';
+    mtiStatus.textContent = '스피커·마이크를 움직이지 말고 잠시 기다려 주세요… (' + mtiLearnFrames.length + '/4 프레임)';
+  } else if (mtiOn){
+    mtiLabel.textContent = '배경 제거 ON (MTI)';
+    mtiState.textContent = 'ACTIVE';
+    mtiStatus.textContent = '학습한 빈 방 기준을 매 프레임 빼고 0 이하를 잘라냅니다 — 새로 들어오거나 움직이는 물체만 강조됩니다.';
+  } else {
+    mtiLabel.textContent = '배경 제거 (빈 방 학습)';
+    mtiState.textContent = 'OFF';
+    mtiStatus.textContent = '빈 방에서 버튼을 누르면 4개 프레임을 평균내어 정지 배경을 학습합니다.';
+  }
+}
+
+function onMtiClick(){
+  if (!running || mode !== 'chirp' || !ctx){
+    toast('에코 소나 모드를 실행 중일 때 사용할 수 있습니다');
+    return;
+  }
+  if (calibrating) return;
+  if (mtiLearning){
+    mtiLearning = false;
+    mtiLearnFrames = [];
+    updateMtiUI();
+    toast('배경 학습을 취소했습니다');
+    return;
+  }
+  if (mtiOn){
+    mtiOn = false;
+    mtiBaseline = null;
+    latestEchoFrame = new Float32Array(NBINS);
+    updateMtiUI();
+    toast('배경 제거 OFF');
+    return;
+  }
+  mtiOn = false;
+  mtiBaseline = null;
+  mtiLearnFrames = [];
+  mtiLearning = true;
+  updateMtiUI();
+  toast('빈 방 기준 4프레임 학습 시작');
+}
+
+/* ============================================================
+   AUTO CALIBRATION
+   ============================================================ */
+function buildCalChart(){
+  CAL_FREQS.forEach(f => {
+    const col = document.createElement('div');
+    col.className = 'cal-col';
+    const val = document.createElement('div'); val.className = 'cal-val'; val.textContent = '—';
+    const bar = document.createElement('div'); bar.className = 'cal-bar';
+    const fill = document.createElement('i');
+    bar.appendChild(fill);
+    const fl = document.createElement('div'); fl.className = 'cal-f'; fl.textContent = (f / 1000).toFixed(1);
+    col.appendChild(val); col.appendChild(bar); col.appendChild(fl);
+    calChart.appendChild(col);
+    calCols.push(col);
+  });
+}
+function renderCalHeights(selectedF){
+  let mx = 0;
+  for (let i = 0; i < calSnrs.length; i++) if (calSnrs[i] !== null && calSnrs[i] > mx) mx = calSnrs[i];
+  const scale = Math.max(mx, 12);
+  calCols.forEach((col, k) => {
+    const s = calSnrs[k];
+    const bar = col.querySelector('.cal-bar i');
+    const val = col.querySelector('.cal-val');
+    if (s === null || s === undefined){
+      bar.style.height = '0%';
+      val.textContent = col.classList.contains('measuring') ? '…' : '—';
+      col.classList.remove('best');
+      return;
+    }
+    bar.style.height = Math.max(6, clamp(s / scale, 0, 1) * 100).toFixed(1) + '%';
+    val.textContent = (s > 0 ? '+' : '') + s.toFixed(0);
+    col.classList.toggle('best', selectedF != null && CAL_FREQS[k] === selectedF);
+  });
+}
+
+async function autoCalibrate(){
+  if (calibrating) return;
+  if (!running){ await start(); }
+  if (!running || !ctx) return;
+  calibrating = true;
+  btnCal.disabled = true;
+  calStatus.textContent = '주파수 스윕 측정 중…';
+  calChart.classList.add('show');
+  for (let i = 0; i < calSnrs.length; i++) calSnrs[i] = null;
+  calCols.forEach(c => { c.classList.remove('measuring', 'best'); });
+  renderCalHeights(null);
+  setStatus();
+  syncToggleUI();
+  const res = [];
+  try {
+    stopChirps();
+    if (oscGain) oscGain.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+    if (osc2Gain) osc2Gain.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+    masterGain.gain.setTargetAtTime(Math.max(volume, 0.45), ctx.currentTime, 0.03);
+    setAnalyserFft(4096);
+    await sleep(30);
+    for (let k = 0; k < CAL_FREQS.length; k++){
+      if (!ctx || !calibrating) break;
+      const f = CAL_FREQS[k];
+      calCols[k].classList.add('measuring');
+      osc.frequency.setValueAtTime(f, ctx.currentTime);
+      oscGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.012);
+      await sleep(150);
+      if (!ctx || !calibrating) break;
+      let cSum = 0, nSum = 0, cnt = 0;
+      for (let j = 0; j < 3; j++){
+        analyser.getFloatFrequencyData(freqData);
+        const mm = measureCarrierAndNoise(f, 12, 70, 180);
+        cSum += mm.cDb; nSum += mm.nDb; cnt++;
+        await sleep(36);
+      }
+      if (!ctx || !calibrating) break;
+      oscGain.gain.setTargetAtTime(0, ctx.currentTime, 0.012);
+      const snr = (cSum - nSum) / Math.max(1, cnt);
+      calSnrs[k] = snr;
+      calCols[k].classList.remove('measuring');
+      res.push({ f: f, snr: snr });
+      renderCalHeights(null);
+      await sleep(22);
+    }
+  } finally {
+    if (ctx){
+      try {
+        masterGain.gain.setTargetAtTime(volume, ctx.currentTime, 0.03);
+        oscGain.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+      } catch(e){}
+      applyFftForMode();
+    }
+    calibrating = false;
+    btnCal.disabled = false;
+    setStatus();
+    syncToggleUI();
+  }
+  if (ctx && res.length){
+    let best = res[0];
+    for (let i = 1; i < res.length; i++) if (res[i].snr > best.snr) best = res[i];
+    f0 = best.f;
+    updateFreqChips();
+    renderCalHeights(best.f);
+    calCols.forEach((col, k) => { col.classList.toggle('best', CAL_FREQS[k] === best.f); });
+    calStatus.textContent = '최적 ' + (best.f / 1000).toFixed(1) + ' kHz · SNR +' + best.snr.toFixed(1) + ' dB';
+  } else {
+    calStatus.textContent = '측정이 중단되었습니다.';
+  }
+  if (ctx && running){
+    resetAnalysis();
+    updateEmission();
+  }
+  updateModeUI();
+  updateChipsForce();
+}
+
+/* ============================================================
+   CANVAS SIZING
+   ============================================================ */
+function sizeCanvases(){
+  const dprCap = Math.min(window.devicePixelRatio || 1, 3);
+
+  const rRect = radialCanvas.getBoundingClientRect();
+  if (rRect.width > 2 && rRect.height > 2){
+    radialDpr = dprCap;
+    radialW = Math.round(rRect.width);
+    radialH = Math.round(rRect.height);
+    const rw = Math.round(rRect.width * radialDpr), rh = Math.round(rRect.height * radialDpr);
+    if (radialCanvas.width !== rw || radialCanvas.height !== rh){ radialCanvas.width = rw; radialCanvas.height = rh; }
+  }
+  if (!radialCtx) radialCtx = radialCanvas.getContext('2d');
+
+  const wRect = wfCanvas.getBoundingClientRect();
+  if (wRect.width > 2 && wRect.height > 2){
+    const ww = Math.round(wRect.width), wh = Math.round(wRect.height);
+    if (wfW !== ww || wfH !== wh){
+      wfW = ww; wfH = wh;
+      wfCanvas.width = ww; wfCanvas.height = wh;
+      wbuf = document.createElement('canvas'); wbuf.width = ww; wbuf.height = wh;
+      wbCtx = wbuf.getContext('2d');
+      wfCtx = wfCanvas.getContext('2d');
+      wfCol = wbCtx.createImageData(1, wh);
+      clearWaterfall();
+    } else if (!wfCtx) wfCtx = wfCanvas.getContext('2d');
+  }
+
+  const eRect = echoCanvas.getBoundingClientRect();
+  if (eRect.width > 2 && eRect.height > 2){
+    const ew = Math.round(eRect.width), eh = Math.round(eRect.height);
+    if (echoW !== ew || echoH !== eh){
+      echoW = ew; echoH = eh;
+      echoCanvas.width = ew; echoCanvas.height = eh;
+      echoBuf = document.createElement('canvas'); echoBuf.width = ew; echoBuf.height = eh;
+      echoBufCtx = echoBuf.getContext('2d');
+      echoCtx = echoCanvas.getContext('2d');
+      echoCol = echoBufCtx.createImageData(1, eh);
+      clearEchogram();
+    } else if (!echoCtx) echoCtx = echoCanvas.getContext('2d');
+  }
+
+  const mRect = microCanvas.getBoundingClientRect();
+  if (mRect.width > 2 && mRect.height > 2){
+    microDpr = dprCap;
+    microW = Math.round(mRect.width);
+    microH = Math.round(mRect.height);
+    const mw = Math.round(mRect.width * microDpr), mh = Math.round(mRect.height * microDpr);
+    if (microCanvas.width !== mw || microCanvas.height !== mh){ microCanvas.width = mw; microCanvas.height = mh; }
+  }
+  if (!microCtx) microCtx = microCanvas.getContext('2d');
+}
+
+function clearWaterfall(){
+  if (!wbCtx || !wfW || !wfH) return;
+  wbCtx.setTransform(1, 0, 0, 1, 0, 0);
+  wbCtx.fillStyle = '#03070b';
+  wbCtx.fillRect(0, 0, wfW, wfH);
+  if (wfCtx) { wfCtx.setTransform(1, 0, 0, 1, 0, 0); wfCtx.drawImage(wbuf, 0, 0); }
+}
+function clearEchogram(){
+  if (!echoBufCtx || !echoW || !echoH) return;
+  echoBufCtx.setTransform(1, 0, 0, 1, 0, 0);
+  echoBufCtx.fillStyle = '#03070b';
+  echoBufCtx.fillRect(0, 0, echoW, echoH);
+  if (echoCtx) { echoCtx.setTransform(1, 0, 0, 1, 0, 0); echoCtx.drawImage(echoBuf, 0, 0); }
+}
+
+/* ============================================================
+   VISUALS : WATERFALL (Doppler spectrogram)
+   ============================================================ */
+function drawWaterfall(){
+  if (!wbCtx || !wfW || !wfH || !freqData) return;
+  const W = wfW, H = wfH;
+  wbCtx.globalCompositeOperation = 'source-over';
+  wbCtx.drawImage(wbuf, -1, 0);
+  const img = wfCol;
+  const d = img.data;
+  const fEff = (mode === 'audible') ? F_AUDIBLE : f0;
+  const bandHalf = microOn ? MICRO_BAND : BAND;
+  const bw = binHz, n = freqData.length;
+  const nd = Number.isFinite(noiseDb) ? noiseDb : -100;
+  const spanDb = microOn ? 30 : 40;
+  for (let y = 0; y < H; y++){
+    const off = bandHalf - ((y + 0.5) / H) * (2 * bandHalf);
+    const fb = (fEff + off) / bw;
+    const i0 = Math.floor(fb);
+    const fr = fb - i0;
+    let db = -130;
+    if (i0 >= 0 && i0 + 1 < n){
+      db = freqData[i0] * (1 - fr) + freqData[i0 + 1] * fr;
+      if (!Number.isFinite(db)) db = -130;
+    }
+    let t = (db - (nd + 3)) / spanDb;
+    if (t < 0) t = 0; else if (t > 1) t = 1;
+    const ci = (t * 255) | 0;
+    const o3 = ci * 3;
+    const o = y * 4;
+    d[o] = wfLut[o3]; d[o + 1] = wfLut[o3 + 1]; d[o + 2] = wfLut[o3 + 2]; d[o + 3] = 255;
+  }
+  wbCtx.putImageData(img, W - 1, 0);
+  wfCtx.setTransform(1, 0, 0, 1, 0, 0);
+  wfCtx.drawImage(wbuf, 0, 0);
+}
+
+/* ============================================================
+   VISUALS : ECHOGRAM (range-time waterfall, 0.15m ~ 3.5m)
+   ============================================================ */
+function drawEchogramColumn(){
+  if (!echoBufCtx || !echoW || !echoH) return;
+  const W = echoW, H = echoH;
+  echoBufCtx.globalCompositeOperation = 'source-over';
+  echoBufCtx.drawImage(echoBuf, -1, 0);
+  const img = echoCol;
+  const d = img.data;
+  const frame = latestEchoFrame;
+  for (let y = 0; y < H; y++){
+    const tbin = (1 - (y + 0.5) / H) * NBINS - 0.5;
+    let val = 0;
+    if (tbin <= 0) val = frame[0];
+    else if (tbin >= NBINS - 1) val = frame[NBINS - 1];
+    else {
+      const b0 = tbin | 0;
+      const fr = tbin - b0;
+      val = frame[b0] * (1 - fr) + frame[b0 + 1] * fr;
+    }
+    let t = (val - 0.2) / 0.55;
+    if (t < 0) t = 0; else if (t > 1) t = 1;
+    const ci = (t * 255) | 0;
+    const o3 = ci * 3;
+    const o = y * 4;
+    d[o] = echoLut[o3]; d[o + 1] = echoLut[o3 + 1]; d[o + 2] = echoLut[o3 + 2]; d[o + 3] = 255;
+  }
+  echoBufCtx.putImageData(img, W - 1, 0);
+  echoCtx.setTransform(1, 0, 0, 1, 0, 0);
+  echoCtx.drawImage(echoBuf, 0, 0);
+}
+
+/* ============================================================
+   VISUALS : MICRO PLOT
+   ============================================================ */
+function drawMicroPlot(){
+  if (!microCtx || !microW || !microH) return;
+  const g = microCtx, W = microW, H = microH;
+  g.setTransform(microDpr, 0, 0, microDpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = 'rgba(3,10,14,0.65)';
+  g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(46,242,214,0.10)';
+  g.lineWidth = 1;
+  for (let k = 1; k < 4; k++){
+    const y = H * k / 4;
+    g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+  }
+  const midY = H / 2;
+  g.strokeStyle = 'rgba(46,242,214,0.30)';
+  g.beginPath(); g.moveTo(0, midY); g.lineTo(W, midY); g.stroke();
+
+  const N = Math.min(microCount, 240);
+  if (N >= 2){
+    const col = microEst ? '#36f99f' : '#2ef2d6';
+    const scaleY = (H / 2 - 6) / MICRO_SPEED_FULL;
+    g.beginPath();
+    for (let i = 0; i < N; i++){
+      const idx = (microWrite - N + i + MICRO_N) % MICRO_N;
+      const v = clamp(microSeries[idx], -MICRO_SPEED_FULL, MICRO_SPEED_FULL);
+      const x = (i / (N - 1)) * W;
+      const y = midY - v * scaleY;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.strokeStyle = col;
+    g.lineWidth = 1.8;
+    g.lineJoin = 'round';
+    g.shadowColor = col;
+    g.shadowBlur = 8;
+    g.stroke();
+    g.shadowBlur = 0;
+  }
+  g.font = '600 8px ui-monospace, "Roboto Mono", monospace';
+  g.fillStyle = 'rgba(126,166,173,0.85)';
+  g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText('+15 cm/s', 6, 5);
+  g.textBaseline = 'bottom';
+  g.fillText('−15 cm/s', 6, H - 5);
+  g.textAlign = 'right'; g.textBaseline = 'top';
+  g.fillText('최근 12초', W - 6, 5);
+}
+
+/* ============================================================
+   VISUALS : RADIAL SONAR
+   ============================================================ */
+function drawRadial(ts){
+  const g = radialCtx;
+  if (!g || !radialW || !radialH) return;
+  const W = radialW, H = radialH;
+  g.setTransform(radialDpr, 0, 0, radialDpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2;
+  const R = Math.max(40, Math.min(W, H) / 2 - 16);
+
+  const bg = g.createRadialGradient(cx, cy, R * 0.04, cx, cy, R * 1.12);
+  bg.addColorStop(0, '#082029');
+  bg.addColorStop(0.55, '#05141c');
+  bg.addColorStop(1, '#03070b');
+  g.beginPath(); g.arc(cx, cy, R + 6, 0, Math.PI * 2); g.fillStyle = bg; g.fill();
+
+  g.save();
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2);
+  g.strokeStyle = 'rgba(46,242,214,0.55)';
+  g.lineWidth = 1.5;
+  g.shadowColor = 'rgba(46,242,214,0.9)';
+  g.shadowBlur = 14;
+  g.stroke();
+  g.restore();
+
+  for (let d = 0.5; d <= 3.5001; d += 0.5){
+    const rr = (d / RANGE_MAX) * R;
+    const major = Math.abs(d - Math.round(d)) < 0.01;
+    g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2);
+    g.strokeStyle = major ? 'rgba(46,242,214,0.20)' : 'rgba(46,242,214,0.09)';
+    g.lineWidth = 1;
+    g.stroke();
+  }
+  g.strokeStyle = 'rgba(46,242,214,0.35)'; g.lineWidth = 1;
+  for (let a = 0; a < 360; a += 15){
+    const rad = a * Math.PI / 180;
+    const long = a % 45 === 0;
+    const r1 = R - (long ? 8 : 4), r2 = R - 0.5;
+    g.beginPath();
+    g.moveTo(cx + Math.cos(rad) * r1, cy + Math.sin(rad) * r1);
+    g.lineTo(cx + Math.cos(rad) * r2, cy + Math.sin(rad) * r2);
+    g.stroke();
+  }
+  g.font = '600 9px ui-monospace, "Roboto Mono", monospace';
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(126,166,173,0.85)';
+  for (let d = 1; d <= 3; d++){
+    const rr = (d / RANGE_MAX) * R;
+    const ang = Math.PI * 0.25;
+    g.fillText(d + 'm', cx + Math.cos(ang) * rr + 3, cy + Math.sin(ang) * rr + 6);
+  }
+  g.strokeStyle = 'rgba(46,242,214,0.16)'; g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(cx - R, cy); g.lineTo(cx + R, cy);
+  g.moveTo(cx, cy - R); g.lineTo(cx, cy + R);
+  g.stroke();
+
+  /* rotating sweep beam */
+  const trail = 30;
+  for (let k = 0; k < trail; k++){
+    const a = sweepAngle - k * 0.026;
+    const alpha = 0.085 * (1 - k / trail);
+    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a - 0.03, a); g.closePath();
+    g.fillStyle = 'rgba(46,242,214,' + alpha.toFixed(4) + ')';
+    g.fill();
+  }
+  g.save();
+  g.strokeStyle = 'rgba(160,255,245,0.85)';
+  g.lineWidth = 1.4;
+  g.shadowColor = '#2ef2d6';
+  g.shadowBlur = 12;
+  g.beginPath(); g.moveTo(cx, cy);
+  g.lineTo(cx + Math.cos(sweepAngle) * R, cy + Math.sin(sweepAngle) * R);
+  g.stroke();
+  g.restore();
+
+  if (mode === 'chirp' && running && !calibrating){
+    g.beginPath(); g.arc(cx, cy, R * 0.84, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(255,180,67,0.16)'; g.lineWidth = 2; g.stroke();
+    drawChirpBlips(g, cx, cy, R);
+  } else {
+    drawDopplerVisual(g, cx, cy, R);
+  }
+
+  g.beginPath(); g.arc(cx, cy, 3.2, 0, Math.PI * 2);
+  g.fillStyle = 'rgba(46,242,214,0.9)';
+  g.shadowColor = '#2ef2d6'; g.shadowBlur = 10; g.fill(); g.shadowBlur = 0;
+}
+
+function drawChirpBlips(g, cx, cy, R){
+  for (let i = 0; i < NBINS; i++){
+    const pv = profile[i];
+    if (pv < 0.2) continue;
+    const d = RANGE_MIN + ((i + 0.5) / NBINS) * (RANGE_SPAN_MAX - RANGE_MIN);
+    const rr = (d / RANGE_MAX) * R;
+    const a = blipAngle[i] || sweepAngle;
+    const x = cx + Math.cos(a) * rr;
+    const y = cy + Math.sin(a) * rr;
+    const col = pv > 0.62 ? '#ff4d6d' : pv > 0.42 ? '#ffb443' : '#2ef2d6';
+    const alpha = clamp(0.22 + pv * 0.95, 0, 1);
+    g.save();
+    g.beginPath(); g.arc(cx, cy, rr, a - 0.11, a + 0.11);
+    g.strokeStyle = hexToRgba(col, alpha * 0.7);
+    g.lineWidth = 2.2; g.lineCap = 'round'; g.stroke();
+    const gr = g.createRadialGradient(x, y, 0, x, y, 15);
+    gr.addColorStop(0, hexToRgba(col, alpha));
+    gr.addColorStop(0.3, hexToRgba(col, alpha * 0.5));
+    gr.addColorStop(1, hexToRgba(col, 0));
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(x, y, 15, 0, Math.PI * 2); g.fill();
+    g.fillStyle = col;
+    g.globalAlpha = alpha;
+    g.beginPath(); g.arc(x, y, 2.4, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+}
+
+function drawDopplerVisual(g, cx, cy, R){
+  if (!running || calibrating){
+    g.beginPath(); g.arc(cx, cy, R * 0.84, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(54,249,159,0.22)'; g.lineWidth = 2; g.stroke();
+    return;
+  }
+  const col = state === 'strong' ? '#ff4d6d' : state === 'approach' ? '#ffb443' : state === 'recede' ? '#2ef2d6' : '#36f99f';
+  const speedFull = microOn ? MICRO_SPEED_FULL : SPEED_FULL;
+  const frac = clamp(Math.abs(velocity) / speedFull, 0, 1);
+  const span = 0.14 * Math.PI + frac * 0.86 * Math.PI;
+  const rArc = R * 0.84;
+  g.save();
+  g.beginPath(); g.arc(cx, cy, rArc, 0, Math.PI * 2);
+  g.strokeStyle = 'rgba(54,249,159,0.16)'; g.lineWidth = 2; g.stroke();
+  g.beginPath(); g.arc(cx, cy, rArc, sweepAngle - span / 2, sweepAngle + span / 2);
+  g.strokeStyle = col;
+  g.lineWidth = 4 + frac * 4;
+  g.lineCap = 'round';
+  g.globalAlpha = state === 'idle' ? 0.45 : 0.95;
+  g.shadowColor = col; g.shadowBlur = 18;
+  g.stroke();
+  g.restore();
+
+  const sig = clamp(signalDb / 45, 0, 1);
+  if (sig > 0.03){
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.42);
+    gr.addColorStop(0, hexToRgba(col, 0.22 * sig + 0.05));
+    gr.addColorStop(1, hexToRgba(col, 0));
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(cx, cy, R * 0.42, 0, Math.PI * 2); g.fill();
+  }
+}
+
+/* ============================================================
+   SNAPSHOT PNG
+   ============================================================ */
+function collectReadout(){
+  const rows = [];
+  let modeTxt = 'MODE A · CW 도플러';
+  if (mode === 'chirp') modeTxt = 'MODE B · 처프 에코 소나';
+  else if (mode === 'audible') modeTxt = 'MODE C · 가청 2.40 kHz';
+  else if (microOn) modeTxt = 'MODE A · 미세 모니터';
+  else if (dualOn) modeTxt = 'MODE A · 듀얼 도플러';
+  rows.push(['모드', modeTxt]);
+  let freqTxt;
+  if (mode === 'chirp') freqTxt = '16.5–19.5 kHz';
+  else if (mode === 'audible') freqTxt = '2.40 kHz';
+  else if (dualOn && !microOn) freqTxt = (f0 / 1000).toFixed(1) + ' + ' + ((f0 + DUAL_OFFSET) / 1000).toFixed(1) + ' kHz';
+  else freqTxt = (f0 / 1000).toFixed(1) + ' kHz';
+  rows.push(['발신 주파수', freqTxt]);
+
+  const active = !!(ctx && running && !calibrating);
+  const sigTxt = (active && Number.isFinite(signalDb) && (mode !== 'chirp' || performance.now() - lastDirectTime < 900))
+    ? signalDb.toFixed(1) + ' dB' : '—';
+  rows.push(['수신 강도', sigTxt]);
+  let velTxt = '—';
+  if (mode !== 'chirp'){
+    if (active) velTxt = (velocity > 0 ? '+' : '') + (microOn ? velocity.toFixed(1) : velocity.toFixed(0)) + ' cm/s';
+    else velTxt = '0 cm/s';
+  }
+  rows.push(['도플러 속도', velTxt]);
+  const reflTxt = (active && mode === 'chirp' && lastReflection) ? '약 ' + lastReflection.d.toFixed(2) + ' m' : '—';
+  rows.push(['최근 반사', reflTxt]);
+  rows.push(['제스처 감지', gestureCount + '회']);
+
+  if (microOn){
+    rows.push(['분당 주기', (microEst && Number.isFinite(microEst.bpm))
+      ? '약 ' + microEst.bpm.toFixed(1) + '회/분 (주기 ' + microEst.period.toFixed(1) + '초)' : '감지 대기']);
+    rows.push(['상태', state === 'approach' ? '미세 움직임 ▲' : state === 'recede' ? '미세 움직임 ▼' : '미세 정지']);
+  } else if (mode === 'chirp'){
+    rows.push(['배경 제거 (MTI)', mtiOn ? 'ON · 빈 방 기준 차감' : 'OFF']);
+    rows.push(['상태', (active && lastReflection) ? '반사 약 ' + lastReflection.d.toFixed(2) + ' m' : '대기']);
+  } else {
+    rows.push(['듀얼 주파수', dualOn ? 'ON · +0.6 kHz 합성' : 'OFF']);
+    rows.push(['상태', state === 'strong' ? '강한 접근' : state === 'approach' ? '다가옴' : state === 'recede' ? '멀어짐' : '정지']);
+  }
+  return rows;
+}
+
+function saveSnapshot(){
+  try {
+    const W = 1080, H = 1640;
+    const now = new Date();
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+
+    g.fillStyle = '#03070b';
+    g.fillRect(0, 0, W, H);
+    const grad = g.createRadialGradient(W / 2, -80, 40, W / 2, 520, 1150);
+    grad.addColorStop(0, 'rgba(46,242,214,0.20)');
+    grad.addColorStop(0.55, 'rgba(46,242,214,0.05)');
+    grad.addColorStop(1, 'rgba(3,7,11,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#5f8f96';
+    g.font = '600 20px ui-monospace, "Roboto Mono", monospace';
+    g.fillText('ULTRASONIC  ECHOLOCATION  ·  SNAPSHOT', 70, 86);
+    const tg = g.createLinearGradient(70, 110, 760, 180);
+    tg.addColorStop(0, '#2ef2d6'); tg.addColorStop(0.55, '#8fffe9'); tg.addColorStop(1, '#36f99f');
+    g.fillStyle = tg;
+    g.font = '800 78px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    g.fillText('BAT SONAR', 66, 172);
+    g.fillStyle = '#86adb2';
+    g.font = '600 26px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    g.fillText('초음파 박쥐 소나 · 실시간 스냅샷', 70, 212);
+
+    g.textAlign = 'right';
+    g.fillStyle = '#9ec6c9';
+    g.font = '700 26px ui-monospace, "Roboto Mono", monospace';
+    g.fillText(fmtStamp(now), 1010, 130);
+    g.fillStyle = '#5f8f96';
+    g.font = '600 17px ui-monospace, "Roboto Mono", monospace';
+    g.fillText('LOCAL TIME', 1010, 162);
+
+    g.strokeStyle = 'rgba(46,242,214,0.28)'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(70, 238); g.lineTo(1010, 238); g.stroke();
+
+    const sw = radialCanvas.width, sh = radialCanvas.height;
+    if (sw > 0 && sh > 0){
+      const box = 760;
+      const sc = Math.min(box / sw, box / sh);
+      const dw = sw * sc, dh = sh * sc;
+      g.drawImage(radialCanvas, (W - dw) / 2, 258 + (box - dh) / 2, dw, dh);
+    }
+
+    const px = 70, py = 1034, pw = 940, ph = 300;
+    rr(g, px, py, pw, ph, 26);
+    g.fillStyle = 'rgba(8,22,30,0.86)'; g.fill();
+    g.strokeStyle = 'rgba(46,242,214,0.24)'; g.lineWidth = 1.5; g.stroke();
+    const rows = collectReadout();
+    for (let i = 0; i < 8; i++){
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const x = px + 36 + col * 458;
+      const yLabel = py + 38 + row * 68;
+      g.textAlign = 'left';
+      g.fillStyle = '#7ea6ad';
+      g.font = '700 18px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      g.fillText(rows[i][0], x, yLabel);
+      g.fillStyle = '#eafffb';
+      g.font = '700 26px ui-monospace, "SFMono-Regular", "Roboto Mono", "Apple SD Gothic Neo", "Noto Sans KR", monospace';
+      g.fillText(rows[i][1], x, yLabel + 31);
+    }
+
+    g.textAlign = 'left'; g.fillStyle = '#7ea6ad';
+    g.font = '700 18px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    g.fillText('도플러 스펙트로그램' + (microOn ? ' · f₀ ±14 Hz' : ' · f₀ ±180 Hz'), 70, 1376);
+    if (wfCanvas.width > 0 && wfCanvas.height > 0){
+      g.save();
+      rr(g, 70, 1388, 940, 196, 18);
+      g.clip();
+      g.drawImage(wfCanvas, 70, 1388, 940, 196);
+      g.restore();
+      rr(g, 70, 1388, 940, 196, 18);
+      g.strokeStyle = 'rgba(46,242,214,0.24)'; g.lineWidth = 1.5; g.stroke();
+    }
+
+    g.fillStyle = '#4f7a80';
+    g.font = '600 17px ui-monospace, "Roboto Mono", monospace';
+    g.textAlign = 'left';
+    g.fillText('BAT SONAR · LOCAL DSP · NO NETWORK', 70, 1618);
+    g.textAlign = 'right';
+    g.font = '600 17px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    g.fillText('음향 실험용 추정치 · 의료기기 아님', 1010, 1618);
+
+    const dataUrl = cv.toDataURL('image/png');
+    const filename = 'bat-sonar-' + fmtFileStamp(now) + '.png';
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { a.remove(); } catch(e){} }, 800);
+    toast(filename + ' 저장');
+  } catch (err){
+    toast('스냅샷을 만들지 못했습니다');
+  }
+}
+
+/* ============================================================
+   CHIPS / STATUS / BUTTONS
+   ============================================================ */
+function setOverlayState(txt, st){
+  if (ovState.textContent !== txt) ovState.textContent = txt;
+  if (ovState.dataset.state !== st) ovState.dataset.state = st;
+}
+
+function updateChips(ts, force){
+  if (!force && ts - lastChipTs < 85) return;
+  lastChipTs = ts;
+  if (ts - lastAgeTs > 500){ lastAgeTs = ts; updateGestureAges(ts); }
+  setText(vFreq, fmtFreq());
+
+  if (!ctx || !running){
+    setText(vSig, '—');
+    setText(vVel, mode === 'chirp' ? '—' : '0');
+    setText(vRefl, '—');
+    setText(vGest, String(gestureCount));
+    const calOn = calibrating;
+    setOverlayState(calOn ? '주파수 스윕 측정 중…' : (ctx ? '일시정지' : '대기'), calOn ? 'cal' : 'idle');
+    vVel.dataset.state = calOn ? 'cal' : 'idle';
+    if (microOn) updateMicroRhythmUI();
+    return;
+  }
+  if (calibrating){
+    setOverlayState('주파수 스윕 측정 중…', 'cal');
+    setText(vGest, String(gestureCount));
+    vVel.dataset.state = 'cal';
+    return;
+  }
+  setText(vGest, String(gestureCount));
+
+  if (mode === 'chirp'){
+    const fresh = (performance.now() - lastDirectTime) < 900;
+    setText(vSig, fresh ? signalDb.toFixed(1) : '—');
+    setText(vVel, '—');
+    if (lastReflection){
+      setText(vRefl, lastReflection.d.toFixed(2));
+      const st = lastReflection.d < 0.6 ? 'strong' : lastReflection.d < 1.5 ? 'approach' : 'far';
+      setOverlayState('반사 약 ' + lastReflection.d.toFixed(2) + ' m', st);
+      vVel.dataset.state = st;
+    } else {
+      setText(vRefl, '—');
+      setOverlayState(fresh ? '탐지 중 · 반사 없음' : '대기', 'idle');
+      vVel.dataset.state = 'idle';
+    }
+  } else {
+    setText(vSig, Number.isFinite(signalDb) ? signalDb.toFixed(1) : '—');
+    const vv = microOn ? velocity.toFixed(1) : velocity.toFixed(0);
+    const sign = velocity > (microOn ? 0.05 : 0.5) ? '+' : '';
+    setText(vVel, sign + vv);
+    setText(vRefl, '—');
+    vVel.dataset.state = state;
+    let stTxt;
+    if (microOn){
+      stTxt = state === 'approach' ? '미세 움직임 ▲' : state === 'recede' ? '미세 움직임 ▼' : '미세 정지';
+    } else {
+      stTxt = state === 'strong' ? '강한 접근 ▲▲' : state === 'approach' ? '다가옴 ▲'
+        : state === 'recede' ? '멀어짐 ▼' : (mode === 'audible' ? '가청 · 정지' : '정지');
+    }
+    setOverlayState(stTxt, state);
+  }
+}
+function updateChipsForce(){ updateChips(performance.now(), true); }
+
+function setStatus(){
+  let txt = '대기', cls = 'idle';
+  if (calibrating){ txt = '캘리브레이션'; cls = 'cal'; }
+  else if (ctx && running){ txt = '송신 중'; cls = 'run'; }
+  else if (ctx && !running){ txt = '일시정지'; cls = 'pause'; }
+  statusText.textContent = txt;
+  statusDot.className = 'dot ' + cls;
+}
+
+function updateStartButton(){
+  if (btnStartBusy){
+    btnStart.disabled = true;
+    btnStart.innerHTML = '<span class="ico">◌</span> 준비 중…';
+    return;
+  }
+  btnStart.disabled = false;
+  btnStart.innerHTML = running ? '<span class="ico">❚❚</span> 일시정지' : '<span class="ico">▶</span> 초음파 시작';
+  btnStart.classList.toggle('running', running);
+}
+
+function showError(err){
+  const name = (err && err.name) || 'Error';
+  let title = '마이크를 열 수 없습니다';
+  let msg = '';
+  if (location.protocol === 'file:' || name === 'FileProtocol' || name === 'InsecureContext' || name === 'SecurityError'){
+    title = '보안 연결(HTTPS)이 필요합니다';
+    msg = 'Android Chrome은 HTTPS 또는 http://127.0.0.1 에서만 마이크를 허용합니다. 지금 페이지가 file:// 또는 보안되지 않은 주소로 열려 있다면, HTTPS로 호스팅된 주소나 로컬 서버(예: http://127.0.0.1:8000)로 다시 열어 주세요.';
+  } else if (name === 'NotAllowedError' || name === 'PermissionDeniedError'){
+    title = '마이크 권한이 거부되었습니다';
+    msg = 'Chrome 주소창 왼쪽의 사이트 정보 → 권한 → 마이크를 "허용"으로 바꾼 뒤 다시 시도해 주세요.';
+  } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError'){
+    title = '마이크를 찾을 수 없습니다';
+    msg = '이 기기에 사용할 수 있는 마이크가 없거나 시스템에서 차단되어 있습니다.';
+  } else if (name === 'NotReadableError' || name === 'TrackStartError'){
+    title = '마이크가 사용 중입니다';
+    msg = '다른 앱이 마이크를 점유하고 있습니다. 통화·녹음 앱을 닫고 다시 시도해 주세요.';
+  } else if (name === 'NoWebAudio'){
+    title = '이 브라우저는 Web Audio를 지원하지 않습니다';
+    msg = '최신 Chrome 브라우저에서 열어 주세요.';
+  } else {
+    msg = '오류: ' + name + (err && err.message ? ' — ' + err.message : '') + '. 잠시 후 다시 시도해 주세요.';
+  }
+  errTitle.textContent = title;
+  errMsg.textContent = msg;
+  errCard.hidden = false;
+  try { errCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){}
+}
+function hideError(){ errCard.hidden = true; }
+
+/* ============================================================
+   MAIN LOOP (rAF)
+   ============================================================ */
+function loop(ts){
+  requestAnimationFrame(loop);
+  if (!lastFrameTs) lastFrameTs = ts;
+  const dt = Math.min(0.05, Math.max(0.001, (ts - lastFrameTs) / 1000));
+  lastFrameTs = ts;
+  sweepAngle += dt * (Math.PI * 2 / 2.8);
+  if (sweepAngle > Math.PI * 2) sweepAngle -= Math.PI * 2;
+
+  /* fade chirp blips */
+  const decay = Math.exp(-dt * 1.5);
+  for (let i = 0; i < NBINS; i++){
+    if (profile[i] > 0.002) profile[i] *= decay; else profile[i] = 0;
+  }
+
+  if (ctx && running && !calibrating && analyser && freqData){
+    analyser.getFloatFrequencyData(freqData);
+    const fEff = (mode === 'audible') ? F_AUDIBLE : f0;
+    if (mode === 'chirp'){
+      const mm = measureCarrierAndNoise(fEff, 12, 70, 180);
+      carrierDb = mm.cDb;
+      if (carrierState1.noiseSm === null) carrierState1.noiseSm = mm.nDb;
+      else carrierState1.noiseSm = carrierState1.noiseSm * 0.82 + mm.nDb * 0.18;
+      noiseDb = carrierState1.noiseSm;
+      signalDb = (performance.now() - lastDirectTime < 900 && lastDirectAmp > 0)
+        ? 20 * Math.log10(Math.max(lastDirectAmp, 1e-3)) : -120;
+      if (lastReflection && performance.now() - lastReflection.t > 800) lastReflection = null;
+    } else {
+      analyzeDoppler(ts);
+      if (!microOn) updateGestures(ts);
+    }
+    drawWaterfall();
+    if (mode === 'chirp') drawEchogramColumn();
+  }
+
+  /* micro-motion sampler + rhythm */
+  if (microOn){
+    if (ctx && running && !calibrating && mode === 'doppler'){
+      if (microLastTs === 0) microLastTs = ts;
+      microAcc += (ts - microLastTs);
+      microLastTs = ts;
+      const period = 1000 / MICRO_RATE;
+      let guard = 0;
+      while (microAcc >= period && guard++ < 10){
+        microAcc -= period;
+        microSeries[microWrite] = velocity;
+        microWrite = (microWrite + 1) % MICRO_N;
+        if (microCount < MICRO_N) microCount++;
+      }
+      if (ts >= microNextAnalyze){
+        microNextAnalyze = ts + 500;
+        if (microCount >= 160) analyzeMicroRhythm(ts);
+        updateMicroRhythmUI();
+      }
+    } else {
+      microLastTs = 0;
+    }
+    drawMicroPlot();
+  }
+
+  drawRadial(ts);
+  updateChips(ts, false);
+}
+
+/* ============================================================
+   EVENT WIRING / INIT
+   ============================================================ */
+function onVisibility(){
+  if (!ctx || !running || calibrating) return;
+  if (document.hidden){
+    if (ctx.state === 'running'){
+      ctx.suspend().then(() => { hiddenSuspend = true; }).catch(() => {});
+    }
+  } else if (hiddenSuspend){
+    hiddenSuspend = false;
+    ctx.resume().catch(() => {});
+  }
+}
+
+function init(){
+  buildFreqChips();
+  buildCalChart();
+  resetMicroState();
+  renderGestureLog();
+  updateVolUI();
+  updateMtiUI();
+  sizeCanvases();
+  updateModeUI();
+  setStatus();
+  updateStartButton();
+  updateChipsForce();
+  updateMicroRhythmUI();
+
+  btnStart.addEventListener('click', async () => {
+    if (running) pause(); else await start();
+    updateStartButton();
+  });
+  btnStop.addEventListener('click', emergencyStop);
+  btnRetry.addEventListener('click', () => { hideError(); start(); });
+  btnSnap.addEventListener('click', saveSnapshot);
+  btnMti.addEventListener('click', onMtiClick);
+  btnCal.addEventListener('click', () => { autoCalibrate(); });
+
+  modeBtns.forEach(b => b.addEventListener('click', () => {
+    const m = b.dataset.mode;
+    if (mode === m || calibrating) return;
+    mode = m;
+    if (mode !== 'doppler'){
+      if (microOn){ microOn = false; resetMicroState(); }
+      if (dualOn) dualOn = false;
+    }
+    applyFftForMode();
+    resetAnalysis();
+    updateModeUI();
+    if (running && ctx) updateEmission();
+    updateChipsForce();
+  }));
+
+  volRange.addEventListener('input', () => {
+    volume = clamp(parseFloat(volRange.value) || 0, 0, 0.75);
+    updateVolUI();
+    if (masterGain && ctx && !calibrating) masterGain.gain.setTargetAtTime(volume, ctx.currentTime, 0.03);
+  });
+
+  hapticToggle.addEventListener('change', () => { hapticOn = hapticToggle.checked; });
+  sfxToggle.addEventListener('change', () => { sfxOn = sfxToggle.checked; });
+
+  dualToggle.addEventListener('change', () => {
+    if (calibrating || microOn || mode !== 'doppler'){
+      dualToggle.checked = dualOn;
+      return;
+    }
+    dualOn = dualToggle.checked;
+    carrierState2.noiseSm = null;
+    resetAnalysis();
+    syncToggleUI();
+    if (running && ctx) updateEmission();
+    updateChipsForce();
+  });
+
+  microToggle.addEventListener('change', () => {
+    if (calibrating || mode !== 'doppler'){
+      microToggle.checked = microOn;
+      toast('미세 모니터는 도플러 레이더 모드에서 사용하세요');
+      return;
+    }
+    microOn = microToggle.checked;
+    if (microOn && dualOn) dualOn = false;
+    resetMicroState();
+    applyFftForMode();
+    resetAnalysis();
+    syncToggleUI();
+    updateModeUI();
+    if (running && ctx) updateEmission();
+    updateChipsForce();
+  });
+
+  window.addEventListener('resize', () => {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { sizeCanvases(); }, 140);
+  });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => { sizeCanvases(); }, 280);
+  });
+  document.addEventListener('visibilitychange', onVisibility);
+  setTimeout(() => { sizeCanvases(); }, 320);
+
+  requestAnimationFrame(loop);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
