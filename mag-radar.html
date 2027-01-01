@@ -1,0 +1,2109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<meta name="color-scheme" content="dark">
+<title>MAG RADAR · 자기장·금속 탐지 레이더</title>
+<style>
+  :root{
+    --bg:#05060f;
+    --violet:#a78bfa;
+    --violet-deep:#7c5cf5;
+    --cyan:#22d3ee;
+    --green:#34f5a4;
+    --amber:#ffb443;
+    --red:#ff4767;
+    --ink:#eef0ff;
+    --muted:#939cc9;
+    --dim:#6a73a3;
+    --mono:ui-monospace,"SFMono-Regular","Roboto Mono","Menlo",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Pretendard","Malgun Gothic","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{background:var(--bg)}
+  body{
+    min-height:100dvh;
+    color:var(--ink);
+    font-family:var(--sans);
+    background:
+      radial-gradient(120% 52% at 50% -8%, rgba(139,92,246,.20), transparent 62%),
+      radial-gradient(90% 45% at 105% 102%, rgba(34,211,238,.07), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    padding-left:env(safe-area-inset-left);
+    padding-right:env(safe-area-inset-right);
+    padding-bottom:env(safe-area-inset-bottom);
+    overflow-x:hidden;
+  }
+  [hidden]{display:none !important}
+  .app{max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px 132px;display:flex;flex-direction:column;gap:11px}
+
+  /* ---------- header ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 0}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo{width:42px;height:38px;display:grid;place-items:center;color:var(--violet);filter:drop-shadow(0 0 8px rgba(167,139,250,.75));flex:none}
+  .logo svg{width:38px;height:38px;display:block}
+  .titles{min-width:0}
+  .eyebrow{font:600 8.5px/1.2 var(--mono);letter-spacing:.16em;color:var(--dim);margin-bottom:2px;white-space:nowrap}
+  h1{margin:0;font-size:20px;line-height:1.1;letter-spacing:.02em;font-weight:800}
+  h1 .grad{background:linear-gradient(90deg,#a78bfa,#d6c8ff 48%,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:9.5px;color:var(--muted);margin-top:3px;font-weight:600;letter-spacing:-.01em}
+  .status{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid rgba(139,92,246,.24);border-radius:999px;background:rgba(12,14,36,.65);font:600 10.5px/1 var(--mono);color:#aab2dd;white-space:nowrap;flex:none}
+  .dot{width:7px;height:7px;border-radius:50%;background:#4a5273;display:block}
+  .dot.run{background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 1.3s ease-in-out infinite}
+  .dot.cal{background:var(--amber);box-shadow:0 0 10px var(--amber);animation:pulse .7s ease-in-out infinite}
+  .dot.pause{background:#b7a8ff}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+
+  /* ---------- safety banner ---------- */
+  .safety-banner{
+    display:flex;gap:7px;align-items:flex-start;
+    padding:8px 11px;border-radius:12px;
+    border:1px solid rgba(255,180,67,.32);
+    background:linear-gradient(180deg,rgba(46,32,10,.55),rgba(24,16,8,.55));
+    font:700 10px/1.5 var(--sans);color:#ffd69a;letter-spacing:-.01em;word-break:keep-all;
+  }
+  .safety-banner .ic{flex:none;color:var(--amber)}
+
+  /* ---------- error / guide card ---------- */
+  .err{margin:0;padding:14px 14px 12px;border-radius:16px;border:1px solid rgba(255,71,103,.45);background:linear-gradient(180deg,rgba(52,14,34,.9),rgba(24,8,20,.9));box-shadow:0 0 24px rgba(255,71,103,.16)}
+  .err.warn{border-color:rgba(255,180,67,.5);background:linear-gradient(180deg,rgba(48,32,10,.9),rgba(24,16,8,.9));box-shadow:0 0 24px rgba(255,180,67,.14)}
+  .err h2{margin:0 0 6px;font-size:14px;color:#ffd7de;display:flex;gap:7px;align-items:center;line-height:1.3}
+  .err.warn h2{color:#ffe1ae}
+  .err p{margin:0 0 10px;font-size:11.5px;line-height:1.7;color:#ffc6d0;word-break:keep-all}
+  .err.warn p{color:#ffd9a6}
+  .err button{appearance:none;border:1px solid rgba(255,150,170,.6);background:rgba(255,71,103,.18);color:#ffe3e8;border-radius:10px;padding:9px 14px;font:800 12px/1 var(--sans);cursor:pointer;touch-action:manipulation}
+  .err.warn button{border-color:rgba(255,180,67,.6);background:rgba(255,180,67,.16);color:#ffe7c2}
+
+  /* ---------- mode banner ---------- */
+  .mode-banner{
+    display:flex;align-items:center;gap:7px;
+    padding:8px 12px;border-radius:12px;
+    font:700 10.5px/1.35 var(--sans);letter-spacing:-.01em;word-break:keep-all;
+    border:1px solid rgba(139,92,246,.26);
+    background:rgba(14,14,38,.66);color:#c3c9f0;
+  }
+  .mode-banner[data-mode="mag"]{border-color:rgba(34,211,238,.34);background:rgba(8,30,40,.55);color:#b8f4ff}
+  .mode-banner[data-mode="compass"]{border-color:rgba(255,180,67,.34);background:rgba(34,26,10,.55);color:#ffd9a0}
+
+  /* ---------- cards ---------- */
+  .card{background:linear-gradient(180deg,rgba(16,14,42,.72),rgba(8,9,24,.72));border:1px solid rgba(139,92,246,.16);border-radius:18px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 34px rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
+  /* ---------- hero radar ---------- */
+  .hero{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+  .radar-wrap{position:relative;width:100%;height:clamp(268px,82vw,352px)}
+  .radar-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .ov-tag{position:absolute;top:4px;left:4px;font:700 8.5px/1 var(--mono);letter-spacing:.06em;color:#a7b0e0;background:rgba(5,7,20,.62);padding:5px 8px;border-radius:999px;border:1px solid rgba(139,92,246,.22);pointer-events:none;white-space:nowrap;max-width:62vw;overflow:hidden;text-overflow:ellipsis}
+  .alert-badge{position:absolute;top:3px;right:4px;font:800 11px/1 var(--sans);letter-spacing:-.01em;padding:7px 11px;border-radius:999px;background:rgba(60,10,24,.9);border:1px solid rgba(255,71,103,.8);color:#ffdbe2;white-space:nowrap;pointer-events:none;box-shadow:0 0 22px rgba(255,71,103,.5);text-shadow:0 0 10px rgba(255,71,103,.7);animation:badgePulse .55s ease-in-out infinite alternate}
+  .alert-badge[data-level="strong"]{background:rgba(90,8,24,.95);animation-duration:.3s;box-shadow:0 0 30px rgba(255,71,103,.75)}
+  @keyframes badgePulse{0%{opacity:.62;transform:scale(.97)}100%{opacity:1;transform:scale(1.03)}}
+  .ov-state{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:800 12px/1 var(--sans);letter-spacing:.01em;padding:7px 13px;border-radius:999px;background:rgba(5,7,20,.78);border:1px solid rgba(150,160,210,.32);color:#aab2dd;white-space:nowrap;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:92%;overflow:hidden;text-overflow:ellipsis}
+  .ov-state[data-state="calm"]{color:var(--green);border-color:rgba(52,245,164,.4);text-shadow:0 0 10px rgba(52,245,164,.45)}
+  .ov-state[data-state="base"]{color:#8fe9fb;border-color:rgba(34,211,238,.4);text-shadow:0 0 10px rgba(34,211,238,.4)}
+  .ov-state[data-state="calib"]{color:var(--amber);border-color:rgba(255,180,67,.5);text-shadow:0 0 10px rgba(255,180,67,.5)}
+  .ov-state[data-state="near"]{color:var(--amber);border-color:rgba(255,180,67,.5);text-shadow:0 0 10px rgba(255,180,67,.55)}
+  .ov-state[data-state="alert"]{color:#ff8ea1;border-color:rgba(255,71,103,.65);text-shadow:0 0 12px rgba(255,71,103,.75);box-shadow:0 0 20px rgba(255,71,103,.22)}
+  .ov-state[data-state="strong"]{color:#ff6079;border-color:rgba(255,71,103,.85);text-shadow:0 0 14px rgba(255,71,103,.9);box-shadow:0 0 26px rgba(255,71,103,.35)}
+  .ov-state[data-state="pause"]{color:#c3b8ff;border-color:rgba(183,168,255,.45)}
+
+  /* ---------- chips ---------- */
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .chip{background:linear-gradient(180deg,rgba(18,17,48,.8),rgba(8,9,26,.8));border:1px solid rgba(139,92,246,.18);border-radius:14px;padding:8px 8px 7px;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .chip .k{font:700 8.5px/1.1 var(--mono);letter-spacing:.03em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip .k em{font-style:normal;color:#8f7fe0;opacity:.95;margin-left:2px}
+  .chip .v{font:800 15px/1.15 var(--mono);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .chip .v[data-state="calm"]{color:var(--green)}
+  .chip .v[data-state="near"]{color:var(--amber)}
+  .chip .v[data-state="alert"]{color:#ff7089;text-shadow:0 0 10px rgba(255,71,103,.45)}
+  .chip .v[data-state="strong"]{color:#ff4767;text-shadow:0 0 12px rgba(255,71,103,.7)}
+  .chip .v[data-state="idle"]{color:#9aa3d0}
+
+  /* ---------- waveform ---------- */
+  .wave-card{padding:11px 12px 10px;display:flex;flex-direction:column;gap:7px}
+  .wf-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .wf-head .t{font:700 10px/1.2 var(--mono);letter-spacing:.01em;color:#a9b1de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wf-head .p{font:700 9.5px/1.2 var(--mono);color:#c9baff;white-space:nowrap;flex:none}
+  .wf-wrap{position:relative;width:100%;height:142px;border-radius:12px;overflow:hidden}
+  .wf-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .wf-foot{display:flex;justify-content:space-between;gap:8px;font:600 8.5px/1.4 var(--mono);color:#6a73a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ---------- log ---------- */
+  .log-card{padding:11px 12px 12px;display:flex;flex-direction:column;gap:8px}
+  .row-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .row-title{font:800 12px/1.2 var(--sans);color:#e3e6ff;letter-spacing:-.01em}
+  .row-title em{font:700 8.5px/1 var(--mono);letter-spacing:.1em;color:var(--dim);font-style:normal;margin-left:5px}
+  .row-hint{font:600 9.5px/1.3 var(--sans);color:var(--dim)}
+  .log-list{display:flex;flex-direction:column;gap:5px;min-height:36px}
+  .log-chip{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:11px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.18);font:700 9.5px/1.15 var(--mono);color:#c9d0f5;white-space:nowrap;overflow:hidden}
+  .log-chip .lc-time{color:#8e97c4;flex:none}
+  .log-chip .lc-delta{font-weight:800;color:#ffd0d8;flex:none}
+  .log-chip[data-level="low"] .lc-delta{color:#ffd08a}
+  .log-chip .lc-dir{color:#a5b4fc;overflow:hidden;text-overflow:ellipsis}
+  .log-chip .lc-str{font:800 9px/1 var(--sans);padding:3px 6px;border-radius:999px;background:rgba(255,180,67,.18);color:#ffcf87;flex:none}
+  .log-chip[data-level="mid"]{border-color:rgba(255,180,67,.34);background:rgba(255,180,67,.08)}
+  .log-chip[data-level="strong"]{border-color:rgba(255,71,103,.45);background:rgba(255,71,103,.12)}
+  .log-chip[data-level="strong"] .lc-str{background:rgba(255,71,103,.25);color:#ffb3c0}
+  .log-chip .lc-ago{margin-left:auto;color:#6a73a3;flex:none}
+  .log-empty{font:600 10.5px/1.55 var(--sans);color:#6a73a3;padding:8px 2px}
+
+  /* ---------- control panel ---------- */
+  .panel{padding:12px 12px 14px;display:flex;flex-direction:column;gap:11px}
+  .snap-btn{appearance:none;border:1px solid rgba(34,211,238,.36);background:rgba(34,211,238,.10);color:#c9f8ff;border-radius:999px;padding:8px 12px;font:800 10.5px/1 var(--sans);letter-spacing:.01em;display:flex;align-items:center;gap:5px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+  .snap-btn:active{transform:scale(.97)}
+
+  .cal-box{border:1px solid rgba(139,92,246,.22);background:rgba(16,14,44,.55);border-radius:16px;padding:11px 11px 10px;display:flex;flex-direction:column;gap:8px}
+  .cal-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cal-state{font:800 9.5px/1 var(--mono);padding:4px 8px;border-radius:999px;background:rgba(255,180,67,.15);color:#ffcf87;border:1px solid rgba(255,180,67,.3);white-space:nowrap}
+  .cal-state.done{background:rgba(52,245,164,.14);color:#8ff5cc;border-color:rgba(52,245,164,.4)}
+  .cal-instr{display:flex;gap:10px;align-items:center}
+  .cal-fig{width:62px;height:40px;flex:none;color:var(--cyan);filter:drop-shadow(0 0 6px rgba(34,211,238,.5))}
+  .cal-instr p{margin:0;font:600 10.5px/1.55 var(--sans);color:#aeb6e0;word-break:keep-all}
+  .cal-instr p b{color:#dcd6ff}
+  .cal-track{height:7px;border-radius:999px;background:rgba(120,130,180,.16);overflow:hidden;border:1px solid rgba(139,92,246,.2)}
+  .cal-bar{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .1s linear}
+  .cal-status{font:600 9.5px/1.4 var(--sans);color:var(--dim)}
+  .cal-offsets{font:600 9px/1.45 var(--mono);color:#8f97c4;word-break:break-word}
+  .cal-btn{appearance:none;width:100%;border:1px solid rgba(139,92,246,.5);background:linear-gradient(180deg,rgba(139,92,246,.28),rgba(139,92,246,.10));color:#ece8ff;border-radius:13px;padding:12px 10px;font:800 12.5px/1 var(--sans);display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;touch-action:manipulation}
+  .cal-btn:disabled{opacity:.6}
+  .cal-btn:active{transform:scale(.99)}
+  .comp-note{font:600 10px/1.6 var(--sans);color:#c9b9ff;background:rgba(139,92,246,.09);border:1px solid rgba(139,92,246,.22);border-radius:12px;padding:9px 11px;word-break:keep-all}
+
+  .base-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .base-row .t{font:700 11.5px/1.35 var(--sans);color:#dfe2fb}
+  .base-row .t small{display:block;font:600 9.5px/1.45 var(--sans);color:var(--dim);margin-top:2px;word-break:keep-all}
+  .base-btn{appearance:none;flex:none;border:1px solid rgba(139,92,246,.42);background:rgba(139,92,246,.12);color:#e2dcff;border-radius:11px;padding:9px 11px;font:800 10.5px/1 var(--sans);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+
+  .slider-box{display:flex;flex-direction:column;gap:7px;border-top:1px solid rgba(139,92,246,.14);padding-top:11px}
+  .th-val{font:800 11.5px/1 var(--mono);color:#d9ccff;white-space:nowrap}
+  #thRange{width:100%;height:26px;margin:0;accent-color:#8b7cf6;cursor:pointer}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(139,92,246,.12);padding-top:11px}
+  .toggle-row .t{font:700 11.5px/1.35 var(--sans);color:#dfe2fb;min-width:0}
+  .toggle-row .t small{display:block;font:600 9.5px/1.5 var(--sans);color:var(--dim);margin-top:2px;word-break:keep-all}
+  .switch{position:relative;display:inline-block;width:44px;height:26px;flex:none}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .switch i{position:absolute;inset:0;border-radius:999px;background:rgba(120,130,180,.22);border:1px solid rgba(139,92,246,.3);transition:background .2s}
+  .switch i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#aab2dd;transition:transform .2s,background .2s}
+  .switch input:checked + i{background:linear-gradient(90deg,rgba(139,92,246,.75),rgba(34,211,238,.55));border-color:rgba(34,211,238,.6)}
+  .switch input:checked + i::after{transform:translateX(18px);background:#f4f6ff}
+
+  /* ---------- info ---------- */
+  .info{padding:13px 14px 12px}
+  .info h3{margin:0 0 9px;font-size:13px;color:#e6e8ff;letter-spacing:-.01em}
+  .formula{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+  .formula div{border:1px solid rgba(139,92,246,.2);border-radius:12px;padding:8px 10px;font:600 9.5px/1.6 var(--mono);color:#aeb6e0;background:rgba(10,12,32,.55);word-break:keep-all}
+  .formula b{display:block;font:800 9.5px/1.3 var(--sans);color:#d9d3ff;margin-bottom:3px}
+  .info p{margin:0 0 8px;font-size:10.5px;line-height:1.72;color:#a7aed6;word-break:keep-all}
+  .info p b{color:#d5d9f8}
+  .info code{font:600 9.5px/1 var(--mono);color:#9fe8f5;background:rgba(34,211,238,.1);padding:2px 5px;border-radius:5px;word-break:break-all}
+  .safety{border:1px solid rgba(255,180,67,.32);background:rgba(255,180,67,.07);border-radius:12px;padding:9px 11px;font:600 10px/1.65 var(--sans);color:#ffd69a;word-break:keep-all}
+
+  .foot{text-align:center;font:600 9px/1.6 var(--mono);color:#454d76;letter-spacing:.08em;padding:2px 0 4px}
+
+  /* ---------- dock ---------- */
+  .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(452px,calc(100vw - 24px));z-index:30;display:flex;gap:6px;padding:7px;border-radius:20px;background:rgba(6,8,20,.88);border:1px solid rgba(139,92,246,.24);box-shadow:0 -8px 30px rgba(0,0,0,.45),0 0 24px rgba(139,92,246,.1);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .btn-start{flex:1;min-width:0;appearance:none;border:0;border-radius:14px;padding:13px 8px;font:800 12.5px/1 var(--sans);letter-spacing:.01em;color:#0b0820;background:linear-gradient(180deg,#d9c9ff,#a78bfa 55%,#7c5cf5);box-shadow:0 6px 22px rgba(139,92,246,.4),inset 0 1px 0 rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+  .btn-start.running{color:#e6e4ff;background:linear-gradient(180deg,rgba(139,92,246,.26),rgba(139,92,246,.10));box-shadow:0 0 0 1px rgba(139,92,246,.5) inset}
+  .btn-start:disabled{opacity:.6}
+  .btn-pause{flex:none;appearance:none;border:1px solid rgba(139,92,246,.45);border-radius:14px;padding:13px 10px;font:800 11.5px/1 var(--sans);color:#e2dcff;background:linear-gradient(180deg,rgba(139,92,246,.2),rgba(139,92,246,.07));cursor:pointer;display:flex;align-items:center;gap:4px;touch-action:manipulation;white-space:nowrap}
+  .btn-stop{flex:none;appearance:none;border:1px solid rgba(255,71,103,.5);border-radius:14px;padding:13px 11px;font:800 11.5px/1 var(--sans);color:#ffd7de;background:linear-gradient(180deg,rgba(255,71,103,.26),rgba(255,71,103,.10));box-shadow:0 0 18px rgba(255,71,103,.16);cursor:pointer;display:flex;align-items:center;gap:4px;touch-action:manipulation;white-space:nowrap}
+  .btn-pause:disabled,.btn-stop:disabled{opacity:.4}
+  .btn-pause:active,.btn-stop:active{transform:scale(.98)}
+
+  .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%, 8px);background:rgba(10,12,32,.95);border:1px solid rgba(139,92,246,.4);color:#e2e2ff;padding:10px 14px;border-radius:999px;font-size:11px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40">
+          <path d="M12 8v11a8 8 0 0 0 16 0V8" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linejoin="round"/>
+          <path d="M9.8 8.6h4.4M25.8 8.6h4.4" stroke="#22d3ee" stroke-width="4.4" stroke-linecap="round"/>
+          <path d="M20 31v4M15.2 32.6l-1.8 2.8M24.8 32.6l1.8 2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="titles">
+        <div class="eyebrow">MAGNETIC ANOMALY RADAR</div>
+        <h1><span class="grad">MAG RADAR</span></h1>
+        <div class="sub">자기장·금속 탐지 레이더 · 실시간 µT HUD</div>
+      </div>
+    </div>
+    <div class="status"><i class="dot idle" id="statusDot"></i><span id="statusText">대기</span></div>
+  </header>
+
+  <div class="safety-banner" id="safetyBanner" role="note">
+    <span class="ic">⚠</span>
+    <span>자기장 측정은 참고용입니다. 심장박동기·의료기기·자기 미디어 근처에서는 사용하지 마세요.</span>
+  </div>
+
+  <section class="err" id="errCard" hidden role="alert">
+    <h2>⚠ <span id="errTitle">센서를 열 수 없습니다</span></h2>
+    <p id="errMsg"></p>
+    <button type="button" id="btnRetry">다시 시도</button>
+  </section>
+
+  <div class="mode-banner" id="modeBanner" data-mode="idle">◇ 센서 대기 · 아래 [측정 시작]을 누르면 자기장 센서를 엽니다</div>
+
+  <section class="card hero">
+    <div class="radar-wrap">
+      <canvas id="radial" aria-label="자기장 탐지 레이더 스코프"></canvas>
+      <div class="ov-tag" id="ovTag">MAG RADAR · STANDBY</div>
+      <div class="alert-badge" id="alertBadge" hidden>금속/자석 반응!</div>
+      <div class="ov-state" id="ovState" data-state="idle">대기</div>
+    </div>
+  </section>
+
+  <section class="chips" id="chipsSensor" aria-label="실시간 자기장 측정값">
+    <div class="chip"><span class="k">|B| 총자기장 <em>µT</em></span><span class="v" id="vB">—</span></div>
+    <div class="chip"><span class="k">ΔB 편차 <em>µT</em></span><span class="v" id="vDelta">—</span></div>
+    <div class="chip"><span class="k">dB/dt 변화율 <em>µT/s</em></span><span class="v" id="vSlope">—</span></div>
+    <div class="chip"><span class="k">Bx <em>µT</em></span><span class="v" id="vBx">—</span></div>
+    <div class="chip"><span class="k">By <em>µT</em></span><span class="v" id="vBy">—</span></div>
+    <div class="chip"><span class="k">Bz <em>µT</em></span><span class="v" id="vBz">—</span></div>
+  </section>
+
+  <section class="chips" id="chipsCompass" aria-label="나침반 기반 추정 측정값" hidden>
+    <div class="chip"><span class="k">방위 <em>°</em></span><span class="v" id="vHead">—</span></div>
+    <div class="chip"><span class="k">방위 흔들림 <em>°</em></span><span class="v" id="vShake">—</span></div>
+    <div class="chip"><span class="k">Δ 흔들림 <em>°</em></span><span class="v" id="vCDelta">—</span></div>
+    <div class="chip"><span class="k">교란 지수 <em>%</em></span><span class="v" id="vIndex">—</span></div>
+    <div class="chip"><span class="k">방위 변화율 <em>°/s</em></span><span class="v" id="vCSlope">—</span></div>
+    <div class="chip"><span class="k">기준 흔들림 <em>°</em></span><span class="v" id="vBase">—</span></div>
+  </section>
+
+  <section class="card wave-card">
+    <div class="wf-head">
+      <span class="t" id="wfTitle">실시간 파형 · 최근 24초 · |B| (µT)</span>
+      <span class="p" id="wfPeak">피크 —</span>
+    </div>
+    <div class="wf-wrap">
+      <canvas id="wave" aria-label="최근 24초 자기장 파형 그래프"></canvas>
+    </div>
+    <div class="wf-foot" id="wfFoot">╌ 기준선 측정 중 · ┄ 임계 ±2.0 µT</div>
+  </section>
+
+  <section class="card log-card">
+    <div class="row-head">
+      <span class="row-title">탐지 로그 <em>EVENTS</em></span>
+      <span class="row-hint" id="logCount">0건</span>
+    </div>
+    <div class="log-list" id="logList" aria-live="polite">
+      <div class="log-empty">아직 탐지된 반응이 없습니다 · 임계값을 넘으면 여기에 기록됩니다</div>
+    </div>
+  </section>
+
+  <section class="card panel">
+    <div class="row-head">
+      <span class="row-title">계측 제어 <em>CONTROL</em></span>
+      <button type="button" class="snap-btn" id="btnSnap">◉ 스냅샷 저장</button>
+    </div>
+
+    <div class="cal-box" id="calBox">
+      <div class="cal-top">
+        <span class="row-title">하드아이언 교정 <em>HARD-IRON</em></span>
+        <span class="cal-state" id="calState">미교정</span>
+      </div>
+      <div class="cal-instr">
+        <svg class="cal-fig" viewBox="0 0 80 46" aria-hidden="true">
+          <path d="M40 23 C52 4 74 10 74 23 C74 36 52 42 40 23 C28 4 6 10 6 23 C6 36 28 42 40 23 Z" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/>
+          <circle r="3.6" fill="currentColor">
+            <animateMotion dur="2.6s" repeatCount="indefinite" path="M40 23 C52 4 74 10 74 23 C74 36 52 42 40 23 C28 4 6 10 6 23 C6 36 28 42 40 23 Z"/>
+          </circle>
+        </svg>
+        <p>폰을 <b>8자 모양</b>으로 3~5초간 천천히 흔들어 주세요. 4초 동안 각 축의 최소·최대값에서 중심(오프셋)과 반경을 계산해 하드아이언 오프셋을 뺍니다.</p>
+      </div>
+      <div class="cal-track"><div class="cal-bar" id="calBar"></div></div>
+      <div class="cal-status" id="calProgress">교정 전에는 기본 오프셋 0으로 측정합니다.</div>
+      <div class="cal-offsets" id="calOffsets">오프셋 X +0.0 · Y +0.0 · Z +0.0 µT</div>
+      <button type="button" class="cal-btn" id="btnCalib">◎ 교정 시작</button>
+    </div>
+
+    <div class="comp-note" id="compNote" hidden>🧭 나침반 추정 모드에서는 OS가 보정한 방위를 사용합니다. 하드아이언(8자) 교정은 Magnetometer 실측 모드에서만 필요합니다.</div>
+
+    <div class="base-row">
+      <div class="t">기준선 재설정<small>지금 위치의 지구 자기장을 새 기준선으로 다시 고정합니다.</small></div>
+      <button type="button" class="base-btn" id="btnBase">◎ 기준선 재설정</button>
+    </div>
+
+    <div class="slider-box">
+      <div class="row-head">
+        <span class="row-title">민감도 · 탐지 임계값</span>
+        <span class="th-val" id="thVal">±2.0 µT</span>
+      </div>
+      <input type="range" id="thRange" min="0.5" max="30" step="0.1" value="2" aria-label="탐지 임계값">
+      <div class="row-hint" id="thHint">지구 자기장 기준선 대비 허용 편차 · 낮을수록 예민</div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="t">소리 모드<small>임계값을 넘으면 비프가 빨라집니다 (Web Audio · 낮은 음량)</small></div>
+      <label class="switch"><input type="checkbox" id="soundToggle" checked aria-label="소리 모드"><i></i></label>
+    </div>
+    <div class="toggle-row">
+      <div class="t">진동 모드<small>반응 시 짧게 진동합니다 (Android · navigator.vibrate)</small></div>
+      <label class="switch"><input type="checkbox" id="vibToggle" checked aria-label="진동 모드"><i></i></label>
+    </div>
+  </section>
+
+  <section class="card info">
+    <h3>🧲 측정 원리와 한계</h3>
+    <div class="formula">
+      <div><b>총자기장</b>|B| = √(Bx² + By² + Bz²)<br>단위 µT (마이크로테슬라)</div>
+      <div><b>편차 · 변화율</b>ΔB = |B| − 기준선<br>dB/dt = 최근 0.3초 기울기</div>
+    </div>
+    <p>갤럭시 등 <b>Android Chrome은 기본 설정에서 W3C Generic Sensor의 Magnetometer 생성자를 노출하지 않습니다.</b> 이때는 <code>deviceorientationabsolute</code>가 주는 나침반 방위(alpha)의 흔들림·급변을 자기장 교란으로 추정하는 <b>폴백 모드</b>로 동작하며, 절대 µT 값은 표시하지 않습니다. 실측 µT 모드를 쓰려면 Chrome 주소창에 <code>chrome://flags</code>를 입력해 <b>Generic Sensor Extra Classes</b>를 Enabled로 바꾸고 브라우저를 다시 시작하세요.</p>
+    <p>실측 모드에서 Bx·By·Bz는 폰 좌표계 기준 자기장 성분(µT)입니다. |B|가 기준선에서 임계값 이상 벗어나면 금속·자석·스피커·전선·전자기기 근처 반응으로 보고 알람을 울립니다. 기준선은 측정 시작·교정 직후 약 1.3초의 실제 |B| 중앙값으로 고정되며 <b>[기준선 재설정]</b>으로 다시 잡을 수 있습니다. 기기 자체의 하드아이언 오프셋은 <b>8자 교정</b>으로 제거합니다.</p>
+    <p>나침반 추정 모드의 <b>방위 흔들림(°)</b>은 연속 방위의 2차 차분 RMS와 최근 최대 급변(×0.35) 중 큰 값으로 계산한 고주파 방위 떨림이고, <b>교란 지수(%)</b>는 흔들림 25°를 100%로 환산한 상대값입니다. 두 값 모두 µT가 아니며 강한 자기 교란을 간접적으로 추정하는 참고 수치입니다. 레이더의 방향은 실측 모드에서 폰 기준 수평 자기장 벡터(Bx, By) 방향, 추정 모드에서 나침반 방위입니다.</p>
+    <p>Android Chrome과 iPhone Safari는 센서 권한을 <b>HTTPS(보안 컨텍스트)</b>에서만 허용합니다. 이 파일을 <code>file://</code>로 열면 센서가 차단될 수 있으니 GitHub Pages 같은 https:// 주소로 열어 주세요. 라디얼 레이더·파형·스냅샷은 모두 기기 안에서만 계산되며 네트워크 요청이 없습니다.</p>
+    <div class="safety">⚠ <b>안전 안내</b> — 자기장 측정은 참고용입니다. 심장박동기·의료기기·자기 미디어(신용카드·HDD·테이프) 근처에서는 사용하지 마세요. 강한 네오디뮴 자석을 폰에 직접 붙이지 마세요(내부 자기 센서 손상 가능).</div>
+  </section>
+
+  <div class="foot">MAG RADAR · LOCAL SENSOR · NO NETWORK</div>
+</div>
+
+<div class="dock">
+  <button type="button" class="btn-start" id="btnStart">▶ 측정 시작</button>
+  <button type="button" class="btn-pause" id="btnPause" disabled>❚❚ 일시정지</button>
+  <button type="button" class="btn-stop" id="btnStop" disabled>■ 긴급 정지</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+   MAG RADAR — 단독형 자기장·금속 탐지 레이더
+   · 실측 모드 : W3C Generic Sensor  Magnetometer (Bx, By, Bz µT, 60 Hz)
+                 |B| = sqrt(Bx²+By²+Bz²),  ΔB = |B| − 기준선,  dB/dt 기울기
+                 하드아이언 교정 = 4초간 각 축 min/max 중심(오프셋) 제거
+   · 추정 모드 : deviceorientationabsolute / deviceorientation
+                 나침반 방위의 고주파 흔들림(2차 차분 RMS + 급변)으로 교란 추정
+                 (절대 µT 는 표시하지 않음 — 기기 미지원)
+   · Canvas 2D 라디얼 스코프 + 24초 파형 + 탐지 로그 + 1080×1640 스냅샷 PNG
+   · 외부 라이브러리·CDN·네트워크 요청 0
+   ============================================================ */
+
+/* ---------- DOM ---------- */
+const $ = id => document.getElementById(id);
+const statusDot = $('statusDot'), statusText = $('statusText');
+const errCard = $('errCard'), errTitle = $('errTitle'), errMsg = $('errMsg'), btnRetry = $('btnRetry');
+const modeBanner = $('modeBanner');
+const radialCanvas = $('radial'), waveCanvas = $('wave');
+const ovTag = $('ovTag'), ovState = $('ovState'), alertBadge = $('alertBadge');
+const chipsSensor = $('chipsSensor'), chipsCompass = $('chipsCompass');
+const vB = $('vB'), vDelta = $('vDelta'), vSlope = $('vSlope'), vBx = $('vBx'), vBy = $('vBy'), vBz = $('vBz');
+const vHead = $('vHead'), vShake = $('vShake'), vCDelta = $('vCDelta'), vIndex = $('vIndex'), vCSlope = $('vCSlope'), vBase = $('vBase');
+const wfTitle = $('wfTitle'), wfPeak = $('wfPeak'), wfFoot = $('wfFoot');
+const logList = $('logList'), logCount = $('logCount');
+const btnSnap = $('btnSnap');
+const calBox = $('calBox'), compNote = $('compNote'), calState = $('calState'), calProgress = $('calProgress'), calBar = $('calBar'), calOffsets = $('calOffsets');
+const btnCalib = $('btnCalib'), btnBase = $('btnBase');
+const thRange = $('thRange'), thVal = $('thVal'), thHint = $('thHint');
+const soundToggle = $('soundToggle'), vibToggle = $('vibToggle');
+const btnStart = $('btnStart'), btnPause = $('btnPause'), btnStop = $('btnStop');
+const toastEl = $('toast');
+
+/* ---------- constants ---------- */
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const TRACE_WIN = 24000;       // ms, waveform window
+const TRACE_MAX = 620;         // 24 s @ 25 Hz
+const SAMPLE_MS = 40;          // 25 Hz analysis/sampling step
+const CAL_MS = 4000;           // hard-iron calibration duration
+const BASE_MS = 1300;          // baseline capture duration
+const COMPASS_WARM_MS = 900;   // compass jitter warm-up before baseline capture
+const MAG_MIN = 0.5, MAG_MAX = 30, MAG_DEF = 2.0;   // µT
+const CMP_MIN = 2, CMP_MAX = 45, CMP_DEF = 10;      // degrees
+const DPR = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+const MAG_API_OK = ('Magnetometer' in window) && (typeof window.Magnetometer === 'function');
+const ORIENT_SUPPORTED = ('DeviceOrientationEvent' in window) || ('ondeviceorientation' in window);
+const SECURE_OK = (typeof window.isSecureContext === 'boolean') ? window.isSecureContext : (location.protocol === 'https:' || location.protocol === 'file:');
+
+/* ---------- state ---------- */
+let running = false;      // session active (also true while sensors connect)
+let startBusy = false;    // async start in progress
+let resumeBusy = false;
+let paused = false;       // paused via pause button
+let calibrating = false;
+let sensorMode = 'none';  // 'mag' | 'compass' | 'none'
+
+let alertState = false, strongNow = false;
+let baselineLocked = false, baseline = 0, baselineSetAt = 0;
+let baseBuf = [], baseT0 = 0;
+
+let thMag = MAG_DEF, thComp = CMP_DEF;
+let soundOn = true, vibOn = true;
+let audioCtx = null, masterGain = null;
+let beepCount = 0;
+
+/* magnetometer */
+let magSensor = null, lastMagAt = -1e9, lastMagErr = null;
+let magStartupTimer = null, magWaitResolve = null;
+
+/* orientation / compass fallback */
+let oriBound = false, compassTimer = null, compassWaitResolve = null;
+let lastOriAt = -1e9, lastHeadingRaw = 0, headingAbs = false, headingDisplay = 0, oriSeen = false;
+let lastAbsEvtAt = -1e9;
+let headingWrappedPrev = null, headingUnwrapped = 0, compassHist = [], d2Ring = [];
+let compassShake = 0, headingVel = 0, compassReady = false, compassGuardUntil = 0;
+
+/* sensor processing */
+let rawX = 0, rawY = 0, rawZ = 0;
+let curBx = 0, curBy = 0, curBz = 0, bRaw = 0, bSmooth = NaN, lastMagProcT = 0;
+let slopeBuf = [], curSlope = 0, plotAngle = 0, plotAngleSm = null;
+
+/* calibration */
+let offX = 0, offY = 0, offZ = 0, calibrated = false, calRadius = 0, calN = 0;
+let calMinX = 0, calMaxX = 0, calMinY = 0, calMaxY = 0, calMinZ = 0, calMaxZ = 0;
+let calStartAt = 0, calEndAt = 0;
+
+/* radar / waveform / log data */
+let trace = [], dots = [];
+const sectorVal = new Float32Array(72), sectorT = new Float64Array(72);
+let log = [];
+let lastAlert = null, alertStartAt = 0, curRatioPeak = 0, loggedRatio = 1, logCooldownUntil = 0;
+let liveDelta = 0, liveRatio = 0, liveVal = NaN, liveAng = 0;
+let nextBeepAt = 0, nextHapticAt = 0;
+let lastSampleT = 0, lastUiT = 0, lastLogUiT = 0, lastDotT = 0;
+let pausedAt = 0, lastSnapName = '';
+
+/* ---------- utils ---------- */
+function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+function setText(el, txt){ if (el && el.textContent !== txt) el.textContent = txt; }
+function makeErr(name, msg){ const e = new Error(msg || name); e.name = name; return e; }
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function fmtClock(d){ return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
+function fmtStamp(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + fmtClock(d); }
+function fmtFileStamp(d){ return d.getFullYear() + '' + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds()); }
+function fmtSigned(v, digits){
+  if (!Number.isFinite(v)) return '—';
+  const a = Math.abs(v).toFixed(digits);
+  return (v < 0 ? '−' : '+') + a;
+}
+function fmtAngle(deg){ return (((Math.round(deg) % 360) + 360) % 360) + '°'; }
+function angularDiff(a, b){
+  let d = (a - b) % 360;
+  if (d > 180) d -= 360;
+  if (d < -180) d += 360;
+  return d;
+}
+function hexToRgba(hex, a){
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a.toFixed(3) + ')';
+}
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); toastTimer = null; }, 1900);
+}
+function buildRamp(stops){
+  const lut = new Uint8Array(256 * 3);
+  for (let i = 0; i < 256; i++){
+    const t = i / 255;
+    let a = stops[0], b = stops[stops.length - 1];
+    for (let k = 0; k < stops.length - 1; k++){
+      if (t >= stops[k][0] && t <= stops[k + 1][0]){ a = stops[k]; b = stops[k + 1]; break; }
+    }
+    const span = (b[0] - a[0]) || 1;
+    const u = clamp((t - a[0]) / span, 0, 1);
+    lut[i * 3] = Math.round(a[1] + (b[1] - a[1]) * u);
+    lut[i * 3 + 1] = Math.round(a[2] + (b[2] - a[2]) * u);
+    lut[i * 3 + 2] = Math.round(a[3] + (b[3] - a[3]) * u);
+  }
+  return lut;
+}
+function rgbaFromLut(lut, q, a){
+  const i = clamp(Math.round(q * 255), 0, 255) * 3;
+  return 'rgba(' + lut[i] + ',' + lut[i + 1] + ',' + lut[i + 2] + ',' + clamp(a, 0, 1).toFixed(3) + ')';
+}
+const heatLut = buildRamp([[0, 52, 245, 164], [0.42, 255, 180, 67], [0.75, 255, 110, 80], [1, 255, 71, 103]]);
+function levelColor(level){
+  if (level === 'calm') return '#34f5a4';
+  if (level === 'near') return '#ffb443';
+  if (level === 'alert') return '#ff7089';
+  if (level === 'strong') return '#ff4767';
+  return '#8f97c4';
+}
+function rr(g, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.lineTo(x + w - r, y);
+  g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r);
+  g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  g.lineTo(x + r, y + h);
+  g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r);
+  g.quadraticCurveTo(x, y, x + r, y);
+  g.closePath();
+}
+function currentThreshold(){ return sensorMode === 'compass' ? thComp : thMag; }
+
+/* ============================================================
+   AUDIO / HAPTIC
+   ============================================================ */
+function ensureAudio(){
+  try{
+    if (!audioCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.2;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function'){
+      const pr = audioCtx.resume();
+      if (pr && pr.catch) pr.catch(function(){});
+    }
+  } catch (e){ /* audio unavailable */ }
+}
+function beep(freq, dur, peak){
+  if (!audioCtx || !soundOn) return;
+  try{
+    const t0 = audioCtx.currentTime || 0;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.04);
+    beepCount++;
+  } catch (e){ /* ignore */ }
+}
+function soundBeepNow(now, ratio){
+  if (!soundOn || !audioCtx) return;
+  const r = clamp(ratio, 1, 6);
+  beep(760 + 190 * Math.min(r, 5), r >= 3 ? 0.085 : 0.06, r >= 3 ? 0.24 : 0.17);
+  nextBeepAt = now + clamp(520 / (0.55 + r), 70, 480);
+}
+function vibrate(pattern){
+  if (!vibOn) return;
+  try{ if (navigator.vibrate) navigator.vibrate(pattern); } catch (e){ /* ignore */ }
+}
+function stopVibrate(){
+  try{ if (navigator.vibrate) navigator.vibrate(0); } catch (e){ /* ignore */ }
+}
+function silenceAlarms(){
+  alertState = false; strongNow = false; curRatioPeak = 0; loggedRatio = 1;
+  stopVibrate();
+}
+function suspendAudio(){
+  if (audioCtx && audioCtx.state === 'running' && typeof audioCtx.suspend === 'function'){
+    try{ const pr = audioCtx.suspend(); if (pr && pr.catch) pr.catch(function(){}); } catch (e){ /* ignore */ }
+  }
+}
+
+/* ============================================================
+   SENSOR: Magnetometer (Generic Sensor API, µT)
+   ============================================================ */
+function stopMag(){
+  if (magStartupTimer){ clearTimeout(magStartupTimer); magStartupTimer = null; }
+  if (magWaitResolve){ const f = magWaitResolve; magWaitResolve = null; f(false); }
+  const s = magSensor;
+  magSensor = null;
+  if (s){
+    try{ s.removeEventListener('reading', onMagReading); } catch (e){ /* ignore */ }
+    try{ s.removeEventListener('error', onMagError); } catch (e){ /* ignore */ }
+    try{ s.stop(); } catch (e){ /* ignore */ }
+  }
+}
+function onMagReading(ev){
+  const s = (ev && ev.target) ? ev.target : magSensor;
+  if (!s) return;
+  lastMagAt = performance.now();
+  if (magWaitResolve) magWaitResolve(true);
+  handleMag(s.x, s.y, s.z, lastMagAt);
+}
+function onMagError(ev){
+  const err = (ev && ev.error) ? ev.error : makeErr('NotReadableError', 'Magnetometer 오류');
+  lastMagErr = err;
+  if (magWaitResolve){ magWaitResolve(false); return; }
+  if (magSensor){ const s = magSensor; magSensor = null; try{ s.stop(); } catch (e){ /* ignore */ } }
+  if (running && sensorMode === 'mag' && !paused) handleMagLost(err);
+}
+function startMagnetometer(){
+  return new Promise(function(resolve){
+    let done = false;
+    function finish(ok){
+      if (done) return;
+      done = true;
+      if (magStartupTimer){ clearTimeout(magStartupTimer); magStartupTimer = null; }
+      if (magWaitResolve === finish) magWaitResolve = null;
+      resolve(ok);
+    }
+    if (magStartupTimer){ clearTimeout(magStartupTimer); magStartupTimer = null; }
+    magWaitResolve = finish;
+    let ms;
+    try{
+      ms = new window.Magnetometer({ frequency: 60 });
+    } catch (e){
+      lastMagErr = e;
+      finish(false);
+      return;
+    }
+    magSensor = ms;
+    try{
+      ms.addEventListener('reading', onMagReading);
+      ms.addEventListener('error', onMagError);
+      ms.start();
+    } catch (e2){
+      lastMagErr = e2;
+      try{ ms.stop(); } catch (e3){ /* ignore */ }
+      if (magSensor === ms) magSensor = null;
+      finish(false);
+      return;
+    }
+    magStartupTimer = setTimeout(function(){
+      magStartupTimer = null;
+      if (done) return;
+      lastMagErr = makeErr('TimeoutError', '2초 안에 자기장 값이 도착하지 않았습니다');
+      const s = magSensor;
+      magSensor = null;
+      if (s){ try{ s.stop(); } catch (e){ /* ignore */ } }
+      finish(false);
+    }, 2000);
+  });
+}
+function handleMag(x, y, z, now){
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return;
+  rawX = x; rawY = y; rawZ = z;
+  if (!running || paused) return;
+  if (calibrating){
+    if (x < calMinX) calMinX = x; if (x > calMaxX) calMaxX = x;
+    if (y < calMinY) calMinY = y; if (y > calMaxY) calMaxY = y;
+    if (z < calMinZ) calMinZ = z; if (z > calMaxZ) calMaxZ = z;
+    calN++;
+    return;
+  }
+  const bx = x - offX, by = y - offY, bz = z - offZ;
+  const b = Math.sqrt(bx * bx + by * by + bz * bz);
+  const dt = Math.max(0.001, Math.min(0.25, (now - lastMagProcT) / 1000));
+  lastMagProcT = now;
+  if (!Number.isFinite(bSmooth)){
+    bSmooth = b; curBx = bx; curBy = by; curBz = bz;
+  } else {
+    const a = 1 - Math.exp(-dt / 0.06);
+    bSmooth += (b - bSmooth) * a;
+    const a2 = 1 - Math.exp(-dt / 0.09);
+    curBx += (bx - curBx) * a2;
+    curBy += (by - curBy) * a2;
+    curBz += (bz - curBz) * a2;
+  }
+  bRaw = b;
+  // dB/dt: slope across ~0.3 s window
+  slopeBuf.push({ t: now, v: bSmooth });
+  while (slopeBuf.length && now - slopeBuf[0].t > 350) slopeBuf.shift();
+  if (slopeBuf.length >= 3){
+    const p0 = slopeBuf[0], p1 = slopeBuf[slopeBuf.length - 1];
+    const span = (p1.t - p0.t) / 1000;
+    curSlope = span > 0.06 ? (p1.v - p0.v) / span : 0;
+  }
+  // vector direction in phone plane, clockwise from top (+By up, +Bx right)
+  plotAngle = ((Math.atan2(curBx, curBy) / DEG) + 360) % 360;
+  if (plotAngleSm === null) plotAngleSm = plotAngle;
+  else plotAngleSm = (plotAngleSm + angularDiff(plotAngle, plotAngleSm) * 0.25 + 360) % 360;
+}
+async function handleMagLost(err){
+  if (!running || sensorMode !== 'mag') return;
+  silenceAlarms();
+  sensorMode = 'none';
+  if (ORIENT_SUPPORTED){
+    toast('자기장 센서 오류 · 나침반 추정 모드로 전환');
+    const ok = await startCompass(false);
+    if (ok && running && !paused){ beginMode('compass'); return; }
+  }
+  if (running){ running = false; showError('magnetometer', err); updateButtons(); updateStatus(); }
+}
+
+/* ============================================================
+   SENSOR: Compass fallback (deviceorientation)
+   ============================================================ */
+function addOrientationListeners(){
+  if (oriBound) return;
+  oriBound = true;
+  window.addEventListener('deviceorientationabsolute', onOrientationAbsolute);
+  window.addEventListener('deviceorientation', onOrientationPlain);
+}
+function removeOrientationListeners(){
+  if (!oriBound) return;
+  oriBound = false;
+  window.removeEventListener('deviceorientationabsolute', onOrientationAbsolute);
+  window.removeEventListener('deviceorientation', onOrientationPlain);
+}
+function onOrientationAbsolute(ev){ onOrientation(ev, true); }
+function onOrientationPlain(ev){ onOrientation(ev, false); }
+function onOrientation(ev, absEvt){
+  if (!running || paused) return;
+  if (sensorMode !== 'none' && sensorMode !== 'compass') return;
+  if (!ev) return;
+  let h = null, abs = false, hasWebkit = false;
+  if (typeof ev.webkitCompassHeading === 'number' && isFinite(ev.webkitCompassHeading)){
+    h = ev.webkitCompassHeading; abs = true; hasWebkit = true;
+  } else if (typeof ev.alpha === 'number' && isFinite(ev.alpha)){
+    h = 360 - ev.alpha;
+    if (h < 0) h += 360;
+    if (h >= 360) h -= 360;
+    abs = absEvt || ev.absolute === true;
+  }
+  if (h === null) return;
+  const now = performance.now();
+  // if the absolute stream is alive, ignore interleaved relative events so heading samples stay in one frame
+  if (!hasWebkit && !absEvt && !abs && now - lastAbsEvtAt < 1500) return;
+  if (abs) lastAbsEvtAt = now;
+  lastOriAt = now;
+  lastHeadingRaw = h;
+  headingAbs = abs;
+  headingDisplay = h;
+  oriSeen = true;
+  if (compassWaitResolve){
+    const f = compassWaitResolve;
+    compassWaitResolve = null;
+    if (compassTimer){ clearTimeout(compassTimer); compassTimer = null; }
+    f(true);
+  }
+}
+async function startCompass(askPermission){
+  if (!ORIENT_SUPPORTED) return false;
+  if (askPermission && typeof window.DeviceOrientationEvent !== 'undefined' && typeof window.DeviceOrientationEvent.requestPermission === 'function'){
+    try{
+      const res = await window.DeviceOrientationEvent.requestPermission();
+      if (res !== 'granted'){ showError('ios-denied'); return false; }
+    } catch (e){
+      showError('ios-denied');
+      return false;
+    }
+  }
+  if (!running || paused) return false;
+  addOrientationListeners();
+  return await new Promise(function(resolve){
+    let settled = false;
+    function finish(ok){
+      if (settled) return;
+      settled = true;
+      if (compassTimer){ clearTimeout(compassTimer); compassTimer = null; }
+      if (compassWaitResolve === finish) compassWaitResolve = null;
+      resolve(ok);
+    }
+    compassWaitResolve = finish;
+    compassTimer = setTimeout(function(){
+      compassTimer = null;
+      removeOrientationListeners();
+      finish(false);
+      if (running && !paused){ showError('no-orientation'); updateStatus(); updateButtons(); }
+    }, 2400);
+  });
+}
+
+/* ============================================================
+   SESSION FLOW
+   ============================================================ */
+async function startSession(){
+  if (running || startBusy) return;
+  startBusy = true;
+  clearError();
+  ensureAudio();
+  resetSessionData();
+  sensorMode = 'none';
+  paused = false;
+  calibrating = false;
+  running = true; // accept sensor events while connecting
+  updateButtons(); updateStatus(); updateModeBanner(); updateOverlay(performance.now()); updateReadoutUI(performance.now(), true);
+  try{
+    if (MAG_API_OK){
+      const ok = await startMagnetometer();
+      if (!running || paused){ startBusy = false; updateButtons(); updateStatus(); return; }
+      if (ok){
+        startBusy = false;
+        beginMode('mag');
+        toast('Magnetometer 실측 모드 · 60 Hz · µT');
+        return;
+      }
+      stopMag();
+    }
+    if (ORIENT_SUPPORTED){
+      const ok2 = await startCompass(true);
+      if (!running || paused){ startBusy = false; updateButtons(); updateStatus(); return; }
+      if (ok2){
+        startBusy = false;
+        beginMode('compass');
+        toast('나침반 기반 추정 모드로 시작');
+        return;
+      }
+      running = false; startBusy = false;
+      updateButtons(); updateStatus(); updateOverlay(performance.now()); updateReadoutUI(performance.now(), true);
+      return;
+    }
+    running = false; startBusy = false;
+    if (lastMagErr) showError('magnetometer', lastMagErr); else showError('no-sensor');
+    updateButtons(); updateStatus(); updateOverlay(performance.now());
+  } catch (e){
+    running = false; startBusy = false;
+    showError('unknown', e);
+    updateButtons(); updateStatus();
+  }
+}
+function beginMode(mode){
+  sensorMode = mode;
+  paused = false;
+  calibrating = false;
+  silenceAlarms();
+  lastAlert = null;
+  resetBaselineLock();
+  resetSmoothing();
+  chipsSensor.hidden = (mode !== 'mag');
+  chipsCompass.hidden = (mode !== 'compass');
+  calBox.hidden = (mode !== 'mag');
+  compNote.hidden = (mode !== 'compass');
+  compassGuardUntil = performance.now() + 350;
+  updateModeBanner();
+  updateThresholdUI();
+  updateButtons();
+  updateStatus();
+  updateOverlay(performance.now());
+  updateAlertVisual(performance.now(), true);
+  updateReadoutUI(performance.now(), true);
+  if (mode === 'mag' && calibrated) refreshCalibrationIdleUI();
+}
+function pauseSession(){
+  if (!running || paused || startBusy) return;
+  paused = true;
+  pausedAt = performance.now();
+  if (calibrating){
+    calibrating = false;
+    refreshCalibrationIdleUI();
+  }
+  silenceAlarms();
+  stopMag();
+  removeOrientationListeners();
+  suspendAudio();
+  toast('일시정지 · 계속을 누르면 다시 측정합니다');
+  updateButtons(); updateStatus(); updateOverlay(pausedAt); updateAlertVisual(pausedAt, true); updateReadoutUI(pausedAt, true);
+}
+async function resumeSession(){
+  if (!running || !paused || resumeBusy) return;
+  resumeBusy = true;
+  ensureAudio();
+  paused = false;
+  resetBaselineLock();
+  resetSmoothing();
+  updateButtons(); updateStatus();
+  if (sensorMode === 'mag'){
+    const ok = await startMagnetometer();
+    if (!running){ resumeBusy = false; return; }
+    if (!ok){
+      stopMag();
+      if (ORIENT_SUPPORTED){
+        sensorMode = 'none';
+        const ok2 = await startCompass(false);
+        if (ok2 && running && !paused){ resumeBusy = false; beginMode('compass'); toast('계속 측정 · 나침반 추정 모드'); return; }
+      }
+      if (running){
+        paused = true;
+        showError(lastMagErr && lastMagErr.name === 'TimeoutError' ? 'no-data' : 'magnetometer', lastMagErr);
+      }
+      resumeBusy = false; updateButtons(); updateStatus(); updateOverlay(pausedAt); return;
+    }
+  } else if (sensorMode === 'compass'){
+    const ok = await startCompass(false);
+    if (!ok && running){ paused = true; resumeBusy = false; updateButtons(); updateStatus(); updateOverlay(pausedAt); return; }
+  }
+  resumeBusy = false;
+  if (running && !paused){
+    updateButtons(); updateStatus(); updateOverlay(performance.now());
+    toast('계속 측정합니다 · 기준선을 다시 고정합니다');
+  }
+}
+function emergencyStop(){
+  const wasActive = running || startBusy || calibrating;
+  running = false; startBusy = false; paused = false; calibrating = false;
+  if (magWaitResolve){ const f = magWaitResolve; magWaitResolve = null; if (magStartupTimer){ clearTimeout(magStartupTimer); magStartupTimer = null; } f(false); }
+  if (compassWaitResolve){ const f2 = compassWaitResolve; compassWaitResolve = null; if (compassTimer){ clearTimeout(compassTimer); compassTimer = null; } f2(false); }
+  stopMag();
+  removeOrientationListeners();
+  silenceAlarms();
+  suspendAudio();
+  stopVibrate();
+  resetSessionData();
+  sensorMode = 'none';
+  chipsSensor.hidden = false;
+  chipsCompass.hidden = true;
+  calBox.hidden = false;
+  compNote.hidden = true;
+  refreshCalibrationIdleUI();
+  const now = performance.now();
+  updateModeBanner();
+  updateThresholdUI();
+  updateButtons(); updateStatus();
+  updateOverlay(now);
+  updateAlertVisual(now, true);
+  updateReadoutUI(now, true);
+  renderLog(now);
+  toast(wasActive ? '긴급 정지 · 측정·알람·진동 모두 중지' : '이미 정지 상태입니다');
+}
+function resetBaselineLock(){
+  baselineLocked = false;
+  baseline = 0;
+  baseBuf = [];
+  baseT0 = 0;
+  baselineSetAt = 0;
+}
+function resetSmoothing(){
+  bSmooth = NaN; lastMagProcT = 0; slopeBuf = []; curSlope = 0;
+  plotAngleSm = null;
+  compassHist = []; d2Ring = []; headingWrappedPrev = null; headingUnwrapped = 0;
+  compassShake = 0; headingVel = 0; compassReady = false;
+  curRatioPeak = 0; loggedRatio = 1; liveRatio = 0; liveDelta = 0;
+}
+function resetSessionData(){
+  trace = []; dots = [];
+  sectorVal.fill(0); sectorT.fill(0);
+  log = [];
+  lastAlert = null; alertStartAt = 0;
+  liveDelta = 0; liveRatio = 0; liveVal = NaN; liveAng = 0;
+  nextBeepAt = 0; nextHapticAt = 0; lastSampleT = 0; lastDotT = 0;
+  lastMagAt = -1e9; lastOriAt = -1e9; lastAbsEvtAt = -1e9; oriSeen = false; headingAbs = false;
+  curBx = 0; curBy = 0; curBz = 0; bRaw = 0;
+  resetBaselineLock();
+  resetSmoothing();
+}
+
+/* ============================================================
+   SAMPLING (25 Hz) + BASELINE + ALERT
+   ============================================================ */
+function pushTrace(now, v){
+  trace.push({ t: now, v: v });
+  while (trace.length > TRACE_MAX) trace.shift();
+  while (trace.length && now - trace[0].t > TRACE_WIN + 600) trace.shift();
+}
+function sampleSensor(now){
+  if (now - lastMagAt > 500) return;
+  if (!Number.isFinite(bSmooth)) return;
+  sampleCommon(now, bSmooth, plotAngleSm === null ? plotAngle : plotAngleSm, 'mag');
+}
+function sampleCompass(now){
+  if (now - lastOriAt > 650) return;
+  if (headingWrappedPrev === null){
+    headingWrappedPrev = lastHeadingRaw;
+    headingUnwrapped = lastHeadingRaw;
+  }
+  const d = angularDiff(lastHeadingRaw, headingWrappedPrev);
+  headingUnwrapped += d;
+  headingWrappedPrev = lastHeadingRaw;
+  const instVel = d / (SAMPLE_MS / 1000);
+  headingVel = (headingVel === 0) ? instVel : headingVel + (instVel - headingVel) * 0.25;
+  compassHist.push(headingUnwrapped);
+  if (compassHist.length > 3) compassHist.shift();
+  if (compassHist.length === 3){
+    const d2 = compassHist[2] - 2 * compassHist[1] + compassHist[0];
+    d2Ring.push(d2);
+    if (d2Ring.length > 16) d2Ring.shift();
+  }
+  compassReady = d2Ring.length >= 4;
+  if (compassReady){
+    let sumsq = 0, maxAbs = 0;
+    for (let i = 0; i < d2Ring.length; i++){
+      const q = d2Ring[i];
+      sumsq += q * q;
+      if (Math.abs(q) > maxAbs) maxAbs = Math.abs(q);
+    }
+    const rmsNoise = Math.sqrt(sumsq / d2Ring.length / 6);
+    compassShake = Math.max(rmsNoise, maxAbs * 0.35);
+  } else compassShake = 0;
+  if (now < compassGuardUntil) return;
+  sampleCommon(now, compassShake, lastHeadingRaw, 'compass');
+}
+function sampleCommon(now, v, ang, mode){
+  const th = mode === 'compass' ? thComp : thMag;
+  if (!baselineLocked){
+    if (mode === 'compass' && !compassReady){ pushTrace(now, v); return; }
+    if (baseT0 === 0) baseT0 = now + (mode === 'compass' ? COMPASS_WARM_MS : 0);
+    if (now >= baseT0) baseBuf.push(v);
+    pushTrace(now, v);
+    liveVal = v; liveAng = ang; liveDelta = 0; liveRatio = 0;
+    if (now >= baseT0 + BASE_MS && baseBuf.length >= 12){
+      const sorted = baseBuf.slice().sort(function(a, b){ return a - b; });
+      baseline = sorted[Math.floor(sorted.length / 2)];
+      baselineLocked = true;
+      baselineSetAt = now;
+      baseBuf = [];
+      updateThresholdUI();
+      toast('기준선 고정 ' + (mode === 'mag' ? baseline.toFixed(1) + ' µT' : baseline.toFixed(1) + '°'));
+    }
+    return;
+  }
+  const delta = v - baseline;
+  const ratio = mode === 'compass' ? Math.max(0, delta) / th : Math.abs(delta) / th;
+  liveDelta = delta; liveRatio = ratio; liveVal = v; liveAng = ang;
+  pushTrace(now, v);
+  if (now - lastDotT >= 80){
+    lastDotT = now;
+    const rng = Math.max(th * 4, 0.0001);
+    dots.push({ ang: ang, r: clamp(Math.abs(delta) / rng, 0, 1), ratio: ratio, t: now, big: false });
+    if (dots.length > 320) dots.shift();
+  }
+  if (ratio >= 0.35) recordSector(ang, ratio, now);
+  evaluateAlert(now, delta, ratio, ang, mode);
+}
+function recordSector(ang, ratio, now){
+  const idx = clamp(Math.floor((((ang % 360) + 360) % 360) / 5), 0, 71);
+  const prev = sectorVal[idx] * Math.exp(-(now - sectorT[idx]) / 3800);
+  sectorVal[idx] = Math.max(prev, ratio);
+  sectorT[idx] = now;
+}
+function evaluateAlert(now, delta, ratio, ang, mode){
+  strongNow = ratio >= 3.0;
+  if (!alertState){
+    if (ratio >= 1.0){
+      alertState = true;
+      alertStartAt = now;
+      curRatioPeak = ratio;
+      loggedRatio = ratio;
+      lastAlert = { ang: ang, t: now, delta: delta, ratio: ratio, mode: mode };
+      pushLog(now, delta, ang, ratio, mode);
+      logCooldownUntil = now + 1400;
+      nextHapticAt = 0;
+      soundBeepNow(now, ratio);
+      vibrate(ratio >= 2.5 ? [70, 50, 70] : [45, 55, 45]);
+      nextHapticAt = now + (ratio >= 2.5 ? 1100 : 1600);
+      dots.push({ ang: ang, r: clamp(ratio / 4, 0.12, 1), ratio: ratio, t: now, big: true });
+      if (dots.length > 320) dots.shift();
+      recordSector(ang, Math.max(ratio, 1.3), now);
+    }
+    return;
+  }
+  // sustained alert
+  if (ratio > curRatioPeak) curRatioPeak = ratio;
+  if (ratio < 0.82){
+    alertState = false; strongNow = false; curRatioPeak = 0; loggedRatio = 1;
+    return;
+  }
+  // one log chip per alert episode: keep the latest entry updated to the episode peak
+  if (log.length){
+    const e = log[log.length - 1];
+    if (e.ep === alertStartAt && ratio > e.ratio * 1.01){
+      e.ratio = ratio; e.delta = delta; e.ang = ang;
+      if (!lastAlert || ratio > lastAlert.ratio) lastAlert = { ang: ang, t: now, delta: delta, ratio: ratio, mode: mode };
+      if (ratio > loggedRatio) loggedRatio = ratio;
+      renderLog(now);
+    }
+  }
+  if (now >= nextHapticAt){
+    vibrate(ratio >= 2.5 ? [60, 45, 60] : [30]);
+    nextHapticAt = now + (ratio >= 2.5 ? 1000 : 1600);
+  }
+}
+
+/* ---------- log ---------- */
+function pushLog(now, delta, ang, ratio, mode){
+  const d = new Date();
+  log.push({ ts: now, wall: d.getTime(), clock: fmtClock(d), delta: delta, ang: ang, ratio: ratio, mode: mode, ep: alertStartAt });
+  while (log.length > 8) log.shift();
+  renderLog(now);
+}
+function renderLog(now){
+  if (!log.length){
+    logList.innerHTML = '<div class="log-empty">아직 탐지된 반응이 없습니다 · 임계값을 넘으면 여기에 기록됩니다</div>';
+    setText(logCount, '0건');
+    return;
+  }
+  let html = '';
+  for (let i = log.length - 1; i >= 0; i--){
+    const e = log[i];
+    const age = Math.max(0, (now - e.ts) / 1000);
+    const ago = age < 3 ? '방금' : Math.floor(age) + '초 전';
+    const unit = e.mode === 'mag' ? 'µT' : '°';
+    const dirLabel = e.mode === 'mag' ? '방향' : '방위';
+    const st = e.ratio >= 3 ? ['강', 'strong'] : (e.ratio >= 1.8 ? ['중', 'mid'] : ['약', 'low']);
+    html += '<div class="log-chip" data-level="' + st[1] + '">' +
+      '<span class="lc-time">' + e.clock + '</span>' +
+      '<span class="lc-delta">Δ ' + fmtSigned(e.delta, 1) + ' ' + unit + '</span>' +
+      '<span class="lc-dir">' + dirLabel + ' ' + fmtAngle(e.ang) + '</span>' +
+      '<span class="lc-str">' + st[0] + '</span>' +
+      '<span class="lc-ago">' + ago + '</span>' +
+      '</div>';
+  }
+  logList.innerHTML = html;
+  setText(logCount, log.length + '건');
+}
+
+/* ============================================================
+   CALIBRATION (hard-iron)
+   ============================================================ */
+function refreshCalibrationIdleUI(){
+  btnCalib.disabled = false;
+  btnCalib.textContent = '◎ 교정 시작';
+  calBar.style.width = '0%';
+  if (!calibrating){
+    calProgress.textContent = calibrated ? '교정 완료 · 오프셋 유지 중 (기준선은 측정 시작 시 다시 고정됩니다).' : '교정 전에는 기본 오프셋 0으로 측정합니다.';
+  }
+  if (calibrated){
+    calState.textContent = '교정됨';
+    calState.classList.add('done');
+    calOffsets.textContent = '오프셋 X ' + fmtSigned(offX, 1) + ' · Y ' + fmtSigned(offY, 1) + ' · Z ' + fmtSigned(offZ, 1) + ' µT · 반경 ' + calRadius.toFixed(1) + ' µT';
+  } else {
+    calState.textContent = '미교정';
+    calState.classList.remove('done');
+    calOffsets.textContent = '오프셋 X +0.0 · Y +0.0 · Z +0.0 µT';
+  }
+}
+function startCalibration(){
+  if (sensorMode !== 'mag'){ toast('하드아이언 교정은 Magnetometer 모드에서만 사용합니다'); return; }
+  if (!running || paused){ toast('측정 중일 때 교정할 수 있습니다'); return; }
+  if (calibrating) return;
+  calibrating = true;
+  silenceAlarms();
+  calMinX = calMinY = calMinZ = Infinity;
+  calMaxX = calMaxY = calMaxZ = -Infinity;
+  calN = 0;
+  const now = performance.now();
+  calStartAt = now;
+  calEndAt = now + CAL_MS;
+  resetBaselineLock();
+  resetSmoothing();
+  btnCalib.disabled = true;
+  btnCalib.textContent = '교정 중…';
+  calState.textContent = '수집 중';
+  calState.classList.remove('done');
+  calProgress.textContent = '폰을 8자 모양으로 천천히 흔들어 주세요 (4.0초)';
+  calBar.style.width = '0%';
+  toast('8자 모양으로 폰을 흔들어 주세요');
+}
+function finishCalibration(now){
+  if (!calibrating) return;
+  calibrating = false;
+  if (calN < 40){
+    calProgress.textContent = '샘플 부족으로 교정 취소 (' + calN + '개)';
+    calBar.style.width = '0%';
+    refreshCalibrationIdleUI();
+    toast('센서 샘플이 부족해 교정을 취소했습니다');
+  } else {
+    offX = (calMinX + calMaxX) / 2;
+    offY = (calMinY + calMaxY) / 2;
+    offZ = (calMinZ + calMaxZ) / 2;
+    calRadius = ((calMaxX - calMinX) + (calMaxY - calMinY) + (calMaxZ - calMinZ)) / 6;
+    calibrated = true;
+    calBar.style.width = '100%';
+    calState.textContent = '교정됨';
+    calState.classList.add('done');
+    calProgress.textContent = '교정 완료 · ' + calN + '개 샘플 · 기준선을 다시 측정합니다.';
+    calOffsets.textContent = '오프셋 X ' + fmtSigned(offX, 1) + ' · Y ' + fmtSigned(offY, 1) + ' · Z ' + fmtSigned(offZ, 1) + ' µT · 반경 ' + calRadius.toFixed(1) + ' µT';
+    btnCalib.disabled = false;
+    btnCalib.textContent = '◎ 교정 시작';
+    toast('하드아이언 교정 완료 · 오프셋 제거');
+  }
+  resetBaselineLock();
+  resetSmoothing();
+  updateModeBanner();
+  updateThresholdUI();
+  updateReadoutUI(now, true);
+  updateButtons(); updateStatus();
+}
+function resetBaselineAction(){
+  if (!running || paused){ toast('측정 중에만 기준선을 재설정할 수 있습니다'); return; }
+  if (calibrating) return;
+  silenceAlarms();
+  resetBaselineLock();
+  resetSmoothing();
+  updateThresholdUI();
+  updateReadoutUI(performance.now(), true);
+  toast('기준선을 다시 측정합니다');
+}
+
+/* ============================================================
+   UI TEXT / STATE
+   ============================================================ */
+function updateModeBanner(){
+  if (sensorMode === 'mag'){
+    modeBanner.textContent = '🧲 Magnetometer 실측 모드 · 60 Hz · µT' + (calibrated ? ' · 하드아이언 교정됨' : ' · 교정 전');
+    modeBanner.dataset.mode = 'mag';
+  } else if (sensorMode === 'compass'){
+    modeBanner.textContent = '🧭 나침반 기반 추정 모드 · 정밀 µT 값은 기기 미지원' + (headingAbs ? '' : ' (상대 방위)');
+    modeBanner.dataset.mode = 'compass';
+  } else {
+    modeBanner.textContent = '◇ 센서 대기 · 아래 [측정 시작]을 누르면 자기장 센서를 엽니다';
+    modeBanner.dataset.mode = 'idle';
+  }
+  modeBanner.hidden = false;
+}
+function updateThresholdUI(){
+  const isC = sensorMode === 'compass';
+  if (isC){
+    thRange.min = String(CMP_MIN); thRange.max = String(CMP_MAX); thRange.step = '0.5';
+    thRange.value = String(thComp);
+    setText(thVal, '±' + thComp.toFixed(1) + '°');
+    setText(thHint, '나침반 방위 흔들림 허용치 · 낮을수록 예민');
+    setText(wfFoot, '╌ 기준 흔들림 ' + (baselineLocked ? baseline.toFixed(1) + '°' : '측정 중') + ' · ┄ 임계 +' + thComp.toFixed(1) + '°');
+  } else {
+    thRange.min = String(MAG_MIN); thRange.max = String(MAG_MAX); thRange.step = '0.1';
+    thRange.value = String(thMag);
+    setText(thVal, '±' + thMag.toFixed(1) + ' µT');
+    setText(thHint, '지구 자기장 기준선 대비 허용 편차 · 낮을수록 예민');
+    setText(wfFoot, '╌ 기준선 ' + (baselineLocked ? baseline.toFixed(1) + ' µT' : '측정 중') + ' · ┄ 임계 ±' + thMag.toFixed(1) + ' µT');
+  }
+}
+function updateButtons(){
+  let st = '▶ 측정 시작';
+  if (running && paused) st = '▶ 계속';
+  else if (running && !startBusy) st = '● 측정 중';
+  else if (running && startBusy) st = '◌ 연결 중…';
+  setText(btnStart, st);
+  btnStart.disabled = running && !paused;
+  btnStart.classList.toggle('running', running && !paused);
+  setText(btnPause, (running && paused) ? '▶ 계속' : '❚❚ 일시정지');
+  btnPause.disabled = !running || startBusy;
+  btnStop.disabled = !running;
+}
+function updateStatus(){
+  let state = 'idle', txt = '대기';
+  if (startBusy){ state = 'cal'; txt = '연결 중'; }
+  else if (running && paused){ state = 'pause'; txt = '일시정지'; }
+  else if (running){ state = calibrating ? 'cal' : 'run'; txt = calibrating ? '교정 중' : '측정 중'; }
+  statusDot.className = 'dot ' + state;
+  setText(statusText, txt);
+}
+function updateOverlay(now){
+  let txt = '대기', st = 'idle';
+  if (running && paused){ txt = '일시정지'; st = 'pause'; }
+  else if (running){
+    if (calibrating){ txt = '교정 중…'; st = 'calib'; }
+    else if (!baselineLocked){ txt = '기준선 측정 중…'; st = 'base'; }
+    else if (alertState){ txt = strongNow ? '금속/자석 반응! · 강' : '금속/자석 반응!'; st = strongNow ? 'strong' : 'alert'; }
+    else if (liveRatio >= 0.7){ txt = '접근 중…'; st = 'near'; }
+    else { txt = '정상 자기장'; st = 'calm'; }
+  }
+  setText(ovState, txt);
+  if (ovState.dataset.state !== st) ovState.dataset.state = st;
+
+  // mode tag
+  let tag = 'MAG RADAR · STANDBY';
+  if (sensorMode === 'mag') tag = 'MAGNETOMETER · 60 Hz · µT 실측';
+  else if (sensorMode === 'compass') tag = 'COMPASS ESTIMATE · 방위 흔들림 기반';
+  setText(ovTag, tag);
+}
+function updateAlertVisual(now, force){
+  const show = running && !paused && alertState;
+  if (alertBadge.hidden !== !show) alertBadge.hidden = !show;
+  const lvl = strongNow ? 'strong' : 'alert';
+  if (alertBadge.dataset.level !== lvl) alertBadge.dataset.level = lvl;
+  let txt = '금속/자석 반응!';
+  if (sensorMode === 'compass') txt = '금속/자석 반응! · 추정';
+  if (strongNow) txt = txt + ' · 강';
+  setText(alertBadge, txt);
+}
+function stateTextForSnapshot(){
+  if (paused) return '일시정지';
+  if (calibrating) return '교정 중';
+  if (!baselineLocked) return '기준선 측정 중';
+  if (alertState) return strongNow ? '금속/자석 반응! (강)' : '금속/자석 반응!';
+  if (liveRatio >= 0.7) return '접근 중';
+  return '정상 자기장';
+}
+function updateWaveReadout(now){
+  if (sensorMode === 'compass'){
+    setText(wfTitle, '실시간 파형 · 최근 24초 · 방위 흔들림 (°)');
+  } else {
+    setText(wfTitle, '실시간 파형 · 최근 24초 · |B| (µT)');
+  }
+  let peakV = -Infinity;
+  const from = now - TRACE_WIN;
+  for (let i = 0; i < trace.length; i++){
+    if (trace[i].t >= from && trace[i].v > peakV) peakV = trace[i].v;
+  }
+  if (!isFinite(peakV)){
+    setText(wfPeak, '피크 —');
+  } else if (sensorMode === 'compass'){
+    setText(wfPeak, '피크 ' + peakV.toFixed(1) + '°');
+  } else if (baselineLocked){
+    setText(wfPeak, '피크 ' + fmtSigned(peakV - baseline, 1) + ' µT');
+  } else {
+    setText(wfPeak, '피크 ' + peakV.toFixed(1) + ' µT');
+  }
+}
+function updateReadoutUI(now, force){
+  updateStatus();
+  updateOverlay(now);
+  const liveMag = running && !paused && Number.isFinite(bSmooth) && (now - lastMagAt < 700);
+  const liveCmp = running && !paused && oriSeen && (now - lastOriAt < 900);
+  const showMag = liveMag || (running && paused && Number.isFinite(bSmooth));
+  const showCmp = liveCmp || (running && paused && oriSeen);
+  if (sensorMode === 'mag'){
+    setText(vB, showMag ? bSmooth.toFixed(1) : '—');
+    let dTxt = '—';
+    if (showMag) dTxt = baselineLocked ? fmtSigned(liveDelta, 1) : '측정 중';
+    setText(vDelta, dTxt);
+    let st = 'idle';
+    if (baselineLocked && (running)) st = alertState ? (strongNow ? 'strong' : 'alert') : (liveRatio >= 0.7 ? 'near' : 'calm');
+    if (vDelta.dataset.state !== st) vDelta.dataset.state = st;
+    setText(vSlope, showMag ? fmtSigned(curSlope, 2) : '—');
+    setText(vBx, showMag ? fmtSigned(curBx, 1) : '—');
+    setText(vBy, showMag ? fmtSigned(curBy, 1) : '—');
+    setText(vBz, showMag ? fmtSigned(curBz, 1) : '—');
+  } else if (sensorMode === 'compass'){
+    setText(vHead, showCmp ? Math.round(headingDisplay) + '°' : '—');
+    setText(vShake, showCmp ? compassShake.toFixed(1) : '—');
+    let dTxt = '—';
+    if (showCmp) dTxt = baselineLocked ? fmtSigned(liveDelta, 1) : (liveCmp ? '측정 중' : '—');
+    setText(vCDelta, dTxt);
+    let st2 = 'idle';
+    if (baselineLocked && running) st2 = alertState ? (strongNow ? 'strong' : 'alert') : (liveRatio >= 0.7 ? 'near' : 'calm');
+    if (vCDelta.dataset.state !== st2) vCDelta.dataset.state = st2;
+    setText(vIndex, showCmp ? String(clamp(Math.round(compassShake / 25 * 100), 0, 100)) : '—');
+    setText(vCSlope, showCmp ? fmtSigned(headingVel, 1) : '—');
+    setText(vBase, baselineLocked ? baseline.toFixed(1) + '°' : '—');
+  } else {
+    setText(vB, '—'); setText(vDelta, '—'); setText(vSlope, '—');
+    setText(vBx, '—'); setText(vBy, '—'); setText(vBz, '—');
+    if (vDelta.dataset.state !== 'idle') vDelta.dataset.state = 'idle';
+  }
+  // calibration progress
+  if (calibrating){
+    const left = Math.max(0, (calEndAt - now) / 1000);
+    setText(btnCalib, '교정 중… ' + left.toFixed(1) + 's');
+    calBar.style.width = clamp((1 - left / (CAL_MS / 1000)) * 100, 0, 100).toFixed(1) + '%';
+    setText(calProgress, '8자 모양으로 흔들어 주세요 · 남은 시간 ' + left.toFixed(1) + '초 · 샘플 ' + calN);
+  }
+  updateWaveReadout(now);
+}
+
+/* ============================================================
+   ERROR / GUIDE CARDS
+   ============================================================ */
+function clearError(){ errCard.hidden = true; errCard.classList.remove('warn'); }
+function showError(kind, err){
+  let title = '센서를 열 수 없습니다';
+  let msg = '';
+  let btn = '다시 시도';
+  let warn = false;
+  if (kind === 'file'){
+    warn = true;
+    title = 'HTTPS 주소로 열어 주세요';
+    msg = '지금 파일을 file://(로컬 파일)로 열었습니다. Android Chrome과 iPhone Safari는 file://에서 자기장·방위 센서를 막을 수 있습니다. 이 파일을 GitHub Pages 같은 https:// 주소에 올린 뒤, 그 링크를 Chrome에서 열어 주세요. (센서·마이크 권한은 HTTPS에서만 안정적으로 열립니다.) 그래도 이 상태로 측정을 시도해 볼 수 있습니다.';
+    btn = '그래도 측정 시작';
+  } else if (kind === 'insecure'){
+    warn = true;
+    title = 'HTTPS 연결이 필요합니다';
+    msg = '지금 주소는 보안 연결(HTTPS)이 아니어서 브라우저가 자기장·방위 센서를 차단합니다. 이 파일을 GitHub Pages 같은 https:// 주소로 올린 뒤 그 링크를 Chrome에서 열어 주세요.';
+    btn = '다시 확인';
+  } else if (kind === 'ios-denied'){
+    title = 'iOS 방위 센서 권한이 거부되었습니다';
+    msg = 'iPhone·iPad Safari는 버튼을 누를 때 방위(동작 및 방향) 접근 권한을 물어봅니다. 거부되었다면 [설정 > Safari > 동작 및 방향 접근]을 켜거나, 주소창의 왼쪽 메뉴(⋯) > 웹사이트 설정에서 방향 센서를 허용으로 바꾼 뒤 다시 시도해 주세요. 파일을 file://로 열었다면 HTTPS 주소로 열어야 합니다.';
+    btn = '권한 다시 요청';
+  } else if (kind === 'magnetometer'){
+    const nm = err && err.name ? err.name : '';
+    if (nm === 'TimeoutError'){
+      title = '자기장 센서 응답이 없습니다';
+      msg = 'Magnetometer 센서는 열렸지만 2초 안에 값이 도착하지 않았습니다. 권한 팝업이 숨겨져 있거나 다른 앱이 센서를 점유 중일 수 있습니다. HTTPS 주소로 열었는지 확인하고, Chrome을 최신 버전으로 업데이트한 뒤 다시 시도해 주세요.';
+    } else if (nm === 'SecurityError' || nm === 'NotAllowedError'){
+      title = '자기장 센서 권한이 차단되었습니다';
+      msg = '이 페이지에서 Magnetometer 접근이 허용되지 않았습니다 (' + nm + '). HTTPS 주소로 직접 열었는지, Chrome 사이트 설정에서 센서 권한이 차단되어 있지는 않은지 확인해 주세요. (iframe 안에 넣었다면 센서 권한 정책도 필요합니다.)';
+    } else {
+      title = '자기장 센서를 열 수 없습니다';
+      msg = 'Magnetometer를 시작하지 못했습니다' + (nm ? ' (' + nm + ')' : '') + '. HTTPS 주소인지 확인하고, Chrome 주소창에 chrome://flags 를 입력해 Generic Sensor Extra Classes를 Enabled로 켠 뒤 브라우저를 다시 시작해 보세요. 기능이 없는 기기·브라우저도 있습니다.';
+    }
+    btn = '다시 시도';
+  } else if (kind === 'no-data'){
+    title = '자기장 센서 응답이 없습니다';
+    msg = '센서는 열렸지만 값이 도착하지 않았습니다. HTTPS 주소로 열었는지 확인하고, 브라우저를 다시 시작하거나 잠시 뒤 다시 시도해 주세요.';
+    btn = '다시 시도';
+  } else if (kind === 'no-orientation'){
+    title = '방위(나침반) 센서 응답이 없습니다';
+    msg = '이 브라우저가 deviceorientation 이벤트를 보내지 않았습니다. 기기에 자력계·나침반이 없거나(일부 데스크톱·태블릿), 브라우저가 차단했을 수 있습니다. HTTPS 주소로 Chrome(Android) 또는 Safari(iPhone)에서 열었는지 확인해 주세요.';
+    btn = '다시 시도';
+  } else if (kind === 'no-sensor'){
+    title = '이 기기에서 자기장 센서를 찾지 못했습니다';
+    msg = 'Magnetometer(Generic Sensor)와 방위 센서(deviceorientation)를 모두 사용할 수 없습니다. 센서가 있는 Android 폰의 Chrome 또는 iPhone의 Safari에서, 이 파일을 HTTPS 주소로 열어 주세요.';
+    btn = '다시 시도';
+  } else {
+    title = '센서를 시작하지 못했습니다';
+    msg = '알 수 없는 오류로 센서를 열지 못했습니다' + (err && err.message ? ' (' + err.message + ')' : '') + '. HTTPS 주소로 다시 열어 주세요.';
+    btn = '다시 시도';
+  }
+  errTitle.textContent = title;
+  errMsg.textContent = msg;
+  btnRetry.textContent = btn;
+  errCard.classList.toggle('warn', warn);
+  errCard.hidden = false;
+}
+
+/* ============================================================
+   CANVAS SIZING
+   ============================================================ */
+function sizeCanvas(cv, fallbackH){
+  const r = cv.getBoundingClientRect ? cv.getBoundingClientRect() : null;
+  const cw = (r && r.width) ? r.width : (cv.clientWidth || 320);
+  const ch = (r && r.height) ? r.height : (cv.clientHeight || fallbackH);
+  const w = Math.max(1, Math.round(cw * DPR));
+  const h = Math.max(1, Math.round(ch * DPR));
+  if (cv.width !== w) cv.width = w;
+  if (cv.height !== h) cv.height = h;
+}
+function sizeCanvases(){
+  sizeCanvas(radialCanvas, 320);
+  sizeCanvas(waveCanvas, 142);
+}
+
+/* ============================================================
+   RADAR SCOPE (Canvas 2D)
+   ============================================================ */
+function drawRadar(now){
+  const cv = radialCanvas, g = cv.getContext('2d');
+  const W = cv.width / DPR, H = cv.height / DPR;
+  if (!(W > 20) || !(H > 20)) return;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2;
+  const R = Math.min(W, H) * 0.455;
+  const active = running && !paused;
+  const level = alertState ? (strongNow ? 'strong' : 'alert') : (liveRatio >= 0.7 ? 'near' : 'calm');
+  const th = currentThreshold();
+
+  // disc
+  const bg = g.createRadialGradient(cx, cy, R * 0.08, cx, cy, R);
+  bg.addColorStop(0, 'rgba(30,22,72,0.95)');
+  bg.addColorStop(0.6, 'rgba(10,13,38,0.95)');
+  bg.addColorStop(1, 'rgba(4,7,20,0.98)');
+  g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fillStyle = bg; g.fill();
+
+  // grid rings + spokes
+  g.save();
+  g.lineWidth = 1;
+  for (let i = 1; i <= 4; i++){
+    const rg = R * (0.42 + 0.54 * i / 4);
+    g.beginPath(); g.arc(cx, cy, rg, 0, TAU);
+    g.strokeStyle = i === 4 ? 'rgba(139,92,246,0.32)' : 'rgba(139,92,246,0.17)';
+    g.stroke();
+  }
+  for (let i = 0; i < 12; i++){
+    const a = i * TAU / 12;
+    g.beginPath();
+    g.moveTo(cx + Math.cos(a) * R * 0.42, cy + Math.sin(a) * R * 0.42);
+    g.lineTo(cx + Math.cos(a) * R * 0.96, cy + Math.sin(a) * R * 0.96);
+    g.strokeStyle = i % 3 === 0 ? 'rgba(139,92,246,0.22)' : 'rgba(139,92,246,0.10)';
+    g.stroke();
+  }
+  g.restore();
+
+  // ring scale labels (data radius = 1..4 × threshold)
+  g.font = '700 ' + (R * 0.060).toFixed(1) + 'px ui-monospace, "Roboto Mono", monospace';
+  g.fillStyle = 'rgba(150,160,220,0.62)';
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  const labA = 52 * DEG;
+  for (let i = 1; i <= 4; i++){
+    const rg = R * (0.42 + 0.54 * i / 4);
+    const lx = cx + Math.cos(labA) * rg + 3;
+    const ly = cy + Math.sin(labA) * rg - R * 0.048;
+    let txt;
+    if (sensorMode === 'compass'){ const deg = i * th; txt = deg.toFixed(deg % 1 === 0 ? 0 : 1) + '°'; }
+    else { const ut = i * th; txt = '±' + ut.toFixed(ut % 1 === 0 ? 0 : 1); }
+    g.fillText(txt, lx, ly);
+  }
+
+  // heat sectors
+  const bandR = R * 0.70, bandW = R * 0.56;
+  g.save();
+  g.lineCap = 'butt';
+  for (let i = 0; i < 72; i++){
+    if (sectorVal[i] <= 0) continue;
+    const age = now - sectorT[i];
+    if (age < 0 || age > 12000) continue;
+    const a = sectorVal[i] * Math.exp(-age / 3800);
+    if (a < 0.06) continue;
+    const q = clamp(a / 3.6, 0, 1);
+    const mid = (i * 5 + 2.5 - 90) * DEG;
+    g.beginPath(); g.arc(cx, cy, bandR, mid - 2.5 * DEG, mid + 2.5 * DEG);
+    g.strokeStyle = rgbaFromLut(heatLut, q, 0.08 + 0.5 * Math.min(1, a / 2.2));
+    g.lineWidth = bandW;
+    g.stroke();
+  }
+  g.restore();
+
+  // recent sample dots
+  for (let i = 0; i < dots.length; i++){
+    const d = dots[i];
+    const age = now - d.t;
+    const life = d.big ? 6500 : 3200;
+    if (age < 0 || age >= life) continue;
+    const fade = 1 - age / life;
+    const rad = R * (0.42 + 0.54 * clamp(d.r, 0, 1));
+    const a = (d.ang - 90) * DEG;
+    const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+    const q = clamp(d.ratio / 3.6, 0, 1);
+    const size = d.big ? Math.max(3.2, R * 0.032) : Math.max(1.5, R * 0.015);
+    if (d.ratio >= 1){
+      const col = rgbaFromLut(heatLut, 0.42 + 0.58 * q, fade);
+      g.save();
+      g.shadowColor = col; g.shadowBlur = d.big ? 14 : 8;
+      g.fillStyle = col;
+      g.beginPath(); g.arc(px, py, size * (0.6 + 0.4 * fade), 0, TAU); g.fill();
+      g.restore();
+    } else {
+      g.fillStyle = 'rgba(34,211,238,' + (0.55 * fade).toFixed(3) + ')';
+      g.beginPath(); g.arc(px, py, size * (0.6 + 0.4 * fade), 0, TAU); g.fill();
+    }
+  }
+
+  // rotating sweep
+  const sweep = ((now / 1000) * (TAU / 2.9)) % TAU;
+  const trail = 0.95;
+  for (let k = 0; k < 14; k++){
+    const a1 = sweep - trail * (k / 14);
+    const a0 = sweep - trail * ((k + 1) / 14);
+    const al = 0.15 * Math.pow(1 - k / 14, 2);
+    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R * 0.96, a0, a1); g.closePath();
+    g.fillStyle = 'rgba(34,211,238,' + al.toFixed(3) + ')';
+    g.fill();
+  }
+  const ex = cx + Math.cos(sweep) * R * 0.96, ey = cy + Math.sin(sweep) * R * 0.96;
+  const lg = g.createLinearGradient(cx, cy, ex, ey);
+  lg.addColorStop(0, 'rgba(34,211,238,0)');
+  lg.addColorStop(0.4, 'rgba(34,211,238,0.45)');
+  lg.addColorStop(1, 'rgba(190,250,255,0.95)');
+  g.save();
+  g.strokeStyle = lg;
+  g.lineWidth = Math.max(1.5, R * 0.014);
+  g.lineCap = 'round';
+  g.shadowColor = 'rgba(34,211,238,0.8)'; g.shadowBlur = 10;
+  g.beginPath();
+  g.moveTo(cx + Math.cos(sweep) * R * 0.42, cy + Math.sin(sweep) * R * 0.42);
+  g.lineTo(ex, ey);
+  g.stroke();
+  g.restore();
+
+  // alert / near rings
+  if (active && alertState){
+    const pulse = 0.5 + 0.5 * Math.sin(now / 95);
+    const rg2 = g.createRadialGradient(cx, cy, R * 0.1, cx, cy, R);
+    rg2.addColorStop(0, 'rgba(255,71,103,' + (0.10 + 0.12 * pulse).toFixed(3) + ')');
+    rg2.addColorStop(0.7, 'rgba(255,71,103,0.05)');
+    rg2.addColorStop(1, 'rgba(255,71,103,0)');
+    g.fillStyle = rg2;
+    g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+    const frac = (((now - alertStartAt) % 1000) + 1000) % 1000 / 1000;
+    g.save();
+    g.strokeStyle = 'rgba(255,71,103,' + ((1 - frac) * 0.55).toFixed(3) + ')';
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(cx, cy, R * (0.42 + 0.56 * frac), 0, TAU); g.stroke();
+    g.strokeStyle = 'rgba(255,71,103,' + (0.55 + 0.4 * pulse).toFixed(3) + ')';
+    g.lineWidth = Math.max(2.5, R * 0.03) * (0.7 + 0.5 * pulse);
+    g.shadowColor = '#ff4767'; g.shadowBlur = 18;
+    g.beginPath(); g.arc(cx, cy, R * 0.975, 0, TAU); g.stroke();
+    g.restore();
+  } else if (active && baselineLocked && liveRatio >= 0.7){
+    g.save();
+    g.strokeStyle = 'rgba(255,180,67,0.5)';
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(cx, cy, R * 0.975, 0, TAU); g.stroke();
+    g.restore();
+  }
+
+  // latest reaction direction arrow / highlight
+  if (lastAlert && active && now - lastAlert.t >= 0 && now - lastAlert.t < 7000){
+    const age = now - lastAlert.t;
+    const fade = clamp(1 - age / 7000, 0, 1);
+    const blink = 0.6 + 0.4 * Math.sin(now / 110);
+    const a = (lastAlert.ang - 90) * DEG;
+    const col = alertState ? '#ff4767' : '#ffb443';
+    g.save();
+    g.shadowColor = col; g.shadowBlur = 14;
+    g.strokeStyle = hexToRgba(col, (0.3 + 0.6 * blink) * fade);
+    g.lineWidth = Math.max(2, R * 0.022);
+    g.beginPath(); g.arc(cx, cy, R * 0.93, a - 16 * DEG, a + 16 * DEG); g.stroke();
+    const r1 = R * 0.46, r2 = R * 0.80;
+    g.beginPath();
+    g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+    g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+    g.stroke();
+    const tipR = R * 0.88, headL = R * 0.085;
+    const tx = cx + Math.cos(a) * tipR, ty = cy + Math.sin(a) * tipR;
+    const bx1 = cx + Math.cos(a - 0.22) * (tipR - headL), by1 = cy + Math.sin(a - 0.22) * (tipR - headL);
+    const bx2 = cx + Math.cos(a + 0.22) * (tipR - headL), by2 = cy + Math.sin(a + 0.22) * (tipR - headL);
+    g.fillStyle = hexToRgba(col, (0.6 + 0.4 * blink) * fade);
+    g.beginPath(); g.moveTo(tx, ty); g.lineTo(bx1, by1); g.lineTo(bx2, by2); g.closePath(); g.fill();
+    g.restore();
+  }
+
+  // direction labels
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '800 ' + (R * 0.082).toFixed(1) + 'px ui-monospace, "Roboto Mono", monospace';
+  let labels;
+  if (sensorMode === 'compass') labels = headingAbs ? ['N', 'E', 'S', 'W'] : ['0°', '90°', '180°', '270°'];
+  else labels = ['By+', 'Bx+', 'By−', 'Bx−'];
+  for (let i = 0; i < 4; i++){
+    const a = -Math.PI / 2 + i * Math.PI / 2;
+    const lx = cx + Math.cos(a) * R * 0.875, ly = cy + Math.sin(a) * R * 0.875;
+    g.fillStyle = i === 0 ? 'rgba(255,120,140,0.9)' : 'rgba(170,180,235,0.85)';
+    g.fillText(labels[i], lx, ly);
+  }
+
+  // center disc + readout
+  const cr = R * 0.42;
+  g.beginPath(); g.arc(cx, cy, cr, 0, TAU);
+  g.fillStyle = 'rgba(4,7,20,0.93)'; g.fill();
+  g.lineWidth = alertState ? 2.4 : 1.6;
+  g.strokeStyle = alertState ? 'rgba(255,71,103,0.95)' : (active ? 'rgba(139,92,246,0.7)' : 'rgba(106,115,163,0.5)');
+  g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const valCol = alertState ? '#ff8fa3' : '#f2f4ff';
+  if (sensorMode === 'mag' && Number.isFinite(bSmooth)){
+    g.save();
+    g.fillStyle = valCol;
+    g.shadowColor = alertState ? 'rgba(255,71,103,0.8)' : 'rgba(167,139,250,0.6)';
+    g.shadowBlur = 14;
+    g.font = '800 ' + (cr * 0.62).toFixed(1) + 'px ui-monospace, "Roboto Mono", monospace';
+    g.fillText(bSmooth.toFixed(1), cx, cy - cr * 0.14);
+    g.restore();
+    g.fillStyle = '#8f97c4';
+    g.font = '700 ' + (cr * 0.24).toFixed(1) + 'px ui-monospace, "Roboto Mono", monospace';
+    g.fillText('µT', cx, cy + cr * 0.24);
+    let sub, subCol;
+    if (paused){ sub = '일시정지'; subCol = '#b7a8ff'; }
+    else if (!baselineLocked){ sub = calibrating ? '교정 중' : '기준선 측정 중'; subCol = '#8f97c4'; }
+    else { sub = 'ΔB ' + fmtSigned(liveDelta, 1) + ' µT'; subCol = levelColor(level); }
+    g.fillStyle = subCol;
+    g.font = '800 ' + (cr * 0.205).toFixed(1) + 'px ui-monospace, "Roboto Mono", monospace';
+    g.fillText(sub, cx, cy + cr * 0.58);
+  } else if (sensorMode === 'compass' && oriSeen){
+    g.save();
+    g.fillStyle = valCol;
+    g.shadowColor = alertState ? 'rgba(255,71,103,0.8)' : 'rgba(34,211,238,0.55)';
+    g.shadowBlur = 14;
+    g.font = '800 ' + (cr * 0.52).toFixed(1) + 'px ui-monospace, "Roboto Mono", monospace';
+    g.fillText(Math.round(headingDisplay) + '°', cx, cy - cr * 0.16);
+    g.restore();
+    g.fillStyle = '#9aa3d0';
+    g.font = '700 ' + (cr * 0.185).toFixed(1) + 'px ui-monospace, "Roboto Mono", monospace';
+    g.fillText('흔들림 ' + compassShake.toFixed(1) + '°', cx, cy + cr * 0.18);
+    let sub, subCol;
+    if (paused){ sub = '일시정지'; subCol = '#b7a8ff'; }
+    else if (!baselineLocked){ sub = '기준선 측정 중'; subCol = '#8f97c4'; }
+    else { sub = 'Δ ' + fmtSigned(liveDelta, 1) + '°'; subCol = levelColor(level); }
+    g.fillStyle = subCol;
+    g.font = '800 ' + (cr * 0.19).toFixed(1) + 'px ui-monospace, "Roboto Mono", monospace';
+    g.fillText(sub, cx, cy + cr * 0.55);
+  } else {
+    g.fillStyle = '#6a73a3';
+    g.font = '800 ' + (cr * 0.5).toFixed(1) + 'px ui-monospace, "Roboto Mono", monospace';
+    g.fillText('—', cx, cy - cr * 0.12);
+    g.font = '700 ' + (cr * 0.2).toFixed(1) + 'px -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    g.fillText('측정 대기', cx, cy + cr * 0.42);
+  }
+
+  // outer border
+  g.beginPath(); g.arc(cx, cy, R * 0.985, 0, TAU);
+  g.strokeStyle = alertState ? 'rgba(255,71,103,0.55)' : 'rgba(139,92,246,0.4)';
+  g.lineWidth = 1.2;
+  g.stroke();
+}
+
+/* ============================================================
+   WAVEFORM (24 s time series, threshold lines, peak marker)
+   ============================================================ */
+function paintWave(g, x, y, w, h, nowMs, withStatus){
+  const k = clamp(w / 340, 0.8, 2.4);
+  rr(g, x, y, w, h, 12 * k);
+  g.fillStyle = 'rgba(6,9,26,0.80)';
+  g.fill();
+  g.strokeStyle = 'rgba(139,92,246,0.24)';
+  g.lineWidth = Math.max(1, 1 * k);
+  g.stroke();
+
+  const padL = 34 * k, padR = 8 * k, padT = 12 * k, padB = 16 * k;
+  const px = x + padL, py = y + padT;
+  const pw = Math.max(10, w - padL - padR), ph = Math.max(10, h - padT - padB);
+  const midY = py + ph / 2;
+  const mode = sensorMode;
+  const th = currentThreshold();
+
+  g.save();
+  g.beginPath(); g.rect(px, py, pw, ph); g.clip();
+
+  const vis = [];
+  for (let i = 0; i < trace.length; i++){
+    if (trace[i].t >= nowMs - TRACE_WIN) vis.push(trace[i]);
+  }
+  const center = baselineLocked ? baseline : (vis.length ? vis[vis.length - 1].v : (mode === 'compass' ? 10 : 50));
+  let maxDev = 0;
+  for (let i = 0; i < vis.length; i++){
+    const dv = Math.abs(vis[i].v - center);
+    if (dv > maxDev) maxDev = dv;
+  }
+  const span = Math.max(th * 3, maxDev * 1.35, mode === 'compass' ? 8 : 5);
+  const yOf = function(v){ return midY - ((v - center) / span) * (ph / 2); };
+  const xOf = function(t){ return px + (1 - (nowMs - t) / TRACE_WIN) * pw; };
+
+  // vertical time grid every 4 s
+  g.strokeStyle = 'rgba(139,92,246,0.12)';
+  g.lineWidth = 1;
+  for (let i = 1; i < 6; i++){
+    const gx = px + pw * i / 6;
+    g.beginPath(); g.moveTo(gx, py); g.lineTo(gx, py + ph); g.stroke();
+  }
+  g.beginPath(); g.moveTo(px, midY); g.lineTo(px + pw, midY); g.stroke();
+
+  // threshold lines
+  g.save();
+  g.setLineDash([4 * k, 4 * k]);
+  g.lineWidth = Math.max(1, 1.1 * k);
+  g.strokeStyle = 'rgba(255,180,67,0.55)';
+  if (baselineLocked){
+    g.beginPath(); g.moveTo(px, yOf(baseline + th)); g.lineTo(px + pw, yOf(baseline + th)); g.stroke();
+    if (mode !== 'compass'){ g.beginPath(); g.moveTo(px, yOf(baseline - th)); g.lineTo(px + pw, yOf(baseline - th)); g.stroke(); }
+  } else {
+    g.strokeStyle = 'rgba(255,180,67,0.25)';
+    g.beginPath(); g.moveTo(px, yOf(center + th)); g.lineTo(px + pw, yOf(center + th)); g.stroke();
+  }
+  g.restore();
+
+  // baseline line
+  if (baselineLocked){
+    g.save();
+    g.setLineDash([2 * k, 3 * k]);
+    g.strokeStyle = 'rgba(34,211,238,0.6)';
+    g.lineWidth = Math.max(1, 1.1 * k);
+    g.beginPath(); g.moveTo(px, yOf(baseline)); g.lineTo(px + pw, yOf(baseline)); g.stroke();
+    g.restore();
+  }
+
+  // series
+  const colCalm = '#22d3ee', colNear = '#ffb443', colAlert = '#ff4767';
+  let cur = null, open = false;
+  let peakV = -Infinity, peakT = 0;
+  for (let i = 0; i < vis.length; i++){
+    const s = vis[i];
+    if (s.v > peakV){ peakV = s.v; peakT = s.t; }
+    const vx = xOf(s.t);
+    const vy = clamp(yOf(s.v), py, py + ph);
+    let col = colCalm;
+    if (baselineLocked){
+      const r = mode === 'compass' ? Math.max(0, s.v - baseline) / th : Math.abs(s.v - baseline) / th;
+      if (r >= 1) col = colAlert; else if (r >= 0.7) col = colNear;
+    }
+    if (!open){ g.beginPath(); g.moveTo(vx, vy); cur = col; open = true; }
+    else if (col !== cur){
+      g.lineTo(vx, vy);
+      g.strokeStyle = cur; g.lineWidth = Math.max(1.4, 1.9 * k); g.lineJoin = 'round'; g.stroke();
+      g.beginPath(); g.moveTo(vx, vy); cur = col;
+    } else {
+      g.lineTo(vx, vy);
+    }
+  }
+  if (open){
+    g.strokeStyle = cur; g.lineWidth = Math.max(1.4, 1.9 * k); g.lineJoin = 'round'; g.stroke();
+  }
+
+  // peak marker
+  if (vis.length > 2 && isFinite(peakV)){
+    const mx = xOf(peakT), my = clamp(yOf(peakV), py, py + ph);
+    g.fillStyle = 'rgba(255,180,67,0.95)';
+    g.strokeStyle = 'rgba(10,12,30,0.9)';
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(mx, my, Math.max(2.5, 3.2 * k), 0, TAU); g.fill(); g.stroke();
+    if (peakV - center > span * 0.15){
+      g.font = '700 ' + (9 * k).toFixed(1) + 'px ui-monospace, "Roboto Mono", monospace';
+      g.textAlign = 'center'; g.textBaseline = 'bottom';
+      g.fillStyle = '#ffd08a';
+      g.fillText(peakV.toFixed(1), mx, Math.max(py + 10 * k, my - 5 * k));
+    }
+  }
+  g.restore();
+
+  // y-axis labels
+  g.font = '600 ' + (8.5 * k).toFixed(1) + 'px ui-monospace, "Roboto Mono", monospace';
+  g.fillStyle = 'rgba(140,150,200,0.75)';
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  const dec = span >= 20 ? 0 : 1;
+  g.fillText((center + span).toFixed(dec), px - 4 * k, py + 2);
+  g.fillText((center - span).toFixed(dec), px - 4 * k, py + ph - 2);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillStyle = 'rgba(106,115,163,0.85)';
+  g.font = '600 ' + (8 * k).toFixed(1) + 'px ui-monospace, "Roboto Mono", monospace';
+  g.fillText('−24s', px, y + h - 4 * k);
+  g.textAlign = 'right';
+  g.fillText('지금', px + pw, y + h - 4 * k);
+
+  if (!vis.length && withStatus){
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(120,130,180,0.7)';
+    g.font = '600 ' + (10 * k).toFixed(1) + 'px -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    g.fillText('측정을 시작하면 최근 24초 파형이 그려집니다', px + pw / 2, midY);
+  }
+}
+function drawWave(nowMs){
+  const cv = waveCanvas, g = cv.getContext('2d');
+  const W = cv.width / DPR, H = cv.height / DPR;
+  if (!(W > 20) || !(H > 20)) return;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.clearRect(0, 0, W, H);
+  paintWave(g, 0, 0, W, H, nowMs, true);
+}
+
+/* ============================================================
+   SNAPSHOT PNG (1080×1640)
+   ============================================================ */
+function collectReadout(){
+  const rows = [];
+  const active = running && !paused;
+  if (sensorMode === 'mag'){
+    rows.push(['모드', 'MAGNETOMETER · 60 Hz' + (calibrated ? ' · 교정됨' : ' · 교정 전')]);
+    rows.push(['|B| 총자기장', active && Number.isFinite(bSmooth) ? bSmooth.toFixed(1) + ' µT' : '—']);
+    rows.push(['ΔB 기준선 편차', active && baselineLocked ? fmtSigned(liveDelta, 1) + ' µT' : '—']);
+    rows.push(['기준선', baselineLocked ? baseline.toFixed(1) + ' µT' : '측정 중']);
+    rows.push(['Bx / By / Bz', active && Number.isFinite(bSmooth) ? fmtSigned(curBx, 1) + ' / ' + fmtSigned(curBy, 1) + ' / ' + fmtSigned(curBz, 1) + ' µT' : '—']);
+    rows.push(['변화율 dB/dt', active ? fmtSigned(curSlope, 2) + ' µT/s' : '—']);
+    rows.push(['임계값', '±' + thMag.toFixed(1) + ' µT']);
+    rows.push(['상태', stateTextForSnapshot()]);
+  } else if (sensorMode === 'compass'){
+    rows.push(['모드', '나침반 기반 추정 (µT 미지원)']);
+    rows.push(['방위', oriSeen ? Math.round(headingDisplay) + '° · ' + (headingAbs ? '절대' : '상대') : '—']);
+    rows.push(['방위 흔들림', active ? compassShake.toFixed(1) + '°' : '—']);
+    rows.push(['기준 흔들림', baselineLocked ? baseline.toFixed(1) + '°' : '측정 중']);
+    rows.push(['Δ 흔들림', active && baselineLocked ? fmtSigned(liveDelta, 1) + '°' : '—']);
+    rows.push(['교란 지수', active ? clamp(Math.round(compassShake / 25 * 100), 0, 100) + ' %' : '—']);
+    rows.push(['임계값', '+' + thComp.toFixed(1) + '°']);
+    rows.push(['상태', stateTextForSnapshot()]);
+  } else {
+    rows.push(['모드', '대기 (측정 정지)']);
+    rows.push(['|B| 총자기장', '—']);
+    rows.push(['ΔB 기준선 편차', '—']);
+    rows.push(['기준선', '—']);
+    rows.push(['Bx / By / Bz', '—']);
+    rows.push(['변화율 dB/dt', '—']);
+    rows.push(['임계값', '±' + thMag.toFixed(1) + ' µT']);
+    rows.push(['상태', '대기']);
+  }
+  return rows;
+}
+function saveSnapshot(){
+  try{
+    const W = 1080, H = 1640;
+    const nowD = new Date();
+    const nowRef = paused ? pausedAt : performance.now();
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+
+    g.fillStyle = '#05060f';
+    g.fillRect(0, 0, W, H);
+    const grad = g.createRadialGradient(W / 2, -120, 60, W / 2, 520, 1200);
+    grad.addColorStop(0, 'rgba(139,92,246,0.26)');
+    grad.addColorStop(0.5, 'rgba(34,211,238,0.07)');
+    grad.addColorStop(1, 'rgba(5,6,15,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#6a73a3';
+    g.font = '600 20px ui-monospace, "Roboto Mono", monospace';
+    g.fillText('MAGNETIC ANOMALY RADAR · SNAPSHOT', 70, 86);
+    const tg = g.createLinearGradient(70, 110, 740, 180);
+    tg.addColorStop(0, '#a78bfa'); tg.addColorStop(0.55, '#d6c8ff'); tg.addColorStop(1, '#22d3ee');
+    g.fillStyle = tg;
+    g.font = '800 78px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    g.fillText('MAG RADAR', 66, 172);
+    g.fillStyle = '#9aa3d0';
+    g.font = '600 26px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    g.fillText('자기장·금속 탐지 레이더 · 실시간 스냅샷', 70, 212);
+
+    g.textAlign = 'right';
+    g.fillStyle = '#cfd6ff';
+    g.font = '700 26px ui-monospace, "Roboto Mono", monospace';
+    g.fillText(fmtStamp(nowD), 1010, 130);
+    g.fillStyle = '#6a73a3';
+    g.font = '600 17px ui-monospace, "Roboto Mono", monospace';
+    g.fillText('LOCAL TIME', 1010, 162);
+
+    g.strokeStyle = 'rgba(139,92,246,0.32)'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(70, 238); g.lineTo(1010, 238); g.stroke();
+
+    const sw = radialCanvas.width, sh = radialCanvas.height;
+    if (sw > 0 && sh > 0){
+      const box = 760;
+      const sc = Math.min(box / sw, box / sh);
+      const dw = sw * sc, dh = sh * sc;
+      g.drawImage(radialCanvas, (W - dw) / 2, 258 + (box - dh) / 2, dw, dh);
+    }
+
+    const px = 70, py = 1030, pw = 940, ph = 304;
+    rr(g, px, py, pw, ph, 26);
+    g.fillStyle = 'rgba(12,12,36,0.86)'; g.fill();
+    g.strokeStyle = 'rgba(139,92,246,0.28)'; g.lineWidth = 1.5; g.stroke();
+    const rows = collectReadout();
+    for (let i = 0; i < 8; i++){
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const x = px + 34 + col * 458;
+      const yLabel = py + 38 + row * 68;
+      g.textAlign = 'left';
+      g.fillStyle = '#868fbe';
+      g.font = '700 17px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      g.fillText(rows[i][0], x, yLabel);
+      g.fillStyle = '#eef0ff';
+      g.font = '700 24px ui-monospace, "SFMono-Regular", "Roboto Mono", "Apple SD Gothic Neo", "Noto Sans KR", monospace';
+      g.fillText(rows[i][1], x, yLabel + 30, 430);
+    }
+
+    g.textAlign = 'left';
+    g.fillStyle = '#868fbe';
+    g.font = '700 17px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    g.fillText(sensorMode === 'compass' ? '실시간 파형 · 최근 24초 · 방위 흔들림 (°)' : '실시간 파형 · 최근 24초 · |B| (µT)', 70, 1372);
+    paintWave(g, 70, 1386, 940, 186, nowRef, true);
+
+    g.fillStyle = '#4f5680';
+    g.font = '600 17px ui-monospace, "Roboto Mono", monospace';
+    g.textAlign = 'left';
+    g.fillText('MAG RADAR · LOCAL SENSOR · NO NETWORK', 70, 1616);
+    g.textAlign = 'right';
+    g.font = '600 16px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    g.fillText('자기장 측정은 참고용 · 의료기기 근처 사용 금지', 1010, 1616);
+
+    const dataUrl = cv.toDataURL('image/png');
+    const filename = 'mag-radar-' + fmtFileStamp(nowD) + '.png';
+    lastSnapName = filename;
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ try{ a.remove(); }catch(e){ /* ignore */ } }, 800);
+    toast(filename + ' 저장');
+  } catch (err){
+    toast('스냅샷을 만들지 못했습니다');
+  }
+}
+
+/* ============================================================
+   MAIN LOOP
+   ============================================================ */
+function loop(ts){
+  requestAnimationFrame(loop);
+  const now = performance.now();
+  if (running && !paused){
+    if (calibrating && now >= calEndAt) finishCalibration(now);
+    if (lastSampleT === 0) lastSampleT = now;
+    let guard = 0;
+    while (now - lastSampleT >= SAMPLE_MS - 0.5 && guard < 4){
+      lastSampleT += SAMPLE_MS;
+      guard++;
+      if (calibrating) continue;
+      if (sensorMode === 'mag') sampleSensor(lastSampleT);
+      else if (sensorMode === 'compass') sampleCompass(lastSampleT);
+    }
+    if (now - lastSampleT > 400) lastSampleT = now;
+    if (alertState && soundOn && audioCtx && now >= nextBeepAt){
+      soundBeepNow(now, liveRatio);
+    }
+  }
+  const nowRef = paused ? pausedAt : now;
+  if (now - lastUiT >= 90){
+    lastUiT = now;
+    updateReadoutUI(now, false);
+    updateAlertVisual(now, false);
+  }
+  if (now - lastLogUiT >= 1000){
+    lastLogUiT = now;
+    if (log.length) renderLog(nowRef);
+  }
+  drawRadar(nowRef);
+  drawWave(nowRef);
+}
+
+/* ============================================================
+   EVENT WIRING / INIT
+   ============================================================ */
+function onThresholdInput(){
+  const v = parseFloat(thRange.value);
+  if (!Number.isFinite(v)) return;
+  if (sensorMode === 'compass') thComp = clamp(v, CMP_MIN, CMP_MAX);
+  else thMag = clamp(v, MAG_MIN, MAG_MAX);
+  updateThresholdUI();
+}
+function init(){
+  soundToggle.checked = soundOn;
+  vibToggle.checked = vibOn;
+  btnStart.addEventListener('click', function(){
+    if (!running) startSession();
+    else if (paused) resumeSession();
+  });
+  btnPause.addEventListener('click', function(){
+    if (running && !paused) pauseSession();
+    else if (paused) resumeSession();
+  });
+  btnStop.addEventListener('click', emergencyStop);
+  btnRetry.addEventListener('click', function(){ if (!running) startSession(); });
+  btnSnap.addEventListener('click', saveSnapshot);
+  btnCalib.addEventListener('click', startCalibration);
+  btnBase.addEventListener('click', resetBaselineAction);
+  thRange.addEventListener('input', onThresholdInput);
+  soundToggle.addEventListener('change', function(){
+    soundOn = !!soundToggle.checked;
+    if (soundOn){ ensureAudio(); if (alertState) nextBeepAt = performance.now(); }
+  });
+  vibToggle.addEventListener('change', function(){
+    vibOn = !!vibToggle.checked;
+    if (!vibOn) stopVibrate();
+  });
+  window.addEventListener('resize', function(){ sizeCanvases(); });
+  window.addEventListener('orientationchange', function(){ setTimeout(sizeCanvases, 260); });
+
+  sizeCanvases();
+  updateThresholdUI();
+  updateModeBanner();
+  updateButtons();
+  updateStatus();
+  updateOverlay(performance.now());
+  updateAlertVisual(performance.now(), true);
+  updateReadoutUI(performance.now(), true);
+  renderLog(performance.now());
+
+  if (location.protocol === 'file:') showError('file');
+  else if (!SECURE_OK) showError('insecure');
+
+  requestAnimationFrame(loop);
+}
+
+/* ---------- read-only diagnostics hook (for automated checks) ---------- */
+window.__magRadar = {
+  state: function(){
+    return {
+      running: running, startBusy: startBusy, paused: paused, calibrating: calibrating, sensorMode: sensorMode,
+      alertState: alertState, strongNow: strongNow, baselineLocked: baselineLocked, baseline: baseline,
+      delta: liveDelta, ratio: liveRatio, value: liveVal, angle: liveAng, bSmooth: bSmooth, bRaw: bRaw,
+      slope: curSlope, bx: curBx, by: curBy, bz: curBz,
+      offX: offX, offY: offY, offZ: offZ, calibrated: calibrated, calRadius: calRadius,
+      thMag: thMag, thComp: thComp, compassShake: compassShake, heading: lastHeadingRaw, headingAbs: headingAbs,
+      traceLen: trace.length, logLen: log.length,
+      log: log.map(function(e){ return { clock: e.clock, delta: e.delta, ang: e.ang, ratio: e.ratio, mode: e.mode }; }),
+      beepCount: beepCount, lastSnapName: lastSnapName, soundOn: soundOn, vibOn: vibOn,
+      errVisible: !errCard.hidden, errTitle: errTitle.textContent, errMsg: errMsg.textContent, errBtn: btnRetry.textContent,
+      modeBanner: modeBanner.textContent, ovState: ovState.textContent, ovTag: ovTag.textContent,
+      alertBadgeHidden: alertBadge.hidden, alertBadgeText: alertBadge.textContent,
+      btnStartText: btnStart.textContent, btnPauseText: btnPause.textContent,
+      chipB: vB.textContent, chipDelta: vDelta.textContent, chipHead: vHead.textContent, chipShake: vShake.textContent,
+      chipCDelta: vCDelta.textContent, chipIndex: vIndex.textContent, wfPeak: wfPeak.textContent,
+      logHtml: logList.innerHTML, audioState: audioCtx ? audioCtx.state : 'none'
+    };
+  }
+};
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
