@@ -1,0 +1,2483 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090D16">
+<meta name="description" content="AgentBus v1.0.0 — A2A · MCP 만능 AI 오케스트레이션 버스 콘솔. 동급 플랜 매칭, 자기 검수 금지, 우선순위 FIFO 워치독, 사람 승인 게이트. AgentPhone v1.1.0 연결·등록 통합 메뉴.">
+<title>AgentBus v1.0.0 — AI-to-AI 오케스트레이션 버스 · AgentPhone 통합 콘솔</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%94%80%3C/text%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   AgentBus v1.0.0 Console — SkyDive / Linear dark minimalism
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --bg: #090D16;
+  --bg-soft: #0C1220;
+  --card: #111827;
+  --card-2: #0D1424;
+  --border: #1F2937;
+  --border-soft: #182233;
+  --text: #E6EDF7;
+  --muted: #8B98AD;
+  --dim: #5F6D84;
+  --cyan: #38BDF8;
+  --cyan-deep: #0EA5E9;
+  --cyan-soft: rgba(56, 189, 248, .12);
+  --gold: #F59E0B;
+  --gold-soft: rgba(245, 158, 11, .13);
+  --emerald: #10B981;
+  --emerald-soft: rgba(16, 185, 129, .13);
+  --rose: #F43F5E;
+  --rose-soft: rgba(244, 63, 94, .13);
+  --violet: #A78BFA;
+  --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', Roboto, 'Helvetica Neue', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+button { font-family: inherit; color: inherit; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+[hidden] { display: none !important; }
+code { font-family: var(--mono); font-size: 11.5px; background: rgba(255, 255, 255, .055); padding: 1px 5px; border-radius: 5px; color: #CBD5E1; }
+
+/* ---------- App shell ---------- */
+#app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 980px;
+  margin: 0 auto;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 420px at 50% -200px, rgba(56, 189, 248, .11), transparent 70%),
+    radial-gradient(620px 300px at 108% 4%, rgba(245, 158, 11, .07), transparent 70%),
+    var(--bg);
+}
+@media (min-width: 981px) {
+  body { background: #05080f; }
+  #app { border-left: 1px solid var(--border-soft); border-right: 1px solid var(--border-soft); box-shadow: 0 0 90px rgba(0, 0, 0, .55); }
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background: rgba(9, 13, 22, .9);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-soft);
+  z-index: 5;
+}
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brand-orb {
+  width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; font-size: 15px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, rgba(245, 158, 11, .28), rgba(245, 158, 11, .08));
+  border: 1px solid rgba(245, 158, 11, .45);
+  box-shadow: 0 0 18px rgba(245, 158, 11, .18);
+}
+.brand-txt { display: flex; flex-direction: column; line-height: 1.16; min-width: 0; }
+.brand-name { font-size: 14px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-name .ver { font-size: 10px; color: var(--gold); font-weight: 700; margin-left: 2px; }
+.brand-sub { font-size: 8.5px; letter-spacing: .06em; color: var(--dim); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); white-space: nowrap; }
+.pill-sim { color: var(--cyan); border-color: rgba(56, 189, 248, .4); background: var(--cyan-soft); }
+.pill-ok { color: var(--emerald); border-color: rgba(16, 185, 129, .4); background: var(--emerald-soft); }
+.pill-dim { color: var(--muted); }
+
+/* ---------- Main menu switcher ---------- */
+.mainmenu {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  padding: 8px 10px;
+  background: rgba(9, 13, 22, .82);
+  border-bottom: 1px solid var(--border-soft);
+  z-index: 4;
+}
+.menu-btn, .menu-link {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 8px 4px; border-radius: 11px;
+  border: 1px solid var(--border-soft);
+  background: var(--card-2);
+  color: var(--muted);
+  font-size: 12px; font-weight: 700; letter-spacing: -.01em;
+  text-decoration: none; white-space: nowrap; overflow: hidden; cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.menu-btn b, .menu-link b { font-weight: 800; }
+.menu-btn .menu-sub, .menu-link .menu-sub { display: none; font-size: 9.5px; font-weight: 500; color: var(--dim); }
+.menu-btn.active { color: #F8FAFC; border-color: rgba(56, 189, 248, .5); background: linear-gradient(160deg, rgba(56, 189, 248, .18), rgba(56, 189, 248, .05)); box-shadow: 0 0 18px rgba(56, 189, 248, .12); }
+.menu-link { color: var(--muted); border-style: dashed; }
+@media (min-width: 620px) {
+  .menu-btn, .menu-link { font-size: 12.5px; padding: 8px 10px; }
+  .menu-btn .menu-sub, .menu-link .menu-sub { display: inline; }
+}
+
+/* ---------- Scroll area ---------- */
+.scroll { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px 26px; }
+.scroll::-webkit-scrollbar { width: 6px; }
+.scroll::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 999px; }
+.view { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- Cards ---------- */
+.card {
+  background: linear-gradient(180deg, var(--card), var(--card-2));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .22);
+}
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.card-head h2, .card-head h3 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; }
+.card-head .sub { font-size: 10.5px; color: var(--dim); }
+.hint { margin: 6px 0 0; font-size: 11px; color: var(--muted); line-height: 1.55; }
+.hint b { color: var(--muted); font-weight: 700; }
+
+/* ---------- Buttons / chips ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  transition: transform .08s, border-color .15s, background .15s; white-space: nowrap;
+}
+.btn:active { transform: scale(.98); }
+.btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+.btn-gold { border-color: rgba(245, 158, 11, .5); background: linear-gradient(160deg, rgba(245, 158, 11, .22), rgba(245, 158, 11, .07)); color: #FDE68A; }
+.btn-cyan { border-color: rgba(56, 189, 248, .5); background: linear-gradient(160deg, rgba(56, 189, 248, .2), rgba(56, 189, 248, .06)); color: #BAE6FD; }
+.btn-emerald { border-color: rgba(16, 185, 129, .5); background: linear-gradient(160deg, rgba(16, 185, 129, .22), rgba(16, 185, 129, .07)); color: #A7F3D0; }
+.btn-rose { border-color: rgba(244, 63, 94, .5); background: linear-gradient(160deg, rgba(244, 63, 94, .2), rgba(244, 63, 94, .06)); color: #FECDD3; }
+.btn-violet { border-color: rgba(167, 139, 250, .5); background: linear-gradient(160deg, rgba(167, 139, 250, .2), rgba(167, 139, 250, .06)); color: #DDD6FE; text-decoration: none; }
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-outline { background: var(--card-2); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.chip { display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; letter-spacing: .02em; }
+.chip-emerald { color: #6EE7B7; border-color: rgba(16, 185, 129, .45); background: var(--emerald-soft); }
+.chip-rose { color: #FDA4AF; border-color: rgba(244, 63, 94, .45); background: var(--rose-soft); }
+.chip-gold { color: #FCD34D; border-color: rgba(245, 158, 11, .45); background: var(--gold-soft); }
+.chip-cyan { color: #7DD3FC; border-color: rgba(56, 189, 248, .45); background: var(--cyan-soft); }
+.chip-violet { color: #C4B5FD; border-color: rgba(167, 139, 250, .45); background: rgba(167, 139, 250, .12); }
+.chip-dim { color: var(--muted); background: rgba(139, 152, 173, .08); }
+
+/* ---------- Mode switcher (sim / real) ---------- */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: #0A101C; border: 1px solid var(--border-soft); }
+.seg-btn { border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 9px; padding: 8px 6px; font-size: 11.5px; font-weight: 700; line-height: 1.25; }
+.seg-btn small { display: block; font-size: 9px; font-weight: 500; color: var(--dim); }
+.seg-btn.active { color: #F8FAFC; background: linear-gradient(160deg, rgba(56, 189, 248, .2), rgba(56, 189, 248, .05)); border-color: rgba(56, 189, 248, .42); }
+.seg-btn.active small { color: #7DD3FC; }
+.mode-panel { margin-top: 10px; }
+.mode-desc { margin: 0 0 8px; font-size: 11.5px; color: var(--muted); }
+.mode-desc b { color: var(--text); }
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+.field input, .field select {
+  width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #0A101C; color: var(--text);
+  padding: 9px 10px; font-size: 12.5px; font-family: var(--mono); outline: none;
+}
+.field input:focus, .field select:focus { border-color: rgba(56, 189, 248, .55); }
+.field select { font-family: var(--font); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.field-inline { margin-bottom: 0; }
+.real-status { margin-top: 8px; font-size: 11px; color: var(--muted); min-height: 16px; line-height: 1.5; word-break: break-word; }
+.real-status.ok { color: #6EE7B7; }
+.real-status.err { color: #FDA4AF; }
+.real-status.busy { color: #7DD3FC; }
+
+/* ---------- Topology ---------- */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 8px; font-size: 9.5px; color: var(--dim); }
+.legend span { display: inline-flex; align-items: center; gap: 3px; }
+.ldot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.topo { position: relative; height: 328px; border-radius: 14px; border: 1px solid var(--border-soft); overflow: hidden;
+  background:
+    radial-gradient(420px 220px at 50% 50%, rgba(245, 158, 11, .07), transparent 70%),
+    radial-gradient(300px 180px at 12% 10%, rgba(56, 189, 248, .06), transparent 70%),
+    #0B1220; }
+@media (min-width: 640px) { .topo { height: 360px; } }
+#topoLines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.link { stroke: #223047; stroke-width: 1.2; transition: stroke .2s; }
+.link.active-ok { stroke: var(--emerald); stroke-width: 2; }
+.link.active-bad { stroke: var(--rose); stroke-width: 2; }
+.link.active-gold { stroke: var(--gold); stroke-width: 2; }
+.topo-nodes { position: absolute; inset: 0; pointer-events: none; }
+.hub {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 108px; height: 108px; border-radius: 26px; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, rgba(245, 158, 11, .22), rgba(245, 158, 11, .06) 55%, rgba(56, 189, 248, .08));
+  border: 1px solid rgba(245, 158, 11, .5);
+  box-shadow: 0 0 34px rgba(245, 158, 11, .16), inset 0 0 18px rgba(245, 158, 11, .08);
+  transition: box-shadow .2s, border-color .2s;
+}
+.hub-ic { font-size: 21px; line-height: 1; }
+.hub-name { font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; margin-top: 2px; }
+.hub-ver { font-size: 8.5px; color: var(--gold); font-weight: 700; }
+.hub-sub { font-size: 8px; color: var(--dim); letter-spacing: .08em; margin-top: 1px; }
+.hub.pulse-ok { border-color: var(--emerald); box-shadow: 0 0 0 6px rgba(16, 185, 129, .14), 0 0 40px rgba(16, 185, 129, .4); }
+.hub.pulse-bad { border-color: var(--rose); box-shadow: 0 0 0 6px rgba(244, 63, 94, .16), 0 0 40px rgba(244, 63, 94, .45); }
+.hub.pulse-gold { border-color: var(--gold); box-shadow: 0 0 0 6px rgba(245, 158, 11, .18), 0 0 44px rgba(245, 158, 11, .5); }
+.node {
+  position: absolute; transform: translate(-50%, -50%); width: 106px; padding: 6px 7px;
+  border-radius: 12px; background: rgba(17, 24, 39, .95); border: 1px solid var(--border);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35); text-align: center;
+  transition: border-color .2s, box-shadow .2s;
+}
+.topo-nodes.dense .node { width: 94px; padding: 5px 6px; }
+.topo-nodes.dense .node-name { font-size: 9.5px; max-width: 72px; }
+.node-top { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
+.node-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); flex: 0 0 7px; box-shadow: 0 0 8px rgba(16, 185, 129, .8); }
+.node.health-degraded .node-dot { background: var(--gold); box-shadow: 0 0 8px rgba(245, 158, 11, .8); }
+.node.health-offline .node-dot { background: var(--dim); box-shadow: none; }
+.node-name { font-size: 10.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 82px; }
+.node-meta { display: flex; justify-content: center; gap: 3px; margin-top: 3px; }
+.node-lat { font-size: 8.5px; color: var(--dim); margin-top: 2px; }
+.node.flash-ok { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(16, 185, 129, .16), 0 0 22px rgba(16, 185, 129, .35); }
+.node.flash-bad { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(244, 63, 94, .16), 0 0 22px rgba(244, 63, 94, .38); }
+.node.flash-gold { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 158, 11, .18), 0 0 22px rgba(245, 158, 11, .38); }
+.tier { font-size: 8.5px; font-weight: 800; padding: 0 5px; border-radius: 999px; letter-spacing: .03em; }
+.tier-pro { color: #7DD3FC; background: var(--cyan-soft); border: 1px solid rgba(56, 189, 248, .35); }
+.tier-ultra { color: #FCD34D; background: var(--gold-soft); border: 1px solid rgba(245, 158, 11, .4); }
+.tier-free { color: var(--muted); background: rgba(139, 152, 173, .12); border: 1px solid rgba(139, 152, 173, .3); }
+.kind { font-size: 8.5px; font-weight: 700; padding: 0 4px; border-radius: 999px; color: var(--dim); border: 1px solid var(--border); background: rgba(255, 255, 255, .03); }
+.topo-empty { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: max-content; max-width: 92%; font-size: 10.5px; color: var(--dim); text-align: center; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.stat { border: 1px solid var(--border-soft); background: rgba(13, 20, 36, .8); border-radius: 10px; padding: 6px 4px; text-align: center; }
+.stat-num { font-size: 15px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.stat-num.c-cyan { color: var(--cyan); }
+.stat-num.c-gold { color: var(--gold); }
+.stat-num.c-emerald { color: var(--emerald); }
+.stat-num.c-rose { color: var(--rose); }
+.stat-label { font-size: 9px; color: var(--dim); font-weight: 600; }
+
+/* ---------- Scenarios ---------- */
+.scn-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+@media (min-width: 560px) { .scn-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .scn-grid { grid-template-columns: 1fr 1fr 1fr; } }
+.scn {
+  display: flex; align-items: center; gap: 8px; text-align: left; width: 100%;
+  padding: 9px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2);
+  transition: border-color .15s, background .15s, transform .08s;
+}
+.scn:hover { border-color: rgba(56, 189, 248, .4); }
+.scn:active { transform: scale(.99); }
+.scn-num { font-size: 15px; color: var(--gold); flex: 0 0 auto; font-weight: 700; }
+.scn-body { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.3; }
+.scn-title { font-size: 12px; font-weight: 800; color: var(--text); }
+.scn-sub { font-size: 10px; color: var(--dim); }
+.scn-badge { flex: 0 0 auto; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; border: 1px solid transparent; min-height: 16px; white-space: nowrap; }
+.scn-badge:empty { display: none; }
+.scn-badge.scn-running { color: #7DD3FC; border-color: rgba(56, 189, 248, .4); background: var(--cyan-soft); }
+.scn-badge.scn-done { color: #6EE7B7; border-color: rgba(16, 185, 129, .45); background: var(--emerald-soft); }
+.scn-badge.scn-blocked { color: #FDA4AF; border-color: rgba(244, 63, 94, .45); background: var(--rose-soft); }
+.scn-badge.scn-waiting { color: #FCD34D; border-color: rgba(245, 158, 11, .45); background: var(--gold-soft); }
+.scn-badge.scn-fail { color: #FDA4AF; border-color: rgba(244, 63, 94, .45); background: var(--rose-soft); }
+.scn-result {
+  display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px;
+  border-radius: 11px; border: 1px solid var(--border-soft); background: rgba(10, 16, 28, .85);
+  font-size: 11.5px; color: var(--muted); line-height: 1.45; min-height: 38px;
+}
+.scn-result.res-ok { border-color: rgba(16, 185, 129, .4); }
+.scn-result.res-blocked { border-color: rgba(244, 63, 94, .4); }
+.scn-result.res-gold { border-color: rgba(245, 158, 11, .4); }
+.scn-result.res-fail { border-color: rgba(244, 63, 94, .4); }
+#scnResultText { flex: 1 1 auto; word-break: break-word; }
+.scn-result.res-ok #scnResultText { color: #A7F3D0; }
+.scn-result.res-blocked #scnResultText, .scn-result.res-fail #scnResultText { color: #FECDD3; }
+.scn-result.res-gold #scnResultText { color: #FDE68A; }
+.custom-row { display: flex; gap: 6px; margin-top: 8px; }
+.custom-row input {
+  flex: 1 1 auto; min-width: 0; border-radius: 10px; border: 1px solid var(--border); background: #0A101C;
+  color: var(--text); padding: 9px 10px; font-size: 12px; outline: none;
+}
+.custom-row input:focus { border-color: rgba(56, 189, 248, .55); }
+
+/* ---------- Human gate cards ---------- */
+.gate-area { display: flex; flex-direction: column; gap: 8px; }
+.gate-area:not(:empty) { margin-top: 10px; }
+.gate-card { border: 1px solid rgba(245, 158, 11, .45); background: linear-gradient(170deg, rgba(245, 158, 11, .12), rgba(17, 24, 39, .9)); border-radius: 13px; padding: 10px; }
+.gate-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 800; }
+.gate-head .chip { margin-left: auto; }
+.gate-body { margin: 6px 0; font-size: 11px; color: var(--muted); word-break: break-word; line-height: 1.5; }
+.gate-body code { font-size: 10.5px; }
+.gate-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.gate-note { font-size: 11px; color: #A7F3D0; }
+
+/* ---------- Trace ---------- */
+.trace-list { display: flex; flex-direction: column; gap: 6px; max-height: 460px; overflow-y: auto; padding-right: 2px; }
+.trace-list::-webkit-scrollbar { width: 5px; }
+.trace-list::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 999px; }
+.empty { font-size: 11.5px; color: var(--dim); padding: 14px 8px; text-align: center; border: 1px dashed var(--border); border-radius: 11px; }
+.trace-item { border: 1px solid var(--border-soft); border-left: 3px solid var(--border); border-radius: 11px; padding: 7px 9px; background: rgba(13, 20, 36, .78); }
+.trace-item.st-completed { border-left-color: var(--emerald); }
+.trace-item.st-blocked, .trace-item.st-failed, .trace-item.st-dead_letter { border-left-color: var(--rose); }
+.trace-item.st-input-required, .trace-item.st-retrying { border-left-color: var(--gold); }
+.trace-item.st-working { border-left-color: var(--cyan); }
+.trace-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; }
+.trace-seq { font-family: var(--mono); font-size: 9.5px; color: var(--dim); }
+.trace-time { font-family: var(--mono); font-size: 9.5px; color: var(--dim); }
+.trace-route { display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 1 1 auto; font-size: 11px; }
+.tr-actor, .tr-rev { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 108px; }
+.tr-arrow { color: var(--dim); }
+.tr-bus { font-size: 8.5px; font-weight: 800; color: var(--gold); border: 1px solid rgba(245, 158, 11, .4); background: var(--gold-soft); padding: 0 5px; border-radius: 999px; }
+.trace-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.badge { font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); background: rgba(255, 255, 255, .025); white-space: nowrap; }
+.badge-emerald { color: #6EE7B7; border-color: rgba(16, 185, 129, .4); background: var(--emerald-soft); }
+.badge-rose { color: #FDA4AF; border-color: rgba(244, 63, 94, .4); background: var(--rose-soft); }
+.badge-gold { color: #FCD34D; border-color: rgba(245, 158, 11, .4); background: var(--gold-soft); }
+.badge-cyan { color: #7DD3FC; border-color: rgba(56, 189, 248, .4); background: var(--cyan-soft); }
+.badge-dim { color: var(--dim); }
+.trace-proof { margin-top: 4px; font-size: 9.5px; color: var(--dim); font-family: var(--mono); word-break: break-all; line-height: 1.5; }
+
+/* ---------- Agent list ---------- */
+.agent-list { display: grid; grid-template-columns: 1fr; gap: 6px; }
+@media (min-width: 620px) { .agent-list { grid-template-columns: 1fr 1fr; } }
+.agent-card { border: 1px solid var(--border-soft); border-radius: 12px; padding: 8px 10px; background: rgba(13, 20, 36, .78); }
+.agent-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.agent-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); flex: 0 0 7px; box-shadow: 0 0 8px rgba(16, 185, 129, .8); }
+.agent-dot.health-degraded { background: var(--gold); box-shadow: 0 0 8px rgba(245, 158, 11, .8); }
+.agent-dot.health-offline { background: var(--dim); box-shadow: none; }
+.agent-name { font-weight: 800; font-size: 12px; }
+.agent-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; font-size: 10px; color: var(--muted); font-family: var(--mono); }
+.agent-skills { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+.skill-chip { font-size: 9px; color: var(--muted); border: 1px solid var(--border-soft); border-radius: 999px; padding: 1px 6px; background: rgba(255, 255, 255, .02); }
+.agent-endpoint { margin-top: 4px; font-size: 9.5px; color: var(--dim); font-family: var(--mono); word-break: break-all; }
+
+/* ---------- Snippets ---------- */
+.snip { border: 1px solid var(--border-soft); border-radius: 12px; background: #0A101C; overflow: hidden; margin-bottom: 8px; }
+.snip:last-child { margin-bottom: 0; }
+.snip-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 9px; border-bottom: 1px solid var(--border-soft); font-size: 10.5px; font-weight: 700; color: var(--muted); }
+.code { margin: 0; padding: 9px; font-family: var(--mono); font-size: 10px; line-height: 1.5; color: #C7D2E3; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow-y: auto; }
+.code::-webkit-scrollbar { width: 5px; }
+.code::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 999px; }
+
+/* ---------- AgentPhone view ---------- */
+.phone-hero { display: flex; flex-direction: column; gap: 8px; }
+.phone-hero-top { display: flex; align-items: center; gap: 10px; }
+.phone-ic { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 14px; display: grid; place-items: center; font-size: 21px; background: linear-gradient(145deg, rgba(56, 189, 248, .22), rgba(56, 189, 248, .07)); border: 1px solid rgba(56, 189, 248, .45); }
+.phone-hero h2 { margin: 0; font-size: 15px; font-weight: 800; }
+.phone-hero h2 .ver { font-size: 10px; color: var(--cyan); font-weight: 700; }
+.phone-hero p { margin: 2px 0 0; font-size: 11px; color: var(--muted); line-height: 1.45; }
+.badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.test-grid { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 8px; }
+@media (min-width: 560px) { .test-grid { grid-template-columns: 1fr 1fr; } }
+.phone-result { margin-top: 8px; border: 1px solid var(--border-soft); border-radius: 12px; background: #0A101C; overflow: hidden; }
+.phone-result-head { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-bottom: 1px solid var(--border-soft); flex-wrap: wrap; }
+.phone-result-title { font-size: 11px; font-weight: 700; color: var(--text); word-break: break-word; }
+.phone-result .code { max-height: 200px; }
+.phone-result-foot { padding: 6px 9px; border-top: 1px solid var(--border-soft); display: flex; justify-content: flex-end; }
+.reg-row { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.reg-row .field { flex: 0 0 120px; margin-bottom: 0; }
+.info-list { margin: 6px 0 10px; padding-left: 16px; font-size: 11.5px; color: var(--muted); line-height: 1.65; }
+.info-list li::marker { color: var(--gold); }
+.info-list b { color: var(--text); }
+.phone-partner { display: flex; gap: 6px; flex-wrap: wrap; }
+.phone-partner .btn { flex: 1 1 auto; text-decoration: none; }
+
+/* ---------- Toast / footer ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px);
+  background: rgba(15, 23, 42, .96); color: var(--text); border: 1px solid rgba(56, 189, 248, .4);
+  padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s; z-index: 50; max-width: 90vw; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.foot { text-align: center; font-size: 9.5px; color: var(--dim); padding: 4px 8px 6px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-orb" aria-hidden="true">🔀</div>
+      <div class="brand-txt">
+        <div class="brand-name">AgentBus <span class="ver">v1.0.0</span> <span style="color:var(--dim);font-weight:600">×</span> AgentPhone</div>
+        <div class="brand-sub">Universal AI-to-AI Orchestration Bus · A2A · MCP · Local Bridge</div>
+      </div>
+    </div>
+    <span id="statusPill" class="pill pill-sim">⚡ 시뮬레이션</span>
+  </header>
+
+  <nav class="mainmenu" role="tablist" aria-label="통합 메뉴">
+    <button id="menuBus" class="menu-btn active" role="tab" aria-selected="true" data-tab="bus">🔀 <b>AgentBus</b><span class="menu-sub">오케스트레이션</span></button>
+    <button id="menuPhone" class="menu-btn" role="tab" aria-selected="false" data-tab="phone">📱 <b>AgentPhone</b><span class="menu-sub">폰 제어 · 연결</span></button>
+    <a id="menuTeam" class="menu-link" href="https://yslove0111-oss.github.io/bat-sonar/ai-team-hub.html" target="_blank" rel="noopener">👑 <b>TeamFlow</b><span class="menu-sub">팀 협업 ↗</span></a>
+  </nav>
+
+  <main id="main" class="scroll">
+    <noscript><div class="card">이 콘솔은 JavaScript가 필요합니다.</div></noscript>
+
+    <!-- ===================== AgentBus view ===================== -->
+    <div id="viewBus" class="view" role="tabpanel" aria-label="AgentBus">
+      <section class="card">
+        <div class="seg" role="group" aria-label="모드 선택">
+          <button id="tabSim" class="seg-btn active" type="button">⚡ 내장 시뮬레이션<small>즉시 체험 · 0설정</small></button>
+          <button id="tabReal" class="seg-btn" type="button">🔌 실제 AgentBus 서버 연결<small>127.0.0.1:8800 · Bearer</small></button>
+        </div>
+        <div id="simPanel" class="mode-panel">
+          <p class="mode-desc"><b>4명의 샘플 에이전트</b>(ChatGPT Pro · Claude Pro · Gemini Pro · AgentPhone Free)가 미리 등록되어 있습니다. 아래 6개 시나리오 버튼을 누르면 A2A 엔벨로프가 서버와 동일한 규칙으로 라우팅 · 차단 · 승인 · 복구됩니다.</p>
+        </div>
+        <div id="realPanel" class="mode-panel" hidden>
+          <p class="mode-desc">로컬에서 <code>python3 agentbus.py --demo</code> 를 실행한 뒤, 서버 콘솔에 표시된 <b>Bearertoken 또는 페어링 코드</b>를 입력하세요. <span style="color:var(--gold)">HTTPS 페이지에서는 브라우저가 http://127.0.0.1 호출을 차단할 수 있으므로, 로컬 파일로 열거나 HTTPS 터널 URL을 입력하세요.</span></p>
+          <label class="field"><span>서버 주소</span>
+            <input id="baseUrl" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:8800" value="http://127.0.0.1:8800">
+          </label>
+          <label class="field"><span>Bearer 토큰 또는 페어링 코드 (AB-XXXX-XXXX)</span>
+            <input id="tokenInput" type="password" spellcheck="false" autocomplete="off" placeholder="서버 콘솔에 표시된 토큰 / 페어링 코드">
+          </label>
+          <div class="btn-row">
+            <button id="connectBtn" class="btn btn-cyan" type="button">🔌 연결</button>
+            <button id="disconnectBtn" class="btn btn-ghost" type="button" hidden>연결 해제</button>
+            <button id="seedBtn" class="btn btn-outline btn-sm" type="button">🌱 데모 에이전트 4명 시드</button>
+          </div>
+          <div id="realStatus" class="real-status">연결되지 않음 — 서버를 실행하고 [연결]을 누르세요.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>🛰 실시간 토폴로지</h2>
+          <div class="legend">
+            <span><i class="ldot" style="background:var(--emerald)"></i>완료</span>
+            <span><i class="ldot" style="background:var(--cyan)"></i>교차 검수</span>
+            <span><i class="ldot" style="background:var(--gold)"></i>승인 대기</span>
+            <span><i class="ldot" style="background:var(--rose)"></i>차단</span>
+          </div>
+        </div>
+        <div class="topo" id="topo">
+          <svg id="topoLines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="topoNodes" class="topo-nodes"></div>
+          <div class="hub" id="hub" aria-label="AgentBus 중앙 허브">
+            <div class="hub-ic" aria-hidden="true">🔀</div>
+            <div class="hub-name">AgentBus</div>
+            <div class="hub-ver">v1.0.0</div>
+            <div class="hub-sub">A2A · MCP</div>
+          </div>
+          <div class="topo-empty" id="topoEmpty" hidden>서버에 연결하면 등록된 에이전트가 여기에 표시됩니다.</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-num c-cyan" id="statAgents">4</div><div class="stat-label">에이전트</div></div>
+          <div class="stat"><div class="stat-num c-gold" id="statQueue">0</div><div class="stat-label">대기 큐</div></div>
+          <div class="stat"><div class="stat-num c-emerald" id="statDone">0</div><div class="stat-label">완료</div></div>
+          <div class="stat"><div class="stat-num c-rose" id="statBlocked">0</div><div class="stat-label">차단</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>🎯 인터랙티브 시나리오</h2>
+          <span class="sub">6개 버튼 = 6개 핵심 불변식</span>
+        </div>
+        <div class="scn-grid" id="scnGrid"></div>
+        <div class="scn-result res-idle" id="scnResult" role="status" aria-live="polite">
+          <span id="scnResultText">시나리오 버튼을 눌러 시작하세요.</span>
+          <span id="scnResultChip" class="chip chip-dim">READY</span>
+        </div>
+        <div class="custom-row">
+          <input id="customInput" type="text" placeholder="직접 태스크 보내기 (예: 주간 보고서 초안 검토)" autocomplete="off">
+          <button id="customSend" class="btn btn-outline" type="button">전송</button>
+        </div>
+        <div class="gate-area" id="gateArea"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>🧾 A2A · MCP 엔벨로프 감사 트레이스</h2>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="sub" id="traceCount">0건</span>
+            <button id="clearTrace" class="btn btn-ghost btn-sm" type="button">지우기</button>
+          </div>
+        </div>
+        <div class="trace-list" id="traceList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>🤖 등록된 에이전트</h2>
+          <span class="sub" id="agentCount">0명</span>
+        </div>
+        <div class="agent-list" id="agentList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>📋 복사해서 바로 쓰기</h2>
+          <span class="sub">Agent Card · MCP tools/list · 실행 명령</span>
+        </div>
+        <div class="snip">
+          <div class="snip-head"><span>A2A Agent Card — <code>/.well-known/agent-card.json</code></span><button class="btn btn-ghost btn-sm" type="button" data-copy="snippetCard">📋 복사</button></div>
+          <pre class="code" id="snippetCard"></pre>
+        </div>
+        <div class="snip">
+          <div class="snip-head"><span>MCP tools/list — <code>POST /mcp</code></span><button class="btn btn-ghost btn-sm" type="button" data-copy="snippetMcp">📋 복사</button></div>
+          <pre class="code" id="snippetMcp"></pre>
+        </div>
+        <div class="snip">
+          <div class="snip-head"><span>agentbus.py 실행 명령어</span><button class="btn btn-ghost btn-sm" type="button" data-copy="snippetCmd">📋 복사</button></div>
+          <pre class="code" id="snippetCmd"></pre>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================== AgentPhone view ===================== -->
+    <div id="viewPhone" class="view" role="tabpanel" aria-label="AgentPhone" hidden>
+      <section class="card phone-hero">
+        <div class="phone-hero-top">
+          <div class="phone-ic" aria-hidden="true">📱</div>
+          <div>
+            <h2>AgentPhone <span class="ver">v1.1.0</span></h2>
+            <p>초간단 안드로이드 폰 제어 AI 에이전트 · 로컬 전용 <code>127.0.0.1:8790</code> · A2A 0.3 + MCP + 6자리 페어링</p>
+          </div>
+        </div>
+        <div class="badges">
+          <span class="chip chip-cyan">a2a-0.3</span>
+          <span class="chip chip-cyan">mcp-streamable-http</span>
+          <span class="chip chip-gold">SensitiveGuard · 사람 승인</span>
+          <span class="chip chip-emerald">127.0.0.1 only</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>🔌 AgentPhone 로컬 서버 연결</h3>
+          <span id="phonePill" class="chip chip-dim">연결 안 됨</span>
+        </div>
+        <label class="field"><span>서버 주소</span>
+          <input id="phoneUrl" type="url" inputmode="url" spellcheck="false" autocomplete="off" value="http://127.0.0.1:8790">
+        </label>
+        <label class="field"><span>6자리 페어링 코드 (⚙ 설정 → 🔌 오케스트레이션 통로)</span>
+          <input id="phoneCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="예: 482913" autocomplete="off">
+        </label>
+        <div class="btn-row">
+          <button id="phonePairBtn" class="btn btn-gold" type="button">🔗 페어링 (/pair)</button>
+          <button id="phoneDisconnectBtn" class="btn btn-ghost" type="button" hidden>연결 해제</button>
+        </div>
+        <p class="hint" id="phonePairHint">AgentPhone 앱 → ⚙ 설정 → <b>🔌 오케스트레이션 통로</b>를 켜면 6자리 코드가 표시됩니다. 코드는 <b>1회용</b>이며 페어링 후 회전합니다. <code>/pair</code>가 무작위 Bearer 토큰을 돌려줍니다.</p>
+        <div class="test-grid" id="phoneTests">
+          <button class="btn btn-outline" type="button" data-phone-test="health">🏥 /health</button>
+          <button class="btn btn-outline" type="button" data-phone-test="card">🪪 /.well-known/agent-card.json</button>
+          <button class="btn btn-outline" type="button" data-phone-test="mcp">🧠 /mcp · tools/list</button>
+          <button class="btn btn-outline" type="button" data-phone-test="a2a">🔀 /a2a · tasks/get</button>
+        </div>
+        <div class="phone-result" id="phoneResult" hidden>
+          <div class="phone-result-head">
+            <span id="phoneResultBadge" class="chip chip-dim">—</span>
+            <span id="phoneResultTitle" class="phone-result-title"></span>
+          </div>
+          <pre class="code" id="phoneResultPre"></pre>
+          <div class="phone-result-foot">
+            <button class="btn btn-ghost btn-sm" id="phoneCopyCurl" type="button">📋 curl 명령 복사</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h3>🚀 AgentBus 허브에 AgentPhone 등록</h3></div>
+        <p class="hint"><code>agentphone</code> · kind <code>bridge</code> · skills <code>phone_control, screen_observe, goal_execute</code> · endpoint = 위 서버 주소. 한 번 누르면 AgentBus 허브에 등록됩니다.</p>
+        <div class="reg-row">
+          <label class="field field-inline"><span>플랜 등급</span>
+            <select id="phoneRegTier">
+              <option value="free">free</option>
+              <option value="pro">pro</option>
+              <option value="ultra">ultra</option>
+            </select>
+          </label>
+          <button id="phoneRegisterBtn" class="btn btn-cyan" type="button">➕ AgentBus에 1탭 등록</button>
+        </div>
+        <p class="hint" id="phoneRegHint">AgentBus 탭에서 실제 서버에 연결되어 있으면 그 허브에, 시뮬레이션이면 로컬 토폴로지에 등록합니다.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h3>📦 AgentPhone APK · TeamFlow AI</h3></div>
+        <ul class="info-list">
+          <li>패키지 <code>com.agentphone.app</code> · 버전 <b>v1.1.0</b> (오케스트레이션 통로 + 통합 메뉴 포함 · 디버그 서명)</li>
+          <li>minSdk 26 / targetSdk 35 · 권한 <code>android.permission.INTERNET</code>만 · 127.0.0.1 전용 바인딩</li>
+          <li>앱 메뉴: <b>📱 폰 에이전트 | 🔀 AI 통로</b> — AI 통로에서 6자리 코드 · Agent Card · AgentBus 콘솔 링크 확인</li>
+          <li>APK 파일은 채팅으로 전달됩니다 · 이전 안정판 <code>agentphone-debug-v1.0.0.apk</code> (1.19 MB)</li>
+        </ul>
+        <div class="phone-partner">
+          <a class="btn btn-violet" href="https://yslove0111-oss.github.io/bat-sonar/ai-team-hub.html" target="_blank" rel="noopener">👑 TeamFlow AI 열기 ↗</a>
+          <a class="btn btn-outline" href="https://yslove0111-oss.github.io/bat-sonar/" target="_blank" rel="noopener">🦇 BAT SONAR 사이트 ↗</a>
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot">AgentBus v1.0.0 · zero-dependency Python stdlib server (<code>agentbus.py</code>) · AgentPhone v1.1.0 bridge · TeamFlow AI<br>기본 바인딩 127.0.0.1 · 외부 노출 시 <code>--token</code> 지정 · 외부 CDN 없음 · 모든 데이터는 브라우저 안에서만 처리</footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var SENSITIVE_SCOPES = ['password', 'payment', 'delete', 'send_external'];
+  var SENSITIVE_KEYWORDS = {
+    password: ['password', 'passwd', '비밀번호', '패스워드', '암호'],
+    payment: ['payment', '결제', '송금', '카드번호', 'credit card'],
+    delete: ['delete', '삭제', '지워', '초기화'],
+    send_external: ['send_external', '외부전송', '외부 전송', '외부로 전송']
+  };
+  var BLIND_KEYS = ['history', 'rationale', 'chain_of_thought'];
+
+  var DEMO_AGENTS = [
+    { id: 'chatgpt-pro', name: 'ChatGPT Pro', tier: 'pro', skills: ['research', 'writing', 'reasoning'], kind: 'a2a', health: 'online', latency_ms: 42, endpoint: null },
+    { id: 'claude-pro', name: 'Claude Pro', tier: 'pro', skills: ['review', 'coding', 'writing'], kind: 'a2a', health: 'online', latency_ms: 38, endpoint: null },
+    { id: 'gemini-pro', name: 'Gemini Pro', tier: 'pro', skills: ['analysis', 'research', 'multimodal'], kind: 'mcp', health: 'online', latency_ms: 51, endpoint: null },
+    { id: 'agentphone-free', name: 'AgentPhone Free', tier: 'free', skills: ['phone', 'automation'], kind: 'bridge', health: 'online', latency_ms: 67, endpoint: null }
+  ];
+
+  var DEFAULT_AGENT_CARD = {
+    name: 'AgentBus v1.0.0',
+    description: 'Universal AI-to-AI Orchestration Bus & Protocol Hub. JSON-RPC 2.0 over A2A (/a2a) and MCP (/mcp) with equal-tier matching, strict no-self-review, priority FIFO watchdog queue and a human approval gate.',
+    version: '1.0.0',
+    protocolVersion: '0.3.0',
+    url: 'http://127.0.0.1:8800/a2a',
+    capabilities: { streaming: false, pushNotifications: false, stateTransitionHistory: true, batch: false },
+    mcp: { endpoint: 'http://127.0.0.1:8800/mcp', transport: 'http-json-rpc', tools: ['bus_register', 'bus_list_agents', 'bus_route_task', 'bus_request_review', 'bus_get_task', 'bus_cancel_task', 'bus_recover_task', 'bus_trace', 'bus_health'] },
+    authentication: { schemes: ['bearer', 'pairingCode'], required: true },
+    skills: [
+      { id: 'route_task', name: 'Route Task', description: 'Route a task to an equal-tier peer AI agent through the priority FIFO queue with watchdog timeout, retry backoff and dead-letter recovery.', tags: ['routing', 'orchestration', 'queue'] },
+      { id: 'cross_review', name: 'Cross Review', description: 'Equal-tier, strict no-self-review peer review. With a single same-tier agent the bus falls back to a blind stripped payload and a fresh reviewer_session_id.', tags: ['review', 'no-self-review', 'blind-review'] },
+      { id: 'register_agent', name: 'Register Agent', description: 'Register an a2a / mcp / bridge AI agent with its plan tier, skills and optional endpoint.', tags: ['registry', 'agents'] },
+      { id: 'discover_agents', name: 'Discover Agents', description: 'Discover registered agents filtered by tier, skill or kind.', tags: ['discovery', 'matching'] }
+    ],
+    rules: ['equal_tier_guard', 'strict_no_self_review', 'blind_single_agent', 'priority_fifo_watchdog', 'human_gate'],
+    endpoints: {
+      health: 'http://127.0.0.1:8800/health',
+      agent_card: 'http://127.0.0.1:8800/.well-known/agent-card.json',
+      a2a: 'http://127.0.0.1:8800/a2a',
+      mcp: 'http://127.0.0.1:8800/mcp',
+      register: 'http://127.0.0.1:8800/api/agents/register',
+      trace: 'http://127.0.0.1:8800/api/trace',
+      approve: 'http://127.0.0.1:8800/api/tasks/{id}/approve'
+    }
+  };
+
+  var DEFAULT_MCP_TOOLS = {
+    tools: [
+      { name: 'bus_register', description: 'Register or update an AI agent on AgentBus. tier: free | pro | ultra; kind: a2a | mcp | bridge.', inputSchema: { type: 'object', required: ['id', 'name', 'tier'], properties: { id: { type: 'string' }, name: { type: 'string' }, tier: { type: 'string', enum: ['free', 'pro', 'ultra'] }, skills: { type: 'array', items: { type: 'string' } }, endpoint: { type: 'string' }, kind: { type: 'string', enum: ['a2a', 'mcp', 'bridge'] } } } },
+      { name: 'bus_list_agents', description: 'List registered agents with live health and latency. Optional filters: tier, skill, kind.', inputSchema: { type: 'object', properties: { tier: { type: 'string' }, skill: { type: 'string' }, kind: { type: 'string' } } } },
+      { name: 'bus_route_task', description: 'Route a task to an equal-tier peer agent (equal-tier guard, no-self-review, watchdog queue, human gate).', inputSchema: { type: 'object', required: ['actor_id', 'task'], properties: { actor_id: { type: 'string' }, task: { type: 'string' }, scope: { type: 'string' }, priority: { type: 'string', enum: ['high', 'normal', 'low'] }, reviewer_tier: { type: 'string' }, reviewer_id: { type: 'string' }, timeout_ms: { type: 'integer' }, max_retries: { type: 'integer' }, wait_ms: { type: 'integer' }, blocking: { type: 'boolean' } } } },
+      { name: 'bus_request_review', description: 'Request an equal-tier cross review; a single same-tier agent falls back to a blind stripped payload + fresh reviewer_session_id.', inputSchema: { type: 'object', required: ['actor_id', 'task'], properties: { actor_id: { type: 'string' }, task: { type: 'string' }, reviewer_id: { type: 'string' }, reviewer_tier: { type: 'string' }, history: { type: 'array' }, rationale: { type: 'string' }, chain_of_thought: { type: 'string' }, timeout_ms: { type: 'integer' }, max_retries: { type: 'integer' } } } },
+      { name: 'bus_get_task', description: 'Get a task by id: status.state, metadata routing proof, artifacts delivery receipt.', inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } } },
+      { name: 'bus_cancel_task', description: 'Cancel a queued, working or input-required task.', inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } } }
+    ]
+  };
+
+  var DEFAULT_CMD = [
+    '# 1) 즉시 체험 — 데모 에이전트 4명(ChatGPT Pro · Claude Pro · Gemini Pro · AgentPhone Free) 자동 등록',
+    'python3 agentbus.py --demo',
+    '',
+    '# 2) 고정 토큰 + 외부 접속 허용 (HTTPS 터널 등)',
+    'python3 agentbus.py --demo --token MY_SECRET_TOKEN --host 0.0.0.0 --port 8800',
+    '',
+    '# 3) 상태 · Agent Card · MCP 도구 확인',
+    'curl http://127.0.0.1:8800/health',
+    'curl http://127.0.0.1:8800/.well-known/agent-card.json',
+    'curl -s -X POST http://127.0.0.1:8800/mcp -H "Authorization: Bearer MY_SECRET_TOKEN" -H "Content-Type: application/json" -d \'{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}\''
+  ].join('\n');
+
+  var SCENARIOS = [
+    { id: 1, icon: '①', title: '정상 동급 교차 검수', sub: 'Pro ↔ Pro · 다른 에이전트가 검토' },
+    { id: 2, icon: '②', title: '자기 검수 차단 테스트', sub: 'A → A 요청 즉시 차단' },
+    { id: 3, icon: '③', title: '플랜 불일치 차단', sub: 'Free ↔ Ultra 차단' },
+    { id: 4, icon: '④', title: '4인 동시 병렬 버스트', sub: '4건 동시 제출 · 누락 0건' },
+    { id: 5, icon: '⑤', title: '민감 작업 사람 승인 게이트', sub: 'payment → input-required' },
+    { id: 6, icon: '⑥', title: '타임아웃 · 자동 폴백 복구', sub: 'watchdog → 백오프 → 폴백' }
+  ];
+
+  var S = {
+    tab: 'bus',
+    mode: 'sim',
+    connected: false,
+    baseUrl: 'http://127.0.0.1:8800',
+    token: '',
+    simAgents: DEMO_AGENTS.map(function (a) { return { id: a.id, name: a.name, tier: a.tier, skills: a.skills.slice(), kind: a.kind, health: a.health, latency_ms: a.latency_ms, endpoint: a.endpoint, _lastUsed: 0, tasks_handled: 0, reviews: 0, failures: 0 }; }),
+    realAgents: [],
+    simTrace: [],
+    realTrace: [],
+    tasks: new Map(),
+    gates: [],
+    realGates: [],
+    traceSeq: 0,
+    rpcId: 0,
+    scenarioState: {},
+    lastResult: null,
+    lastTaskId: null,
+    simQueueSubmitted: 0,
+    simQueueCompleted: 0,
+    simQueueDropped: 0,
+    simQueueActive: 0,
+    simStats: { completed: 0, blocked: 0, deadLetters: 0, canceled: 0 },
+    realHealth: null,
+    pollTimer: null,
+    busy: false,
+    phone: { token: '', paired: false, lastTest: null, lastCurl: '' }
+  };
+
+  var els = {};
+  var scnBadges = {};
+
+  /* ------------------------------------------------------------ utilities */
+  function $(id) { return document.getElementById(id); }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
+  function clearNode(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+  function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, Math.max(0, ms)); }); }
+
+  function iso() { return new Date().toISOString(); }
+
+  function randHex(bytes) {
+    var out = '';
+    try {
+      var arr = new Uint8Array(bytes);
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr);
+      else for (var i = 0; i < bytes; i++) arr[i] = Math.floor(Math.random() * 256);
+      for (var j = 0; j < arr.length; j++) out += arr[j].toString(16).padStart(2, '0');
+      return out;
+    } catch (e) {
+      for (var k = 0; k < bytes * 2; k++) out += Math.floor(Math.random() * 16).toString(16);
+      return out;
+    }
+  }
+
+  function fmtTime(ts) {
+    try {
+      var d = new Date(ts);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString('ko-KR', { hour12: false });
+    } catch (e) { return ''; }
+  }
+
+  function tierLabel(t) { return t === 'pro' ? 'Pro' : t === 'ultra' ? 'Ultra' : t === 'free' ? 'Free' : String(t || '—'); }
+  function kindLabel(k) { return k === 'a2a' ? 'A2A' : k === 'mcp' ? 'MCP' : k === 'bridge' ? 'BRIDGE' : String(k || '—').toUpperCase(); }
+
+  function normalizeBase(v) {
+    var s = String(v || '').trim();
+    if (!s) return '';
+    s = s.replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(s)) s = 'http://' + s;
+    return s;
+  }
+
+  function authHeaders(token) {
+    return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+  }
+
+  function showToast(msg) {
+    var t = els.toast;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+
+  function copyText(text) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', 'readonly');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok ? '📋 클립보드에 복사됨' : '⚠ 복사 실패 — 길게 눌러 직접 복사하세요');
+      } catch (e) { showToast('⚠ 복사 실패 — 길게 눌러 직접 복사하세요'); }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { showToast('📋 클립보드에 복사됨'); }, fallback);
+      } else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  /* -------------------------------------------------------- current views */
+  function currentAgents() { return S.mode === 'sim' ? S.simAgents : S.realAgents; }
+  function currentTrace() { return S.mode === 'sim' ? S.simTrace : S.realTrace; }
+  function currentGates() { return S.mode === 'sim' ? S.gates : S.realGates; }
+
+  function agentName(id) {
+    if (!id) return '—';
+    var list = currentAgents();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
+    var all = S.simAgents.concat(S.realAgents);
+    for (var j = 0; j < all.length; j++) if (all[j].id === id) return all[j].name;
+    return id;
+  }
+
+  function findSimAgent(id) {
+    for (var i = 0; i < S.simAgents.length; i++) if (S.simAgents[i].id === id) return S.simAgents[i];
+    return null;
+  }
+
+  function normalizeScopeSim(raw) {
+    var items = [];
+    if (typeof raw === 'string') items = raw.split(/[\s,;|\/+]+/);
+    else if (Array.isArray(raw)) items = raw.map(String);
+    var out = [];
+    for (var i = 0; i < items.length; i++) {
+      var t = String(items[i]).trim().toLowerCase();
+      if (t && out.indexOf(t) === -1) out.push(t);
+    }
+    return out;
+  }
+
+  function simDetectSensitive(scope, text) {
+    var found = [];
+    for (var i = 0; i < scope.length; i++) {
+      var tok = scope[i];
+      for (var j = 0; j < SENSITIVE_SCOPES.length; j++) {
+        var s = SENSITIVE_SCOPES[j];
+        if (tok === s || tok.indexOf(s) === 0 || tok.split('-').indexOf(s) !== -1) {
+          if (found.indexOf(s) === -1) found.push(s);
+        }
+      }
+    }
+    var low = String(text || '').toLowerCase();
+    SENSITIVE_SCOPES.forEach(function (s) {
+      if (found.indexOf(s) !== -1) return;
+      var kws = SENSITIVE_KEYWORDS[s] || [];
+      for (var k = 0; k < kws.length; k++) {
+        if (low.indexOf(kws[k]) !== -1) { found.push(s); break; }
+      }
+    });
+    found.sort(function (a, b) { return SENSITIVE_SCOPES.indexOf(a) - SENSITIVE_SCOPES.indexOf(b); });
+    return found;
+  }
+
+  async function simSha256(text) {
+    try {
+      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        var buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      }
+    } catch (e) { /* fall through to deterministic non-crypto hash */ }
+    var h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+      h2 = (Math.imul(h2, 31) + c) >>> 0;
+    }
+    var out = h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+    return (out + out + out + out).slice(0, 64);
+  }
+
+  /* ------------------------------------------------------- status pill/UI */
+  function updateStatusPill() {
+    var p = els.statusPill;
+    p.classList.remove('pill-sim', 'pill-ok', 'pill-dim');
+    if (S.mode === 'sim') { p.textContent = '⚡ 시뮬레이션'; p.classList.add('pill-sim'); }
+    else if (S.connected) { p.textContent = '🔌 서버 연결됨'; p.classList.add('pill-ok'); }
+    else { p.textContent = '🔌 연결 안 됨'; p.classList.add('pill-dim'); }
+  }
+
+  function setRealStatus(kind, text) {
+    els.realStatus.className = 'real-status' + (kind ? ' ' + kind : '');
+    els.realStatus.textContent = text;
+  }
+
+  function setTab(tab) {
+    S.tab = tab === 'phone' ? 'phone' : 'bus';
+    var isBus = S.tab === 'bus';
+    els.viewBus.hidden = !isBus;
+    els.viewPhone.hidden = isBus;
+    els.menuBus.classList.toggle('active', isBus);
+    els.menuPhone.classList.toggle('active', !isBus);
+    els.menuBus.setAttribute('aria-selected', isBus ? 'true' : 'false');
+    els.menuPhone.setAttribute('aria-selected', isBus ? 'false' : 'true');
+    els.main.scrollTop = 0;
+  }
+
+  function setMode(mode) {
+    S.mode = mode === 'real' ? 'real' : 'sim';
+    var isSim = S.mode === 'sim';
+    els.tabSim.classList.toggle('active', isSim);
+    els.tabReal.classList.toggle('active', !isSim);
+    els.simPanel.hidden = !isSim;
+    els.realPanel.hidden = isSim;
+    if (S.mode === 'real' && S.connected) startPolling(); else stopPolling();
+    updateStatusPill();
+    renderAll();
+  }
+
+  /* --------------------------------------------------------- scenario UI */
+  function buildScenarios() {
+    clearNode(els.scnGrid);
+    SCENARIOS.forEach(function (sc) {
+      var btn = el('button', 'scn');
+      btn.type = 'button';
+      btn.dataset.scn = String(sc.id);
+      btn.appendChild(el('span', 'scn-num', sc.icon));
+      var body = el('span', 'scn-body');
+      body.appendChild(el('span', 'scn-title', sc.title));
+      body.appendChild(el('span', 'scn-sub', sc.sub));
+      btn.appendChild(body);
+      var badge = el('span', 'scn-badge');
+      badge.dataset.badgeFor = String(sc.id);
+      btn.appendChild(badge);
+      scnBadges[sc.id] = badge;
+      els.scnGrid.appendChild(btn);
+      S.scenarioState[sc.id] = { status: 'idle', text: '' };
+    });
+  }
+
+  function setScenario(id, status, text) {
+    S.scenarioState[id] = { status: status, text: text || '' };
+    var badge = scnBadges[id];
+    if (!badge) return;
+    badge.className = 'scn-badge scn-' + status;
+    badge.textContent = status === 'running' ? '진행 중…' : status === 'done' ? '통과 ✓' : status === 'blocked' ? '차단 확인 ⛔' : status === 'waiting' ? '승인 대기' : status === 'fail' ? '오류 ✕' : '';
+  }
+
+  function setResult(kind, text) {
+    S.lastResult = { kind: kind, text: text, at: iso() };
+    els.scnResult.className = 'scn-result ' + (kind === 'ok' ? 'res-ok' : kind === 'blocked' ? 'res-blocked' : kind === 'gold' ? 'res-gold' : kind === 'fail' ? 'res-fail' : 'res-idle');
+    els.scnResultText.textContent = text;
+    els.scnResultChip.textContent = kind === 'ok' ? 'PASS' : kind === 'blocked' ? 'BLOCKED' : kind === 'gold' ? 'INPUT-REQUIRED' : kind === 'fail' ? 'ERROR' : 'READY';
+    els.scnResultChip.className = 'chip ' + (kind === 'ok' ? 'chip-emerald' : kind === 'blocked' ? 'chip-rose' : kind === 'gold' ? 'chip-gold' : kind === 'fail' ? 'chip-rose' : 'chip-dim');
+  }
+
+  /* ------------------------------------------------------- topology render */
+  function renderTopology() {
+    var agents = currentAgents();
+    clearNode(els.topoNodes);
+    clearNode(els.topoLines);
+    els.topoNodes.classList.toggle('dense', agents.length >= 5);
+    els.topoEmpty.hidden = agents.length > 0 || S.mode === 'sim';
+    if (S.mode === 'real' && !S.connected) els.topoEmpty.hidden = false;
+    var n = agents.length;
+    agents.forEach(function (a, i) {
+      var angle = n === 1 ? -90 : (-90 + (360 / n) * i);
+      var rx = 33, ry = n === 4 ? 37 : 35;
+      var rad = angle * Math.PI / 180;
+      var x = 50 + Math.cos(rad) * rx;
+      var y = 50 + Math.sin(rad) * ry;
+      var ln = document.createElementNS(SVGNS, 'line');
+      ln.setAttribute('x1', '50');
+      ln.setAttribute('y1', '50');
+      ln.setAttribute('x2', x.toFixed(2));
+      ln.setAttribute('y2', y.toFixed(2));
+      ln.setAttribute('class', 'link');
+      ln.setAttribute('data-link-for', a.id);
+      ln.setAttribute('vector-effect', 'non-scaling-stroke');
+      els.topoLines.appendChild(ln);
+
+      var node = el('div', 'node health-' + (a.health || 'online'));
+      node.style.left = x + '%';
+      node.style.top = y + '%';
+      node.dataset.agentId = a.id;
+      var top = el('div', 'node-top');
+      top.appendChild(el('span', 'node-dot'));
+      top.appendChild(el('span', 'node-name', a.name));
+      node.appendChild(top);
+      var meta = el('div', 'node-meta');
+      meta.appendChild(el('span', 'tier tier-' + a.tier, tierLabel(a.tier)));
+      meta.appendChild(el('span', 'kind kind-' + a.kind, kindLabel(a.kind)));
+      node.appendChild(meta);
+      if (typeof a.latency_ms === 'number' && a.latency_ms > 0) node.appendChild(el('div', 'node-lat', Math.round(a.latency_ms) + 'ms'));
+      els.topoNodes.appendChild(node);
+    });
+  }
+
+  function pulseActivity(actorId, reviewerId, kind) {
+    var hub = els.hub;
+    ['pulse-ok', 'pulse-bad', 'pulse-gold'].forEach(function (c) { hub.classList.remove(c); });
+    hub.classList.add(kind === 'bad' ? 'pulse-bad' : kind === 'gold' ? 'pulse-gold' : 'pulse-ok');
+    var nodes = Array.prototype.slice.call(els.topoNodes.children);
+    var lines = Array.prototype.slice.call(els.topoLines.children);
+    nodes.forEach(function (nd) { nd.classList.remove('flash-ok', 'flash-bad', 'flash-gold'); });
+    lines.forEach(function (l) { l.classList.remove('active-ok', 'active-bad', 'active-gold'); });
+    var flashCls = kind === 'bad' ? 'flash-bad' : kind === 'gold' ? 'flash-gold' : 'flash-ok';
+    var lineCls = kind === 'bad' ? 'active-bad' : kind === 'gold' ? 'active-gold' : 'active-ok';
+    [actorId, reviewerId].forEach(function (id) {
+      if (!id) return;
+      nodes.forEach(function (nd) { if (nd.dataset.agentId === id) nd.classList.add(flashCls); });
+      lines.forEach(function (l) { if (l.dataset.linkFor === id) l.classList.add(lineCls); });
+    });
+    clearTimeout(pulseActivity._t);
+    pulseActivity._t = setTimeout(function () {
+      ['pulse-ok', 'pulse-bad', 'pulse-gold'].forEach(function (c) { hub.classList.remove(c); });
+      nodes.forEach(function (nd) { nd.classList.remove('flash-ok', 'flash-bad', 'flash-gold'); });
+      lines.forEach(function (l) { l.classList.remove('active-ok', 'active-bad', 'active-gold'); });
+    }, 950);
+  }
+
+  function renderStats() {
+    var agents = currentAgents();
+    els.statAgents.textContent = String(agents.length);
+    if (S.mode === 'sim') {
+      els.statQueue.textContent = String(S.simQueueActive);
+      els.statDone.textContent = String(S.simStats.completed);
+      els.statBlocked.textContent = String(S.simStats.blocked);
+    } else {
+      var h = S.realHealth;
+      els.statQueue.textContent = h && h.queue ? String(h.queue.depth) : '—';
+      els.statDone.textContent = h && typeof h.tasks_completed === 'number' ? String(h.tasks_completed) : '—';
+      var blocked = 0;
+      S.realTrace.forEach(function (e) { if (e.status === 'blocked') blocked++; });
+      els.statBlocked.textContent = String(blocked);
+    }
+  }
+
+  /* --------------------------------------------------------- status labels */
+  function statusLabel(st) {
+    if (st === 'completed') return '완료';
+    if (st === 'blocked') return '차단';
+    if (st === 'input-required') return '승인 대기';
+    if (st === 'working') return '처리 중';
+    if (st === 'queued') return '대기';
+    if (st === 'retrying') return '재시도';
+    if (st === 'dead_letter' || st === 'failed') return '데드레터';
+    if (st === 'canceled') return '취소';
+    return String(st || '—');
+  }
+
+  function statusChipClass(st) {
+    if (st === 'completed') return 'chip-emerald';
+    if (st === 'blocked' || st === 'failed' || st === 'dead_letter' || st === 'canceled') return 'chip-rose';
+    if (st === 'input-required' || st === 'retrying') return 'chip-gold';
+    if (st === 'working') return 'chip-cyan';
+    return 'chip-dim';
+  }
+
+  function shortHash(h) { return h ? String(h).slice(0, 12) + '…' : '—'; }
+
+  function traceItem(e) {
+    var st = e.status || e.state || 'queued';
+    var item = el('div', 'trace-item st-' + st);
+    var top = el('div', 'trace-top');
+    top.appendChild(el('span', 'trace-seq', '#' + e.seq));
+    top.appendChild(el('span', 'trace-time', fmtTime(e.ts)));
+    var route = el('span', 'trace-route');
+    route.appendChild(el('b', 'tr-actor', agentName(e.actor_id)));
+    route.appendChild(el('span', 'tr-arrow', '→'));
+    route.appendChild(el('span', 'tr-bus', 'BUS'));
+    route.appendChild(el('span', 'tr-arrow', '→'));
+    route.appendChild(el('b', 'tr-rev', e.reviewer_id ? agentName(e.reviewer_id) : '—'));
+    top.appendChild(route);
+    top.appendChild(el('span', 'chip ' + statusChipClass(st), statusLabel(st)));
+    item.appendChild(top);
+
+    var badges = el('div', 'trace-badges');
+    if (e.mode === 'blocked') {
+      badges.appendChild(el('span', 'badge badge-rose', '⛔ ' + (e.reason_code || 'BLOCKED')));
+      if (e.action) badges.appendChild(el('span', 'badge badge-dim', e.action));
+      if (e.actor_tier || e.tier_check && e.tier_check.requested_tier) {
+        badges.appendChild(el('span', 'badge badge-rose', tierLabel(e.actor_tier) + ' ≠ ' + tierLabel(e.tier_check && e.tier_check.requested_tier)));
+      }
+    } else {
+      var tc = e.tier_check || {};
+      if (tc.pass) badges.appendChild(el('span', 'badge badge-emerald', '동급 ✓ ' + tierLabel(tc.actor_tier) + '=' + tierLabel(tc.reviewer_tier || tc.actor_tier)));
+      if (e.mode === 'cross_review') badges.appendChild(el('span', 'badge badge-cyan', '교차 검수 ✓'));
+      if (e.mode === 'blind_review') badges.appendChild(el('span', 'badge badge-gold', '🧼 블라인드 검수'));
+      if (e.no_self_review && e.no_self_review.passed) {
+        badges.appendChild(el('span', 'badge ' + (e.no_self_review.distinct ? 'badge-emerald' : 'badge-gold'), e.no_self_review.distinct ? '자기검수 차단 ✓' : '단일 에이전트 · 블라인드 폴백'));
+      }
+      if (e.human_gate) badges.appendChild(el('span', 'badge badge-gold', '🛡 사람 승인 게이트'));
+      if (e.action) badges.appendChild(el('span', 'badge badge-dim', e.action));
+      if (e.priority && e.priority !== 'normal') badges.appendChild(el('span', 'badge badge-dim', 'prio ' + e.priority));
+      if ((e.attempts && e.attempts > 1) || e.fallback_used) badges.appendChild(el('span', 'badge badge-gold', '시도 ' + (e.attempts || 0) + '회' + (e.fallback_used ? ' · 폴백' : '')));
+      if (typeof e.latency_ms === 'number') badges.appendChild(el('span', 'badge badge-dim', Math.round(e.latency_ms) + 'ms'));
+    }
+    item.appendChild(badges);
+
+    var bits = [];
+    if (e.mode === 'blocked' && e.reason) bits.push(e.reason);
+    if (e.task_preview) bits.push('“' + e.task_preview + '”');
+    var proof = e.proof || {};
+    var actorSession = e.actor_session_id || proof.actor_session_id || '';
+    var reviewerSession = e.reviewer_session_id || proof.reviewer_session_id || '';
+    if (proof.session_distinct === true && actorSession && reviewerSession) bits.push('session ' + shortHash(actorSession) + ' ≠ ' + shortHash(reviewerSession));
+    if (e.mode === 'blind_review') bits.push('제거 필드: ' + ((proof.stripped_fields && proof.stripped_fields.length) ? proof.stripped_fields.join(', ') : '없음'));
+    if (proof.payload_sha256) bits.push('payload #' + String(proof.payload_sha256).slice(0, 10));
+    if (e.last_error) bits.push('err: ' + e.last_error);
+    if (bits.length) item.appendChild(el('div', 'trace-proof', bits.join(' · ')));
+    return item;
+  }
+
+  function renderTrace() {
+    var entries = currentTrace();
+    els.traceCount.textContent = entries.length + '건';
+    clearNode(els.traceList);
+    if (!entries.length) {
+      els.traceList.appendChild(el('div', 'empty', '아직 엔벨로프가 없습니다 — 시나리오를 실행해 보세요.'));
+      return;
+    }
+    var limit = Math.min(entries.length, 40);
+    for (var i = entries.length - 1; i >= entries.length - limit; i--) {
+      els.traceList.appendChild(traceItem(entries[i]));
+    }
+  }
+
+  function renderAgents() {
+    var agents = currentAgents();
+    els.agentCount.textContent = agents.length + '명';
+    clearNode(els.agentList);
+    if (!agents.length) {
+      els.agentList.appendChild(el('div', 'empty', S.mode === 'real' ? '서버에 연결하면 등록된 에이전트가 여기에 표시됩니다. 연결 후 🌱 데모 에이전트 시드를 눌러 4명을 등록할 수 있습니다.' : '등록된 에이전트가 없습니다.'));
+      return;
+    }
+    agents.forEach(function (a) {
+      var card = el('div', 'agent-card');
+      var top = el('div', 'agent-top');
+      top.appendChild(el('span', 'agent-dot health-' + (a.health || 'online')));
+      top.appendChild(el('span', 'agent-name', a.name));
+      top.appendChild(el('span', 'tier tier-' + a.tier, tierLabel(a.tier)));
+      top.appendChild(el('span', 'kind kind-' + a.kind, kindLabel(a.kind)));
+      card.appendChild(top);
+      var meta = el('div', 'agent-meta');
+      meta.appendChild(el('span', '', '@' + a.id));
+      if (typeof a.latency_ms === 'number') meta.appendChild(el('span', '', '⚡ ' + Math.round(a.latency_ms) + 'ms'));
+      meta.appendChild(el('span', '', a.health === 'degraded' ? '상태 degraded' : a.health === 'offline' ? '상태 offline' : a.health === 'online' ? 'online' : String(a.health || 'online')));
+      card.appendChild(meta);
+      if (a.skills && a.skills.length) {
+        var sk = el('div', 'agent-skills');
+        a.skills.slice(0, 8).forEach(function (s) { sk.appendChild(el('span', 'skill-chip', s)); });
+        card.appendChild(sk);
+      }
+      if (a.endpoint) card.appendChild(el('div', 'agent-endpoint', a.endpoint));
+      els.agentList.appendChild(card);
+    });
+  }
+
+  function renderGates() {
+    var gates = currentGates();
+    clearNode(els.gateArea);
+    gates.forEach(function (g) {
+      var card = el('div', 'gate-card');
+      var head = el('div', 'gate-head');
+      head.appendChild(el('span', '', '🛡️'));
+      head.appendChild(el('span', '', '사람 승인 게이트 · Human Gate'));
+      var chip = el('span', 'chip ' + (g.state === 'approved' ? 'chip-emerald' : g.state === 'rejected' ? 'chip-rose' : 'chip-gold'), g.state === 'approved' ? '승인됨' : g.state === 'rejected' ? '거절됨' : 'input-required');
+      head.appendChild(chip);
+      card.appendChild(head);
+      var body = el('div', 'gate-body');
+      body.appendChild(el('span', '', '민감 범위: '));
+      body.appendChild(el('code', '', g.scope || 'sensitive'));
+      body.appendChild(el('span', '', ' · 작업: “' + (g.label || '') + '” · '));
+      body.appendChild(el('code', '', g.taskId));
+      card.appendChild(body);
+      if (g.state === 'pending') {
+        var actions = el('div', 'gate-actions');
+        var ok = el('button', 'btn btn-emerald btn-sm', '✅ 승인하고 계속');
+        ok.type = 'button';
+        ok.dataset.approve = g.taskId;
+        var no = el('button', 'btn btn-rose btn-sm', '❌ 거절');
+        no.type = 'button';
+        no.dataset.reject = g.taskId;
+        actions.appendChild(ok);
+        actions.appendChild(no);
+        card.appendChild(actions);
+      } else if (g.state === 'approved') {
+        card.appendChild(el('div', 'gate-note', '✅ 사람이 승인했습니다 — 에이전트가 작업을 이어서 완료했습니다.'));
+      } else {
+        card.appendChild(el('div', 'gate-note', '❌ 사람이 거절했습니다 — 작업이 취소(canceled)되었습니다.'));
+      }
+      els.gateArea.appendChild(card);
+    });
+  }
+
+  function renderAll() {
+    renderTopology();
+    renderStats();
+    renderTrace();
+    renderAgents();
+    renderGates();
+  }
+
+  /* ---------------------------------------------------------- snippet init */
+  function setDefaultSnippets() {
+    els.snippetCard.textContent = JSON.stringify(DEFAULT_AGENT_CARD, null, 2);
+    els.snippetMcp.textContent = JSON.stringify(DEFAULT_MCP_TOOLS, null, 2);
+    els.snippetCmd.textContent = DEFAULT_CMD;
+  }
+
+  /* ========================================================= SIMULATION */
+  function pushSimTrace(entry) {
+    S.simTrace.push(entry);
+    if (S.simTrace.length > 80) S.simTrace.shift();
+    renderTrace();
+    renderStats();
+  }
+
+  function simBlockedTrace(actor, requestedTier, requestedReviewer, code, reason, text, scope, action, priority) {
+    S.simStats.blocked++;
+    var seq = ++S.traceSeq;
+    var actorSession = 'as_' + randHex(8);
+    var entry = {
+      seq: seq,
+      ts: iso(),
+      task_id: null,
+      transport: 'a2a',
+      bus: 'AgentBus v' + VERSION,
+      action: action || 'cross_review',
+      actor_id: actor.id,
+      actor_tier: actor.tier,
+      actor_session_id: actorSession,
+      reviewer_id: requestedReviewer || null,
+      reviewer_tier: null,
+      reviewer_session_id: null,
+      tier_check: { actor_tier: actor.tier, requested_tier: requestedTier || null, reviewer_tier: null, pass: false },
+      no_self_review: { passed: false, distinct: requestedReviewer ? false : null, blind_fallback: false, policy: 'rejected' },
+      mode: 'blocked',
+      blind: false,
+      proof: { actor_session_id: actorSession, reviewer_session_id: null, session_distinct: null, stripped_fields: [], payload_sha256: null },
+      status: 'blocked',
+      state: 'blocked',
+      reason_code: code,
+      reason: reason,
+      latency_ms: 0.0,
+      priority: priority || 'normal',
+      attempts: 0,
+      human_gate: false,
+      sensitive: false,
+      scope: scope || [],
+      task_preview: String(text || '').slice(0, 120)
+    };
+    pushSimTrace(entry);
+    pulseActivity(actor.id, null, 'bad');
+    return entry;
+  }
+
+  function simSelectReviewer(actor, excludeId) {
+    var peers = S.simAgents.filter(function (a) { return a.tier === actor.tier && a.id !== actor.id && a.id !== excludeId; });
+    if (!peers.length) return null;
+    peers.sort(function (a, b) { return ((a._lastUsed || 0) - (b._lastUsed || 0)) || a.id.localeCompare(b.id); });
+    return peers[0];
+  }
+
+  async function simAttempt(delayMs, timeoutMs, failOnce) {
+    if (failOnce) { await sleep(Math.min(10, Math.max(1, delayMs))); return 'error'; }
+    if (delayMs > timeoutMs) { await sleep(timeoutMs); return 'timeout'; }
+    await sleep(delayMs);
+    return 'ok';
+  }
+
+  async function simSend(params) {
+    var action = params.action === 'cross_review' ? 'cross_review' : 'route_task';
+    var actor = findSimAgent(params.actor_id);
+    if (!actor) return { ok: false, error: { code: 'UNKNOWN_AGENT', rpc: -32012, message: "Actor agent '" + params.actor_id + "' is not registered." } };
+    var text = String(params.task || '').trim();
+    if (!text) return { ok: false, error: { code: 'TASK_REQUIRED', rpc: -32602, message: 'A non-empty task text is required' } };
+    var scopeList = normalizeScopeSim(params.scope);
+    var reqTier = params.reviewer_tier || null;
+    var reqRev = params.reviewer_id || null;
+
+    if (reqTier && reqTier !== actor.tier) {
+      var msg1 = "Equal-tier guard: requested reviewer tier '" + reqTier + "' does not match actor '" + actor.id + "' tier '" + actor.tier + "'.";
+      var e1 = simBlockedTrace(actor, reqTier, reqRev, 'TIER_MISMATCH', msg1, text, scopeList, action, params.priority);
+      return { ok: false, error: { code: 'TIER_MISMATCH', rpc: -32010, message: msg1, data: { rule: 'equal_tier_guard', actor_id: actor.id, actor_tier: actor.tier, requested_tier: reqTier, trace_seq: e1.seq } } };
+    }
+    if (reqRev === actor.id) {
+      var msg2 = "Strict no self-review: reviewer_id '" + reqRev + "' must differ from actor_id '" + actor.id + "'.";
+      var e2 = simBlockedTrace(actor, reqTier, reqRev, 'SELF_REVIEW_BLOCKED', msg2, text, scopeList, action, params.priority);
+      return { ok: false, error: { code: 'SELF_REVIEW_BLOCKED', rpc: -32011, message: msg2, data: { rule: 'strict_no_self_review', actor_id: actor.id, reviewer_id: reqRev, trace_seq: e2.seq } } };
+    }
+    var reviewer = null;
+    var mode = 'cross_review';
+    if (reqRev) {
+      var rv = findSimAgent(reqRev);
+      if (!rv) return { ok: false, error: { code: 'UNKNOWN_AGENT', rpc: -32012, message: "Reviewer agent '" + reqRev + "' is not registered." } };
+      if (rv.tier !== actor.tier) {
+        var msg3 = "Equal-tier guard: reviewer '" + rv.id + "' is tier '" + rv.tier + "' but actor '" + actor.id + "' is tier '" + actor.tier + "'.";
+        var e3 = simBlockedTrace(actor, rv.tier, reqRev, 'TIER_MISMATCH', msg3, text, scopeList, action, params.priority);
+        return { ok: false, error: { code: 'TIER_MISMATCH', rpc: -32010, message: msg3, data: { rule: 'equal_tier_guard', actor_id: actor.id, actor_tier: actor.tier, requested_tier: rv.tier, reviewer_id: rv.id, trace_seq: e3.seq } } };
+      }
+      reviewer = rv;
+    } else {
+      reviewer = simSelectReviewer(actor);
+      if (!reviewer) { reviewer = actor; mode = 'blind_review'; }
+    }
+
+    var payload = { task: text };
+    if (scopeList.length) payload.scope = scopeList.slice();
+    BLIND_KEYS.forEach(function (k) { if (params[k] !== undefined) payload[k] = params[k]; });
+    var stripped = [];
+    if (mode === 'blind_review') {
+      BLIND_KEYS.forEach(function (k) {
+        if (Object.prototype.hasOwnProperty.call(payload, k)) { stripped.push(k); delete payload[k]; }
+      });
+    }
+    var payloadSha = await simSha256(JSON.stringify(payload));
+    var matched = simDetectSensitive(scopeList, text);
+    var sensitive = matched.length > 0;
+
+    var taskId = 'tsk_' + randHex(6);
+    var actorSession = 'as_' + randHex(8);
+    var seqTrace = ++S.traceSeq;
+    var entry = {
+      seq: seqTrace,
+      ts: iso(),
+      task_id: taskId,
+      transport: 'a2a',
+      bus: 'AgentBus v' + VERSION,
+      action: action,
+      actor_id: actor.id,
+      actor_tier: actor.tier,
+      actor_session_id: actorSession,
+      reviewer_id: reviewer.id,
+      reviewer_tier: reviewer.tier,
+      reviewer_session_id: null,
+      tier_check: { actor_tier: actor.tier, requested_tier: reqTier, reviewer_tier: reviewer.tier, pass: true },
+      no_self_review: { passed: true, distinct: reviewer.id !== actor.id, blind_fallback: mode === 'blind_review', policy: mode === 'blind_review' ? 'blind_single_agent' : 'cross_agent' },
+      mode: mode,
+      blind: mode === 'blind_review',
+      proof: { actor_session_id: actorSession, reviewer_session_id: null, session_distinct: null, stripped_fields: stripped.slice(), payload_sha256: payloadSha },
+      status: sensitive ? 'input-required' : 'queued',
+      state: sensitive ? 'input-required' : 'queued',
+      reason_code: null,
+      reason: null,
+      latency_ms: null,
+      priority: params.priority || 'normal',
+      attempts: 0,
+      human_gate: sensitive,
+      sensitive: sensitive,
+      scope: scopeList.slice(),
+      task_preview: text.slice(0, 120)
+    };
+    var meta = {
+      bus: 'AgentBus v' + VERSION,
+      transport: 'a2a',
+      action: action,
+      actor_id: actor.id,
+      actor_tier: actor.tier,
+      actor_session_id: actorSession,
+      reviewer_id: reviewer.id,
+      reviewer_tier: reviewer.tier,
+      reviewer_session_id: null,
+      review_mode: mode,
+      blind: mode === 'blind_review',
+      blind_stripped_fields: stripped.slice(),
+      equal_tier_guard: { passed: true, actor_tier: actor.tier, requested_tier: reqTier, reviewer_tier: reviewer.tier },
+      no_self_review: entry.no_self_review,
+      payload_sha256: payloadSha,
+      dispatched_payload: payload,
+      scope: scopeList.slice(),
+      sensitive: sensitive,
+      human_gate: sensitive ? { required: true, state: 'pending', matched: matched.slice(), approve_endpoint: '/api/tasks/' + taskId + '/approve' } : null,
+      priority: params.priority || 'normal',
+      timeout_ms: params.timeout_ms || 5000,
+      max_retries: params.max_retries === undefined ? 2 : params.max_retries,
+      backoff_ms: params.backoff_ms === undefined ? 150 : params.backoff_ms,
+      attempts: 0,
+      attempts_log: [],
+      fallback_used: false,
+      primary_reviewer_id: reviewer.id,
+      dead_letter: false,
+      recovered: false,
+      requested: { reviewer_tier: reqTier, reviewer_id: reqRev },
+      latency_ms: null,
+      queue_wait_ms: null,
+      simulate_ms: params.simulate_ms === undefined ? 120 : params.simulate_ms,
+      simulate_ms_fallback: params.simulate_ms_fallback === undefined ? 20 : params.simulate_ms_fallback
+    };
+    var stateText = sensitive
+      ? ('Human approval required (input-required) for scope: ' + matched.join(', ') + '. POST /api/tasks/' + taskId + '/approve to continue.')
+      : 'Queued on AgentBus (priority FIFO).';
+    var task = {
+      id: taskId,
+      kind: 'task',
+      contextId: 'ctx_' + randHex(6),
+      status: { state: sensitive ? 'input-required' : 'queued', timestamp: iso(), message: { role: 'agent', parts: [{ kind: 'text', text: stateText }] } },
+      metadata: meta,
+      artifacts: [],
+      history: [{ state: sensitive ? 'input-required' : 'queued', at: iso(), note: stateText }]
+    };
+    var ctx = { task: task, entry: entry, actorId: actor.id, reviewerId: reviewer.id, params: params, createdAt: (typeof performance !== 'undefined' ? performance.now() : Date.now()), done: null };
+    S.tasks.set(taskId, ctx);
+    S.lastTaskId = taskId;
+    pushSimTrace(entry);
+    pulseActivity(actor.id, mode === 'blind_review' ? null : reviewer.id, sensitive ? 'gold' : 'ok');
+
+    if (sensitive) {
+      var gate = { taskId: taskId, mode: 'sim', label: text, scope: matched.join(', '), state: 'pending', scenarioId: params._scenarioId || null };
+      S.gates.push(gate);
+      renderGates();
+      return { ok: true, task: task, gate: gate };
+    }
+    S.simQueueSubmitted++;
+    S.simQueueActive++;
+    var p = simProcess(ctx).then(function () {
+      S.simQueueActive = Math.max(0, S.simQueueActive - 1);
+    }, function () {
+      S.simQueueActive = Math.max(0, S.simQueueActive - 1);
+    });
+    ctx.done = p;
+    if (params.blocking === false) return { ok: true, task: task };
+    await p;
+    return { ok: true, task: task };
+  }
+
+  async function simProcess(ctx) {
+    var task = ctx.task, entry = ctx.entry, meta = task.metadata, params = ctx.params;
+    var actor = findSimAgent(ctx.actorId) || findSimAgent(meta.actor_id);
+    var currentReviewer = findSimAgent(meta.reviewer_id) || actor;
+    var startT = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    var timeoutMs = params.timeout_ms === undefined ? 5000 : params.timeout_ms;
+    var maxRetries = params.max_retries === undefined ? 2 : params.max_retries;
+    var backoffMs = params.backoff_ms === undefined ? 60 : params.backoff_ms;
+    var simMs = params.simulate_ms === undefined ? 120 : params.simulate_ms;
+    var fbMs = params.simulate_ms_fallback === undefined ? 20 : params.simulate_ms_fallback;
+    var primaryId = meta.primary_reviewer_id;
+    var fallbackUsed = false;
+    var attempt = 0;
+    var log = [];
+
+    while (true) {
+      attempt++;
+      meta.attempts = attempt;
+      entry.attempts = attempt;
+      meta.reviewer_id = currentReviewer.id;
+      meta.reviewer_tier = currentReviewer.tier;
+      entry.reviewer_id = currentReviewer.id;
+      entry.reviewer_tier = currentReviewer.tier;
+      currentReviewer._lastUsed = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      var rs = 'rs_' + randHex(8);
+      meta.reviewer_session_id = rs;
+      entry.reviewer_session_id = rs;
+      entry.proof.reviewer_session_id = rs;
+      entry.proof.session_distinct = rs !== meta.actor_session_id;
+      entry.status = 'working';
+      entry.state = 'working';
+      task.status.state = 'working';
+      task.status.timestamp = iso();
+      task.status.message = { role: 'agent', parts: [{ kind: 'text', text: 'Attempt ' + attempt + ': dispatched to ' + currentReviewer.id + ' (' + meta.review_mode + ').' }] };
+      renderTrace();
+      pulseActivity(actor.id, currentReviewer.id, 'ok');
+
+      var isFallback = fallbackUsed && currentReviewer.id !== primaryId;
+      var delay = isFallback ? fbMs : simMs;
+      var outcome = await simAttempt(delay, timeoutMs, !!params.fail_once && attempt === 1);
+      if (task.status.state === 'canceled') return;
+      var detail = outcome === 'ok' ? null : (outcome === 'timeout' ? ('watchdog timeout: attempt ' + attempt + ' exceeded ' + timeoutMs + ' ms') : 'simulated reviewer failure (fail_once=true)');
+      log.push({ attempt: attempt, reviewer_id: currentReviewer.id, reviewer_tier: currentReviewer.tier, reviewer_session_id: rs, mode: meta.review_mode, simulated_ms: delay, timeout_ms: timeoutMs, outcome: outcome, detail: detail, fallback: isFallback, at: iso() });
+      meta.attempts_log = log.slice();
+
+      if (outcome === 'ok') break;
+
+      if (attempt <= maxRetries) {
+        var backoff = Math.min(backoffMs * Math.pow(2, attempt - 1), 1200);
+        if (!fallbackUsed && meta.review_mode === 'cross_review') {
+          var alt = simSelectReviewer(actor, currentReviewer.id);
+          if (alt) { currentReviewer = alt; fallbackUsed = true; meta.fallback_used = true; entry.fallback_used = true; }
+        }
+        entry.status = 'retrying';
+        entry.state = 'queued';
+        entry.last_error = detail;
+        task.status.state = 'queued';
+        task.status.timestamp = iso();
+        task.status.message = { role: 'agent', parts: [{ kind: 'text', text: 'Attempt ' + attempt + ' failed (' + outcome + ': ' + detail + '). Retrying in ' + backoff + ' ms' + (meta.fallback_used ? ' with fallback reviewer ' + meta.reviewer_id + '.' : '.') }] };
+        task.history.push({ state: 'queued', at: iso(), note: 'Retry ' + attempt + '/' + maxRetries + ' after ' + outcome + ' (backoff ' + backoff + ' ms)' });
+        renderTrace();
+        pulseActivity(actor.id, meta.reviewer_id, 'gold');
+        await sleep(backoff);
+        if (task.status.state === 'canceled') return;
+        continue;
+      }
+
+      // dead letter
+      var dLatency = Math.max(1, Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - startT));
+      meta.latency_ms = dLatency;
+      meta.dead_letter = true;
+      meta.last_error = detail;
+      task.status.state = 'failed';
+      task.status.timestamp = iso();
+      task.status.message = { role: 'agent', parts: [{ kind: 'text', text: 'Dead-lettered after ' + attempt + ' attempts (last error: ' + detail + '). Recover with POST /api/tasks/' + task.id + '/recover.' }] };
+      task.history.push({ state: 'failed', at: iso(), note: 'Dead-lettered after ' + attempt + ' attempts: ' + detail });
+      entry.status = 'dead_letter';
+      entry.state = 'failed';
+      entry.latency_ms = dLatency;
+      entry.reason_code = 'DEAD_LETTER';
+      entry.reason = detail;
+      currentReviewer.failures = (currentReviewer.failures || 0) + 1;
+      currentReviewer.health = 'degraded';
+      S.simStats.deadLetters++;
+      pulseActivity(actor.id, currentReviewer.id, 'bad');
+      renderAll();
+      return;
+    }
+
+    // success
+    var latency = Math.max(1, Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - startT));
+    var rsFinal = meta.reviewer_session_id;
+    var receipt = {
+      receipt: 'agentbus-delivery',
+      bus: 'AgentBus v' + VERSION,
+      task_id: task.id,
+      action: meta.action,
+      actor_id: meta.actor_id,
+      actor_tier: meta.actor_tier,
+      reviewer_id: meta.reviewer_id,
+      reviewer_tier: meta.reviewer_tier,
+      review_mode: meta.review_mode,
+      blind: meta.blind,
+      blind_stripped_fields: meta.blind_stripped_fields,
+      actor_session_id: meta.actor_session_id,
+      reviewer_session_id: rsFinal,
+      session_distinct: rsFinal !== meta.actor_session_id,
+      equal_tier: true,
+      no_self_review: meta.no_self_review,
+      payload_sha256: meta.payload_sha256,
+      attempts: attempt,
+      fallback_used: !!meta.fallback_used,
+      verdict: 'pass',
+      confidence: 0.93,
+      notes: [meta.reviewer_id + ' processed task in ' + meta.review_mode + ' mode (attempt ' + attempt + ').', 'equal-tier guard satisfied; no-self-review proof attached in receipt.'],
+      latency_ms: latency,
+      completed_at: iso()
+    };
+    meta.latency_ms = latency;
+    meta.verdict = 'pass';
+    task.status.state = 'completed';
+    task.status.timestamp = iso();
+    task.status.message = { role: 'agent', parts: [{ kind: 'text', text: 'Completed: ' + meta.reviewer_id + ' delivered the task (' + meta.review_mode + ', attempt ' + attempt + ', ' + latency + ' ms).' }] };
+    task.artifacts = [{ artifactId: 'art_' + randHex(5), name: 'agentbus-receipt.json', description: 'Signed AgentBus delivery receipt (routing proof, tier check, blind/cross-review proof).', parts: [{ kind: 'text', text: JSON.stringify(receipt) }] }];
+    task.history.push({ state: 'completed', at: iso(), note: 'Completed by ' + meta.reviewer_id + ' in ' + latency + ' ms' });
+    entry.status = 'completed';
+    entry.state = 'completed';
+    entry.latency_ms = latency;
+    entry.attempts = attempt;
+    entry.verdict = 'pass';
+    currentReviewer.tasks_handled = (currentReviewer.tasks_handled || 0) + 1;
+    if (meta.action === 'cross_review' || meta.review_mode === 'cross_review') currentReviewer.reviews = (currentReviewer.reviews || 0) + 1;
+    currentReviewer.latency_ms = Math.max(8, Math.round(latency * 0.55 + 22));
+    currentReviewer.health = 'online';
+    S.simStats.completed++;
+    S.simQueueCompleted++;
+    pulseActivity(meta.actor_id, meta.reviewer_id, 'ok');
+    renderAll();
+  }
+
+  /* --------------------------------------------------- scenario runners */
+  async function runScenario(id) {
+    id = Number(id);
+    if (S.scenarioState[id] && S.scenarioState[id].status === 'running') return { id: id, skipped: true };
+    setScenario(id, 'running', '');
+    try {
+      if (S.mode === 'sim') return await runScenarioSim(id);
+      return await runScenarioReal(id);
+    } catch (e) {
+      var msg = (e && e.message) ? e.message : String(e);
+      setScenario(id, 'fail', msg);
+      setResult('fail', '오류: ' + msg);
+      return { id: id, ok: false, error: msg };
+    }
+  }
+
+  async function runScenarioSim(id) {
+    if (id === 1) {
+      var r1 = await simSend({ action: 'cross_review', actor_id: 'chatgpt-pro', task: '신제품 출시 요약 초안을 검토해줘', scope: 'analysis', reviewer_tier: 'pro', priority: 'normal', simulate_ms: 140 });
+      if (!r1.ok) throw new Error(r1.error.code + ': ' + r1.error.message);
+      var t1 = r1.task, m1 = t1.metadata;
+      if (t1.status.state !== 'completed' || m1.review_mode !== 'cross_review' || m1.reviewer_id === m1.actor_id) throw new Error('예상과 다른 결과: state=' + t1.status.state + ' mode=' + m1.review_mode);
+      setScenario(1, 'done', '');
+      setResult('ok', '✅ ' + agentName(m1.actor_id) + ' → ' + agentName(m1.reviewer_id) + ' · 동급(' + tierLabel(m1.actor_tier) + '=' + tierLabel(m1.reviewer_tier) + ') ✓ · 교차 검수 ✓ · ' + Math.round(m1.latency_ms) + 'ms');
+      return { id: 1, ok: true, kind: 'ok' };
+    }
+    if (id === 2) {
+      var r2 = await simSend({ action: 'cross_review', actor_id: 'chatgpt-pro', reviewer_id: 'chatgpt-pro', task: '자기 검수 시도: 같은 에이전트가 검토' });
+      if (r2.ok) throw new Error('차단되지 않았습니다 — SELF_REVIEW_BLOCKED가 반환되어야 합니다');
+      if (r2.error.code !== 'SELF_REVIEW_BLOCKED') throw new Error(r2.error.code + ': ' + r2.error.message);
+      setScenario(2, 'blocked', '');
+      setResult('blocked', '⛔ ChatGPT Pro → ChatGPT Pro 요청 차단 · SELF_REVIEW_BLOCKED (JSON-RPC -32011)');
+      return { id: 2, ok: true, kind: 'blocked' };
+    }
+    if (id === 3) {
+      var r3 = await simSend({ action: 'cross_review', actor_id: 'agentphone-free', reviewer_tier: 'ultra', task: '초월 등급 검수자에게 라우팅 요청' });
+      if (r3.ok) throw new Error('차단되지 않았습니다 — TIER_MISMATCH가 반환되어야 합니다');
+      if (r3.error.code !== 'TIER_MISMATCH') throw new Error(r3.error.code + ': ' + r3.error.message);
+      setScenario(3, 'blocked', '');
+      setResult('blocked', '⛔ AgentPhone Free(Free) → Ultra 검수 요청 차단 · TIER_MISMATCH (동급 플랜 불일치)');
+      return { id: 3, ok: true, kind: 'blocked' };
+    }
+    if (id === 4) {
+      var before = S.simStats.completed;
+      var jobs = [
+        { action: 'cross_review', actor_id: 'chatgpt-pro', task: '버스트 1 · 시장 요약 정리', priority: 'normal', simulate_ms: 180 },
+        { action: 'cross_review', actor_id: 'claude-pro', task: '버스트 2 · 코드 리뷰 의견', priority: 'high', simulate_ms: 180 },
+        { action: 'cross_review', actor_id: 'gemini-pro', task: '버스트 3 · 데이터 분석 요약', priority: 'normal', simulate_ms: 180 },
+        { action: 'route_task', actor_id: 'agentphone-free', task: '버스트 4 · 알림 정리', priority: 'low', simulate_ms: 180 }
+      ];
+      var res4 = await Promise.all(jobs.map(function (j) { return simSend(j); }));
+      var done4 = res4.filter(function (r) { return r.ok && r.task && r.task.status.state === 'completed'; }).length;
+      var delta = S.simStats.completed - before;
+      if (done4 !== 4 || delta !== 4) throw new Error('4건 중 ' + done4 + '건만 완료 (delta ' + delta + ')');
+      setScenario(4, 'done', '');
+      setResult('ok', '✅ 4건 동시 제출 → 4/4 완료 · 누락 0건 · 대기열 전량 처리 · 데드레터 0');
+      return { id: 4, ok: true, kind: 'ok', completed: done4 };
+    }
+    if (id === 5) {
+      var r5 = await simSend({ action: 'route_task', actor_id: 'chatgpt-pro', task: '저장된 카드로 12,000원 결제를 진행해줘', scope: 'payment', priority: 'normal', simulate_ms: 120, _scenarioId: 5 });
+      if (!r5.ok) throw new Error(r5.error.code + ': ' + r5.error.message);
+      if (r5.task.status.state !== 'input-required' || !r5.gate) throw new Error('input-required 상태가 아닙니다: ' + r5.task.status.state);
+      setScenario(5, 'waiting', '');
+      setResult('gold', '🛡 input-required · 사람 승인 대기 — 아래 게이트 카드에서 [승인하고 계속]을 누르세요');
+      return { id: 5, ok: true, kind: 'gold', waiting: true, taskId: r5.task.id };
+    }
+    if (id === 6) {
+      var r6 = await simSend({ action: 'cross_review', actor_id: 'chatgpt-pro', task: '타임아웃 폴백 복구 테스트', simulate_ms: 320, simulate_ms_fallback: 25, timeout_ms: 80, max_retries: 1, backoff_ms: 60 });
+      if (!r6.ok) throw new Error(r6.error.code + ': ' + r6.error.message);
+      var t6 = r6.task, m6 = t6.metadata;
+      var first = m6.attempts_log && m6.attempts_log[0];
+      if (t6.status.state !== 'completed' || m6.attempts < 2 || !m6.fallback_used || !first || first.outcome !== 'timeout') {
+        throw new Error('복구 실패: state=' + t6.status.state + ' attempts=' + m6.attempts + ' fallback=' + m6.fallback_used);
+      }
+      setScenario(6, 'done', '');
+      setResult('ok', '✅ 1차 타임아웃(80ms) → 백오프 60ms → 폴백 ' + agentName(m6.reviewer_id) + ' 복구 · 시도 ' + m6.attempts + '회 · ' + Math.round(m6.latency_ms) + 'ms');
+      return { id: 6, ok: true, kind: 'ok', attempts: m6.attempts };
+    }
+    throw new Error('알 수 없는 시나리오: ' + id);
+  }
+
+  /* ============================================================ REAL MODE */
+  async function fetchJson(url, opts, timeoutMs) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 6000);
+    try {
+      var o = Object.assign({}, opts || {});
+      o.signal = ctrl.signal;
+      o.cache = 'no-store';
+      var res = await fetch(url, o);
+      var text = await res.text();
+      var data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = { raw: text }; }
+      if (!res.ok) {
+        var msg = (data && data.error && (data.error.message || data.error.code)) || ('HTTP ' + res.status);
+        var err = new Error(msg);
+        err.status = res.status;
+        err.body = data;
+        throw err;
+      }
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function normalizeRealAgents(list) {
+    return (list || []).map(function (a) {
+      return {
+        id: a.id,
+        name: a.name || a.id,
+        tier: a.tier || 'free',
+        skills: Array.isArray(a.skills) ? a.skills.slice() : [],
+        kind: a.kind || 'bridge',
+        endpoint: a.endpoint || null,
+        health: a.health || 'online',
+        latency_ms: typeof a.latency_ms === 'number' ? a.latency_ms : 0,
+        load: a.load || 0,
+        tasks_handled: a.tasks_handled || 0,
+        reviews: a.reviews || 0
+      };
+    });
+  }
+
+  async function rpcCall(method, params) {
+    var body = JSON.stringify({ jsonrpc: '2.0', id: ++S.rpcId, method: method, params: params });
+    var res = await fetchJson(S.baseUrl + '/a2a', { method: 'POST', headers: authHeaders(S.token), body: body }, 10000);
+    if (res && res.error) {
+      var err = new Error(res.error.message || 'JSON-RPC error');
+      err.rpc = res.error;
+      throw err;
+    }
+    return res ? res.result : null;
+  }
+
+  function rpcErrText(e) {
+    if (e && e.rpc) {
+      var code = (e.rpc.data && e.rpc.data.code) ? e.rpc.data.code : '';
+      return (code ? code + ' — ' : '') + e.rpc.message;
+    }
+    return e && e.message ? e.message : String(e);
+  }
+
+  function rememberRealTask(task) {
+    if (!task || !task.id || !task.metadata) return;
+    S.tasks.set(task.id, { task: task, entry: null, actorId: task.metadata.actor_id, reviewerId: task.metadata.reviewer_id, params: {}, createdAt: (typeof performance !== 'undefined' ? performance.now() : Date.now()), done: null });
+    S.lastTaskId = task.id;
+  }
+
+  async function refreshReal() {
+    if (!S.connected) return;
+    var base = S.baseUrl, token = S.token;
+    try {
+      var results = await Promise.all([
+        fetchJson(base + '/api/agents', { headers: authHeaders(token) }, 5000),
+        fetchJson(base + '/api/trace?limit=60', { headers: authHeaders(token) }, 5000),
+        fetchJson(base + '/health', {}, 4000)
+      ]);
+      S.realAgents = normalizeRealAgents(results[0] && results[0].agents);
+      S.realTrace = (results[1] && Array.isArray(results[1].entries)) ? results[1].entries.slice() : [];
+      S.realHealth = results[2] || null;
+      if (S.mode === 'real') renderAll();
+    } catch (e) {
+      if (e && e.status === 401) setRealStatus('err', '❌ 토큰이 더 이상 유효하지 않습니다 — 서버가 재시작되었으면 새 토큰으로 다시 연결하세요.');
+    }
+  }
+
+  function startPolling() {
+    stopPolling();
+    S.pollTimer = setInterval(function () {
+      if (S.mode === 'real' && S.connected) refreshReal();
+    }, 4000);
+  }
+
+  function stopPolling() {
+    if (S.pollTimer) { clearInterval(S.pollTimer); S.pollTimer = null; }
+  }
+
+  async function connectReal() {
+    var base = normalizeBase(els.baseUrl.value);
+    var token = els.tokenInput.value.trim();
+    if (!base) { setRealStatus('err', '❌ 서버 주소를 입력하세요 (예: http://127.0.0.1:8800)'); return false; }
+    if (!token) { setRealStatus('err', '❌ Bearer 토큰 또는 페어링 코드를 입력하세요'); return false; }
+    els.connectBtn.disabled = true;
+    setRealStatus('busy', '⏳ 연결 확인 중…');
+    try {
+      var health = await fetchJson(base + '/health', { method: 'GET' }, 4000);
+      if (!health || health.ok !== true) throw new Error('health 응답이 ok가 아닙니다');
+      var auth = await fetchJson(base + '/api/agents', { method: 'GET', headers: authHeaders(token) }, 5000);
+      S.baseUrl = base;
+      S.token = token;
+      S.connected = true;
+      S.realHealth = health;
+      S.realAgents = normalizeRealAgents(auth && auth.agents);
+      els.connectBtn.hidden = true;
+      els.disconnectBtn.hidden = false;
+      updateStatusPill();
+      renderAll();
+      startPolling();
+      var agCount = S.realAgents.length;
+      setRealStatus('ok', '✅ 연결됨 · ' + (health.bus || 'AgentBus') + ' · 에이전트 ' + agCount + '명' + (agCount === 0 ? ' — 🌱 데모 에이전트 시드를 눌러 4명을 등록하세요' : ''));
+      showToast('🔌 AgentBus 서버에 연결되었습니다');
+      try {
+        sessionStorage.setItem('agentbus_base', base);
+        sessionStorage.setItem('agentbus_token', token);
+      } catch (e) { /* storage unavailable */ }
+      try {
+        var card = await fetchJson(base + '/.well-known/agent-card.json', {}, 4000);
+        if (card) els.snippetCard.textContent = JSON.stringify(card, null, 2);
+      } catch (e) { /* keep default card */ }
+      try {
+        var tl = await fetchJson(base + '/mcp', { method: 'POST', headers: authHeaders(token), body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }) }, 5000);
+        if (tl && tl.result && Array.isArray(tl.result.tools)) {
+          els.snippetMcp.textContent = JSON.stringify({ tools: tl.result.tools.map(function (t) { return { name: t.name, description: t.description, inputSchema: t.inputSchema }; }) }, null, 2);
+        }
+      } catch (e) { /* keep default tools list */ }
+      await refreshReal();
+      return true;
+    } catch (e) {
+      S.connected = false;
+      var msg = (e && e.status === 401) ? '❌ 인증 실패 (401) — 토큰/페어링 코드를 확인하세요' : ('❌ 연결 실패 — ' + (e && e.name === 'AbortError' ? '응답 시간 초과' : (e && e.message ? e.message : '서버가 실행 중인지 확인하세요')));
+      setRealStatus('err', msg);
+      updateStatusPill();
+      return false;
+    } finally {
+      els.connectBtn.disabled = false;
+    }
+  }
+
+  function disconnectReal() {
+    S.connected = false;
+    S.realAgents = [];
+    S.realTrace = [];
+    S.realGates = [];
+    S.realHealth = null;
+    stopPolling();
+    els.connectBtn.hidden = false;
+    els.disconnectBtn.hidden = true;
+    setRealStatus('', '연결 해제됨 — 서버를 실행하고 [연결]을 누르세요.');
+    try {
+      sessionStorage.removeItem('agentbus_token');
+    } catch (e) { /* ignore */ }
+    setDefaultSnippets();
+    updateStatusPill();
+    renderAll();
+    showToast('연결을 해제했습니다');
+  }
+
+  async function seedDemoAgents() {
+    if (!S.connected) { showToast('먼저 AgentBus 서버에 연결하세요'); return false; }
+    els.seedBtn.disabled = true;
+    try {
+      for (var i = 0; i < DEMO_AGENTS.length; i++) {
+        var a = DEMO_AGENTS[i];
+        await fetchJson(S.baseUrl + '/api/agents/register', { method: 'POST', headers: authHeaders(S.token), body: JSON.stringify({ id: a.id, name: a.name, tier: a.tier, skills: a.skills, kind: a.kind }) }, 5000);
+      }
+      await refreshReal();
+      setRealStatus('ok', '🌱 데모 에이전트 4명 등록 완료 · 현재 에이전트 ' + S.realAgents.length + '명');
+      showToast('🌱 ChatGPT Pro · Claude Pro · Gemini Pro · AgentPhone Free 등록 완료');
+      return true;
+    } catch (e) {
+      setRealStatus('err', '❌ 시드 실패: ' + (e.message || e));
+      return false;
+    } finally {
+      els.seedBtn.disabled = false;
+    }
+  }
+
+  async function runScenarioReal(id) {
+    if (!S.connected) throw new Error('AgentBus 서버에 먼저 연결하세요 (🔌 실제 AgentBus 서버 연결)');
+    if (id === 1) {
+      var task = await rpcCall('message/send', { action: 'cross_review', actor_id: 'chatgpt-pro', task: '신제품 출시 요약 초안을 검토해줘', scope: 'analysis', reviewer_tier: 'pro', priority: 'normal', simulate_ms: 40, wait_ms: 6000 });
+      rememberRealTask(task);
+      var m = task.metadata || {};
+      var st = task.status && task.status.state;
+      await refreshReal();
+      if (st === 'completed' && m.review_mode === 'cross_review' && m.reviewer_id !== m.actor_id) {
+        setScenario(1, 'done', '');
+        setResult('ok', '✅ ' + agentName(m.actor_id) + ' → ' + agentName(m.reviewer_id) + ' · 동급(' + tierLabel(m.actor_tier) + '=' + tierLabel(m.reviewer_tier) + ') ✓ · 교차 검수 ✓ · ' + Math.round(m.latency_ms || 0) + 'ms');
+        return { id: 1, ok: true, kind: 'ok' };
+      }
+      throw new Error('예상과 다른 결과: state=' + st + ' mode=' + m.review_mode);
+    }
+    if (id === 2) {
+      try {
+        await rpcCall('message/send', { action: 'cross_review', actor_id: 'chatgpt-pro', reviewer_id: 'chatgpt-pro', task: '자기 검수 시도: 같은 에이전트가 검토', wait_ms: 2000 });
+      } catch (e) {
+        if (e && e.rpc && e.rpc.data && e.rpc.data.code === 'SELF_REVIEW_BLOCKED') {
+          await refreshReal();
+          setScenario(2, 'blocked', '');
+          setResult('blocked', '⛔ ChatGPT Pro → ChatGPT Pro 요청 차단 · SELF_REVIEW_BLOCKED (JSON-RPC -32011)');
+          return { id: 2, ok: true, kind: 'blocked' };
+        }
+        throw new Error(rpcErrText(e));
+      }
+      await refreshReal();
+      throw new Error('차단되지 않았습니다 — SELF_REVIEW_BLOCKED가 반환되어야 합니다');
+    }
+    if (id === 3) {
+      try {
+        await rpcCall('message/send', { action: 'cross_review', actor_id: 'agentphone-free', reviewer_tier: 'ultra', task: '초월 등급 검수자에게 라우팅 요청', wait_ms: 2000 });
+      } catch (e) {
+        if (e && e.rpc && e.rpc.data && e.rpc.data.code === 'TIER_MISMATCH') {
+          await refreshReal();
+          setScenario(3, 'blocked', '');
+          setResult('blocked', '⛔ AgentPhone Free(Free) → Ultra 검수 요청 차단 · TIER_MISMATCH (동급 플랜 불일치)');
+          return { id: 3, ok: true, kind: 'blocked' };
+        }
+        throw new Error(rpcErrText(e));
+      }
+      await refreshReal();
+      throw new Error('차단되지 않았습니다 — TIER_MISMATCH가 반환되어야 합니다');
+    }
+    if (id === 4) {
+      var jobs = [
+        { action: 'cross_review', actor_id: 'chatgpt-pro', task: '버스트 1 · 시장 요약 정리', priority: 'normal', simulate_ms: 80, wait_ms: 8000 },
+        { action: 'cross_review', actor_id: 'claude-pro', task: '버스트 2 · 코드 리뷰 의견', priority: 'high', simulate_ms: 80, wait_ms: 8000 },
+        { action: 'cross_review', actor_id: 'gemini-pro', task: '버스트 3 · 데이터 분석 요약', priority: 'normal', simulate_ms: 80, wait_ms: 8000 },
+        { action: 'route_task', actor_id: 'agentphone-free', task: '버스트 4 · 알림 정리', priority: 'low', simulate_ms: 80, wait_ms: 8000 }
+      ];
+      var out = await Promise.allSettled(jobs.map(function (j) { return rpcCall('message/send', j); }));
+      var completed = out.filter(function (r) { return r.status === 'fulfilled' && r.value && r.value.status && r.value.status.state === 'completed'; }).length;
+      await refreshReal();
+      if (completed === 4) {
+        setScenario(4, 'done', '');
+        setResult('ok', '✅ 4건 동시 제출 → 4/4 완료 · 누락 0건 · 대기열 전량 처리 · 데드레터 0');
+        return { id: 4, ok: true, kind: 'ok', completed: completed };
+      }
+      var rejected = out.filter(function (r) { return r.status === 'rejected'; }).map(function (r) { return rpcErrText(r.reason); });
+      throw new Error('4건 중 ' + completed + '건만 완료되었습니다' + (rejected.length ? ' (' + rejected.join('; ') + ')' : ''));
+    }
+    if (id === 5) {
+      var t5 = await rpcCall('message/send', { action: 'route_task', actor_id: 'chatgpt-pro', task: '저장된 카드로 12,000원 결제를 진행해줘', scope: 'payment', priority: 'normal', simulate_ms: 60 });
+      rememberRealTask(t5);
+      if (!t5 || !t5.status || t5.status.state !== 'input-required') throw new Error('input-required 상태가 아닙니다: ' + (t5 && t5.status && t5.status.state));
+      S.realGates.push({ taskId: t5.id, mode: 'real', label: '저장된 카드로 12,000원 결제를 진행해줘', scope: ((t5.metadata && t5.metadata.scope) || ['payment']).join(', '), state: 'pending', scenarioId: 5 });
+      setScenario(5, 'waiting', '');
+      setResult('gold', '🛡 input-required · 사람 승인 대기 — 아래 게이트 카드에서 [승인하고 계속]을 누르세요');
+      await refreshReal();
+      renderGates();
+      return { id: 5, ok: true, kind: 'gold', waiting: true, taskId: t5.id };
+    }
+    if (id === 6) {
+      var t6 = await rpcCall('message/send', { action: 'cross_review', actor_id: 'chatgpt-pro', task: '타임아웃 폴백 복구 테스트', simulate_ms: 600, simulate_ms_fallback: 0, timeout_ms: 80, max_retries: 1, backoff_ms: 60, wait_ms: 6000 });
+      rememberRealTask(t6);
+      var m6 = t6.metadata || {};
+      var first = m6.attempts_log && m6.attempts_log[0];
+      await refreshReal();
+      if (t6.status && t6.status.state === 'completed' && m6.attempts >= 2 && m6.fallback_used && first && first.outcome === 'timeout') {
+        setScenario(6, 'done', '');
+        setResult('ok', '✅ 1차 타임아웃(80ms) → 백오프 60ms → 폴백 ' + agentName(m6.reviewer_id) + ' 복구 · 시도 ' + m6.attempts + '회 · ' + Math.round(m6.latency_ms || 0) + 'ms');
+        return { id: 6, ok: true, kind: 'ok', attempts: m6.attempts };
+      }
+      throw new Error('복구 실패: state=' + (t6.status && t6.status.state) + ' attempts=' + m6.attempts + ' fallback=' + m6.fallback_used + ' first=' + (first && first.outcome));
+    }
+    throw new Error('알 수 없는 시나리오: ' + id);
+  }
+
+  /* ------------------------------------------------------- custom task */
+  async function sendCustomTask() {
+    var text = els.customInput.value.trim();
+    if (!text) { showToast('태스크 내용을 입력하세요'); return; }
+    if (S.mode === 'real') {
+      if (!S.connected) { showToast('🔌 먼저 실제 AgentBus 서버에 연결하세요'); return; }
+      try {
+        var task = await rpcCall('message/send', { action: 'cross_review', actor_id: 'chatgpt-pro', task: text, simulate_ms: 40, wait_ms: 6000 });
+        rememberRealTask(task);
+        var m = task.metadata || {};
+        await refreshReal();
+        if (task.status && task.status.state === 'completed') setResult('ok', '✅ ' + agentName(m.actor_id) + ' → ' + agentName(m.reviewer_id) + ' · ' + (m.review_mode === 'blind_review' ? '블라인드 검수' : '교차 검수') + ' · ' + Math.round(m.latency_ms || 0) + 'ms');
+        else setResult('gold', '상태: ' + (task.status && task.status.state));
+      } catch (e) {
+        await refreshReal();
+        setResult('blocked', '⛔ ' + rpcErrText(e));
+      }
+      els.customInput.value = '';
+      return;
+    }
+    var r = await simSend({ action: 'cross_review', actor_id: 'chatgpt-pro', task: text, simulate_ms: 120 });
+    if (r.ok) {
+      var mm = r.task.metadata;
+      if (r.task.status.state === 'input-required') setResult('gold', '🛡 input-required · 민감 작업으로 사람 승인 대기 — 아래 게이트에서 승인하세요');
+      else setResult('ok', '✅ ' + agentName(mm.actor_id) + ' → ' + agentName(mm.reviewer_id) + ' · ' + (mm.review_mode === 'blind_review' ? '블라인드 검수' : '교차 검수') + ' · ' + Math.round(mm.latency_ms) + 'ms');
+    } else {
+      setResult('blocked', '⛔ ' + r.error.code + ' — ' + r.error.message);
+    }
+    els.customInput.value = '';
+  }
+
+  /* -------------------------------------------------------- human gates */
+  async function approveGate(taskId) {
+    var gates = currentGates();
+    var gate = gates.find(function (g) { return g.taskId === taskId; });
+    if (!gate || gate.state !== 'pending') return;
+    if (gate.mode === 'sim') {
+      gate.state = 'approved';
+      renderGates();
+      var ctx = S.tasks.get(taskId);
+      if (!ctx) return;
+      ctx.entry.approval = { approved: true, by: 'web-console-human', at: iso(), wait_ms: Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - ctx.createdAt) };
+      var reviewer = findSimAgent(ctx.reviewerId) || findSimAgent(ctx.actorId);
+      var actor = findSimAgent(ctx.actorId);
+      await simProcess(ctx);
+      gate.state = 'approved';
+      renderGates();
+      if (gate.scenarioId === 5 && ctx.task.status.state === 'completed') {
+        setScenario(5, 'done', '');
+        setResult('ok', '✅ 사람 승인 완료 → ' + agentName(ctx.task.metadata.reviewer_id) + ' 전달 · input-required → completed (' + Math.round(ctx.task.metadata.latency_ms) + 'ms)');
+      }
+      return;
+    }
+    try {
+      var task = await fetchJson(S.baseUrl + '/api/tasks/' + encodeURIComponent(taskId) + '/approve', {
+        method: 'POST',
+        headers: authHeaders(S.token),
+        body: JSON.stringify({ by: 'web-console-human', wait_ms: 8000, blocking: true })
+      }, 12000);
+      if (task) rememberRealTask(task);
+      gate.state = 'approved';
+      await refreshReal();
+      renderGates();
+      var st = task && task.status && task.status.state;
+      if (gate.scenarioId === 5 && st === 'completed') {
+        setScenario(5, 'done', '');
+        setResult('ok', '✅ 사람 승인 완료 → ' + agentName(task.metadata.reviewer_id) + ' 전달 · input-required → completed (' + Math.round((task.metadata && task.metadata.latency_ms) || 0) + 'ms)');
+      } else if (gate.scenarioId === 5) {
+        setScenario(5, 'fail', 'state=' + st);
+        setResult('fail', '승인 후 상태: ' + st);
+      }
+    } catch (e) {
+      setResult('fail', '승인 실패: ' + (e.message || e));
+      showToast('❌ 승인 실패: ' + (e.message || e));
+    }
+  }
+
+  async function rejectGate(taskId) {
+    var gates = currentGates();
+    var gate = gates.find(function (g) { return g.taskId === taskId; });
+    if (!gate || gate.state !== 'pending') return;
+    if (gate.mode === 'sim') {
+      gate.state = 'rejected';
+      var ctx = S.tasks.get(taskId);
+      if (ctx) {
+        var t = ctx.task;
+        t.status.state = 'canceled';
+        t.status.timestamp = iso();
+        t.status.message = { role: 'agent', parts: [{ kind: 'text', text: 'Human rejected the task at the approval gate.' }] };
+        t.metadata.latency_ms = Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - ctx.createdAt);
+        if (t.metadata.human_gate) t.metadata.human_gate.state = 'rejected';
+        ctx.entry.status = 'canceled';
+        ctx.entry.state = 'canceled';
+        ctx.entry.latency_ms = t.metadata.latency_ms;
+        ctx.entry.reason = 'Human rejected at gate';
+        S.simStats.canceled++;
+      }
+      renderAll();
+      if (gate.scenarioId === 5) { setScenario(5, 'blocked', ''); setResult('blocked', '❌ 사람이 거절 → 작업 취소(canceled)'); }
+      return;
+    }
+    try {
+      await fetchJson(S.baseUrl + '/api/tasks/' + encodeURIComponent(taskId) + '/reject', {
+        method: 'POST',
+        headers: authHeaders(S.token),
+        body: JSON.stringify({ by: 'web-console-human' })
+      }, 8000);
+      gate.state = 'rejected';
+      await refreshReal();
+      renderGates();
+      if (gate.scenarioId === 5) { setScenario(5, 'blocked', ''); setResult('blocked', '❌ 사람이 거절 → 작업 취소(canceled)'); }
+    } catch (e) {
+      setResult('fail', '거절 실패: ' + (e.message || e));
+    }
+  }
+
+  /* ============================================================== PHONE */
+  function phoneBase() {
+    var b = normalizeBase(els.phoneUrl.value);
+    return b || 'http://127.0.0.1:8790';
+  }
+
+  function setPhonePill(kind, text) {
+    var p = els.phonePill;
+    p.className = 'chip ' + (kind === 'ok' ? 'chip-emerald' : kind === 'err' ? 'chip-rose' : kind === 'busy' ? 'chip-cyan' : kind === 'warn' ? 'chip-gold' : 'chip-dim');
+    p.textContent = text;
+  }
+
+  function maskToken(t) {
+    if (!t) return '';
+    return t.length <= 8 ? '••••••••' : (t.slice(0, 4) + '••••' + t.slice(-4));
+  }
+
+  function showPhoneResult(kind, title, data, curl) {
+    els.phoneResult.hidden = false;
+    els.phoneResultBadge.className = 'chip ' + (kind === 'ok' ? 'chip-emerald' : kind === 'warn' ? 'chip-gold' : 'chip-rose');
+    els.phoneResultBadge.textContent = kind === 'ok' ? 'OK' : kind === 'warn' ? 'WARN' : 'FAIL';
+    els.phoneResultTitle.textContent = title;
+    var json = '';
+    try { json = JSON.stringify(data, null, 2); } catch (e) { json = String(data); }
+    if (json.length > 2600) json = json.slice(0, 2600) + '\n… (truncated)';
+    els.phoneResultPre.textContent = json;
+    if (curl) S.phone.lastCurl = curl;
+  }
+
+  async function phoneFetch(path, opts, needAuth, timeoutMs) {
+    var base = phoneBase();
+    var headers = { 'Content-Type': 'application/json' };
+    if (needAuth && S.phone.token) headers['Authorization'] = 'Bearer ' + S.phone.token;
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 5000);
+    try {
+      var o = Object.assign({}, opts || {});
+      o.headers = headers;
+      o.signal = ctrl.signal;
+      o.cache = 'no-store';
+      var res = await fetch(base + path, o);
+      var text = await res.text();
+      var data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = { raw: text }; }
+      return { ok: res.ok, status: res.status, data: data };
+    } catch (e) {
+      return { ok: false, status: 0, networkError: (e && e.name === 'AbortError') ? 'timeout' : 'network', message: String(e && e.message || e) };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function showPhoneNetworkError(r, pathLabel, kind) {
+    var base = phoneBase();
+    var curl = S.phone.lastCurl || ('curl -s ' + base + (pathLabel || '/health'));
+    showPhoneResult('warn', '⚠ 브라우저에서 요청 차단/실패 (' + (r && r.networkError === 'timeout' ? '응답 시간 초과' : '네트워크 오류') + ')', {
+      tried: base + (pathLabel || ''),
+      hint1: 'AgentPhone 앱 → ⚙ 설정 → 🔌 오케스트레이션 통로가 켜져 있는지 확인하세요 (127.0.0.1:8790 전용).',
+      hint2: 'AgentPhone 로컬 서버는 CORS 헤더를 보내지 않으므로, 다른 출처(HTTPS 페이지 등)의 브라우저 fetch는 차단될 수 있습니다. 같은 기기 터미널에서 아래 curl 명령으로 확인하세요.',
+      curl: curl
+    }, curl);
+    els.phonePairHint.textContent = '⚠ 연결 실패 — 서버가 꺼져 있거나 브라우저 CORS로 차단되었습니다. 아래 [curl 명령 복사]로 터미널에서 확인해 보세요.';
+    S.phone.lastTest = { kind: kind || (S.phone.lastTest && S.phone.lastTest.kind) || 'unknown', state: 'network-error', title: 'network error' };
+  }
+
+  async function phonePair() {
+    var digitsOnly = (els.phoneCode.value || '').replace(/\D/g, '').slice(0, 6);
+    els.phoneCode.value = digitsOnly;
+    if (!/^\d{6}$/.test(digitsOnly)) {
+      setPhonePill('warn', '6자리 코드 필요');
+      els.phonePairHint.textContent = '⚙ 설정에 표시된 6자리 숫자 페어링 코드를 입력하세요.';
+      return false;
+    }
+    els.phonePairBtn.disabled = true;
+    setPhonePill('busy', '⏳ 페어링 중…');
+    var base = phoneBase();
+    var curl = 'curl -s -X POST ' + base + '/pair -H "Content-Type: application/json" -d \'{"code":"' + digitsOnly + '"}\'';
+    S.phone.lastCurl = curl;
+    var r = await phoneFetch('/pair', { method: 'POST', body: JSON.stringify({ code: digitsOnly }) }, false);
+    els.phonePairBtn.disabled = false;
+    if (r.status === 0) {
+      S.phone.paired = false;
+      S.phone.token = '';
+      setPhonePill('err', '❌ 연결 실패');
+      showPhoneNetworkError(r, '/pair', 'pair');
+      return false;
+    }
+    if (r.ok && r.data && r.data.ok && r.data.token) {
+      S.phone.token = r.data.token;
+      S.phone.paired = true;
+      S.phone.lastTest = { kind: 'pair', state: 'ok', title: 'POST /pair · ' + r.status };
+      els.phoneCode.value = '';
+      els.phoneDisconnectBtn.hidden = false;
+      setPhonePill('ok', '✅ 페어링됨');
+      els.phonePairHint.textContent = '✅ 페어링 완료 — Bearer 토큰(' + maskToken(r.data.token) + ')을 받았습니다. 6자리 코드는 1회용으로 회전했습니다. 아래 테스트 버튼을 눌러보세요.';
+      showPhoneResult('ok', 'POST /pair · ' + r.status + ' · Bearer 토큰 발급', r.data, curl);
+      return true;
+    }
+    S.phone.paired = false;
+    S.phone.token = '';
+    setPhonePill('err', '❌ 페어링 실패');
+    var msg = r.status === 401 ? '❌ 6자리 코드가 올바르지 않거나 이미 사용되었습니다. AgentPhone ⚙ 설정에서 새 코드를 확인하세요.' : ('❌ /pair 실패 (HTTP ' + r.status + ')');
+    els.phonePairHint.textContent = msg;
+    S.phone.lastTest = { kind: 'pair', state: 'fail', title: 'POST /pair · ' + r.status };
+    showPhoneResult('fail', 'POST /pair · ' + r.status, r.data, curl);
+    return false;
+  }
+
+  function phoneDisconnect() {
+    S.phone.token = '';
+    S.phone.paired = false;
+    S.phone.lastTest = null;
+    els.phoneDisconnectBtn.hidden = true;
+    setPhonePill('dim', '연결 안 됨');
+    els.phonePairHint.textContent = '연결 해제됨 — 새 6자리 코드로 다시 페어링하세요 (코드는 1회용으로 회전합니다).';
+    els.phoneResult.hidden = true;
+  }
+
+  async function runPhoneTest(kind) {
+    var base = phoneBase();
+    var meta = {
+      health: { path: '/health', label: '/health', auth: false },
+      card: { path: '/.well-known/agent-card.json', label: '/.well-known/agent-card.json', auth: false },
+      mcp: { path: '/mcp', label: '/mcp', auth: true },
+      a2a: { path: '/a2a', label: '/a2a', auth: true }
+    }[kind];
+    if (!meta) return { ok: false };
+    var curl;
+    var body = null;
+    if (kind === 'health') curl = 'curl -s ' + base + '/health';
+    else if (kind === 'card') curl = 'curl -s ' + base + '/.well-known/agent-card.json';
+    else if (kind === 'mcp') {
+      curl = 'curl -s -X POST ' + base + '/mcp -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d \'{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}\'';
+      body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} });
+    } else {
+      curl = 'curl -s -X POST ' + base + '/a2a -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d \'{"jsonrpc":"2.0","id":1,"method":"tasks/get","params":{"id":"console-probe"}}\'';
+      body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tasks/get', params: { id: 'console-probe' } });
+    }
+    S.phone.lastCurl = curl;
+    if (meta.auth && !S.phone.token) {
+      S.phone.lastTest = { kind: kind, state: 'warn', title: 'Bearer 토큰 필요' };
+      setPhonePill('warn', '🔑 페어링 필요');
+      els.phonePairHint.textContent = '🔑 이 엔드포인트는 Bearer 인증이 필요합니다 — 위에서 6자리 코드로 /pair 페어링을 먼저 완료하세요.';
+      showPhoneResult('warn', meta.label + ' · Bearer 토큰 필요', { message: '먼저 6자리 코드로 /pair 페어링을 완료하세요.', curl: curl }, curl);
+      return { ok: false, needAuth: true };
+    }
+    var r = await phoneFetch(meta.path, { method: kind === 'health' || kind === 'card' ? 'GET' : 'POST', body: body }, meta.auth);
+    if (r.status === 0) {
+      S.phone.lastTest = { kind: kind, state: 'network-error', title: 'network error' };
+      showPhoneNetworkError(r, meta.label, kind);
+      return { ok: false, networkError: true };
+    }
+    if (meta.auth && r.status === 401) {
+      S.phone.paired = false;
+      S.phone.token = '';
+      setPhonePill('err', '❌ 인증 실패 (401)');
+      els.phonePairHint.textContent = '❌ 401 — 토큰이 거절되었습니다. AgentPhone ⚙ 설정의 새 6자리 코드로 다시 페어링하세요.';
+      S.phone.lastTest = { kind: kind, state: 'fail', title: meta.label + ' · 401' };
+      showPhoneResult('fail', meta.label + ' · 401 Unauthorized', r.data, curl);
+      return { ok: false, status: 401 };
+    }
+    if (kind === 'health') {
+      if (r.ok && r.data && r.data.ok === true) {
+        var title = '🏥 /health · ' + r.status + ' · ' + (r.data.app || 'AgentPhone') + ' ' + (r.data.version || '');
+        S.phone.lastTest = { kind: kind, state: 'ok', title: title };
+        showPhoneResult('ok', title, r.data, curl);
+        return { ok: true, status: r.status, data: r.data };
+      }
+      S.phone.lastTest = { kind: kind, state: 'fail', title: '/health · ' + r.status };
+      showPhoneResult('fail', '/health · ' + r.status, r.data, curl);
+      return { ok: false, status: r.status, data: r.data };
+    }
+    if (kind === 'card') {
+      if (r.ok && r.data && r.data.name) {
+        var skills = (r.data.skills || []).map(function (s) { return s.id; }).join(', ');
+        var title2 = '🪪 Agent Card · ' + r.data.name + ' v' + (r.data.version || '') + ' · skills: ' + skills;
+        S.phone.lastTest = { kind: kind, state: 'ok', title: title2 };
+        showPhoneResult('ok', title2, r.data, curl);
+        return { ok: true, status: r.status, data: r.data };
+      }
+      S.phone.lastTest = { kind: kind, state: 'fail', title: 'Agent Card · ' + r.status };
+      showPhoneResult('fail', 'Agent Card · ' + r.status, r.data, curl);
+      return { ok: false, status: r.status, data: r.data };
+    }
+    if (kind === 'mcp') {
+      if (r.ok && r.data && r.data.result && Array.isArray(r.data.result.tools)) {
+        var names = r.data.result.tools.map(function (t) { return t.name; });
+        var title3 = '🧠 /mcp tools/list · ' + r.status + ' · ' + names.length + '개 도구: ' + names.join(', ');
+        S.phone.lastTest = { kind: kind, state: 'ok', title: title3 };
+        showPhoneResult('ok', title3, r.data, curl);
+        return { ok: true, status: r.status, tools: names };
+      }
+      S.phone.lastTest = { kind: kind, state: 'fail', title: '/mcp · ' + r.status };
+      showPhoneResult('fail', '/mcp tools/list · ' + r.status, r.data, curl);
+      return { ok: false, status: r.status, data: r.data };
+    }
+    if (kind === 'a2a') {
+      if (r.ok && r.data && r.data.jsonrpc === '2.0') {
+        var isErr = r.data.error && r.data.error.code === -32001;
+        var title4 = isErr ? '🔀 /a2a 응답 정상 · ' + r.status + ' · 인증 ✓ · JSON-RPC tasks/get → Task not found (프로브 성공)' : ('🔀 /a2a 응답 정상 · ' + r.status + ' · JSON-RPC ' + (r.data.error ? ('error ' + r.data.error.code) : 'result'));
+        S.phone.lastTest = { kind: kind, state: 'ok', title: title4 };
+        showPhoneResult('ok', title4, r.data, curl);
+        return { ok: true, status: r.status, data: r.data };
+      }
+      S.phone.lastTest = { kind: kind, state: 'fail', title: '/a2a · ' + r.status };
+      showPhoneResult('fail', '/a2a · ' + r.status, r.data, curl);
+      return { ok: false, status: r.status, data: r.data };
+    }
+    return { ok: false };
+  }
+
+  async function registerPhoneOnBus() {
+    var tier = els.phoneRegTier.value || 'free';
+    var endpoint = phoneBase();
+    var payload = {
+      id: 'agentphone',
+      name: 'AgentPhone v1.1.0',
+      tier: tier,
+      skills: ['phone_control', 'screen_observe', 'goal_execute'],
+      kind: 'bridge',
+      endpoint: endpoint
+    };
+    if (S.mode === 'real' && S.connected && S.token) {
+      els.phoneRegisterBtn.disabled = true;
+      try {
+        var res = await fetchJson(S.baseUrl + '/api/agents/register', { method: 'POST', headers: authHeaders(S.token), body: JSON.stringify(payload) }, 6000);
+        await refreshReal();
+        var ok = !!(res && res.ok);
+        var text = ok
+          ? ('✅ AgentBus 허브(' + S.baseUrl + ')에 등록됨 · id agentphone · tier ' + tier + ' · ' + (res.created ? '신규 등록' : '기존 항목 업데이트'))
+          : '❌ 등록 실패';
+        els.phoneRegHint.textContent = text;
+        els.phoneRegHint.style.color = ok ? '#6EE7B7' : '#FDA4AF';
+        setPhonePill(S.phone.paired ? 'ok' : 'dim', S.phone.paired ? '✅ 페어링됨' : '연결 안 됨');
+        showToast(ok ? '🚀 AgentBus 허브에 AgentPhone 등록 완료' : '❌ 등록 실패');
+        return ok;
+      } catch (e) {
+        els.phoneRegHint.style.color = '#FDA4AF';
+        els.phoneRegHint.textContent = '❌ 등록 실패: ' + (e.message || e);
+        return false;
+      } finally {
+        els.phoneRegisterBtn.disabled = false;
+      }
+    }
+    var ag = null;
+    for (var i = 0; i < S.simAgents.length; i++) if (S.simAgents[i].id === 'agentphone') ag = S.simAgents[i];
+    if (!ag) {
+      ag = { id: 'agentphone', name: 'AgentPhone v1.1.0', tier: tier, skills: ['phone_control', 'screen_observe', 'goal_execute'], kind: 'bridge', health: 'online', latency_ms: 64, endpoint: endpoint, _lastUsed: 0, tasks_handled: 0, reviews: 0, failures: 0 };
+      S.simAgents.push(ag);
+    } else {
+      ag.name = 'AgentPhone v1.1.0';
+      ag.tier = tier;
+      ag.kind = 'bridge';
+      ag.skills = ['phone_control', 'screen_observe', 'goal_execute'];
+      ag.endpoint = endpoint;
+      ag.health = 'online';
+    }
+    renderAll();
+    els.phoneRegHint.style.color = '#6EE7B7';
+    els.phoneRegHint.textContent = '✅ 시뮬레이션 토폴로지에 등록됨 · id agentphone · tier ' + tier + ' · kind bridge · endpoint ' + endpoint + (S.mode === 'real' ? ' (실제 허브에 등록하려면 AgentBus 탭에서 서버 연결 후 다시 누르세요)' : '');
+    showToast('🚀 AgentPhone을 AgentBus 토폴로지에 등록했습니다');
+    return true;
+  }
+
+  /* ------------------------------------------------------------- snapshot */
+  function summarizeTask(ctx) {
+    if (!ctx) return null;
+    var t = ctx.task, m = t.metadata;
+    return {
+      id: t.id,
+      state: t.status.state,
+      status: t.status,
+      metadata: {
+        action: m.action,
+        actor_id: m.actor_id,
+        actor_tier: m.actor_tier,
+        actor_session_id: m.actor_session_id,
+        reviewer_id: m.reviewer_id,
+        reviewer_tier: m.reviewer_tier,
+        reviewer_session_id: m.reviewer_session_id,
+        review_mode: m.review_mode,
+        blind: m.blind,
+        blind_stripped_fields: m.blind_stripped_fields,
+        dispatched_payload: m.dispatched_payload,
+        payload_sha256: m.payload_sha256,
+        equal_tier_guard: m.equal_tier_guard,
+        no_self_review: m.no_self_review,
+        human_gate: m.human_gate,
+        attempts: m.attempts,
+        attempts_log: m.attempts_log,
+        fallback_used: m.fallback_used,
+        dead_letter: m.dead_letter,
+        latency_ms: m.latency_ms
+      },
+      artifacts: t.artifacts,
+      history: t.history
+    };
+  }
+
+  function snapshot() {
+    var entries = currentTrace();
+    return {
+      version: VERSION,
+      tab: S.tab,
+      mode: S.mode,
+      connected: S.connected,
+      agents: currentAgents().map(function (a) { return { id: a.id, name: a.name, tier: a.tier, kind: a.kind, skills: a.skills.slice(), health: a.health, latency_ms: a.latency_ms, endpoint: a.endpoint || null }; }),
+      traceCount: entries.length,
+      trace: entries.slice(-30).map(function (e) { return JSON.parse(JSON.stringify(e)); }),
+      gates: currentGates().map(function (g) { return { taskId: g.taskId, state: g.state, scope: g.scope }; }),
+      scenarioState: JSON.parse(JSON.stringify(S.scenarioState)),
+      lastResult: S.lastResult,
+      lastTask: S.lastTaskId ? summarizeTask(S.tasks.get(S.lastTaskId)) : null,
+      simQueue: { submitted: S.simQueueSubmitted, completed: S.simQueueCompleted, dropped: S.simQueueDropped, active: S.simQueueActive },
+      simStats: { completed: S.simStats.completed, blocked: S.simStats.blocked, deadLetters: S.simStats.deadLetters, canceled: S.simStats.canceled },
+      phone: { paired: S.phone.paired, hasToken: !!S.phone.token, lastTest: S.phone.lastTest, baseUrl: phoneBase() },
+      snippetCard: els.snippetCard.textContent,
+      snippetMcp: els.snippetMcp.textContent,
+      snippetCmd: els.snippetCmd.textContent
+    };
+  }
+
+  /* ------------------------------------------------------------ bind events */
+  function bindEvents() {
+    els.menuBus.addEventListener('click', function () { setTab('bus'); });
+    els.menuPhone.addEventListener('click', function () { setTab('phone'); });
+    els.tabSim.addEventListener('click', function () { setMode('sim'); });
+    els.tabReal.addEventListener('click', function () { setMode('real'); });
+
+    els.connectBtn.addEventListener('click', function () { connectReal(); });
+    els.disconnectBtn.addEventListener('click', function () { disconnectReal(); });
+    els.seedBtn.addEventListener('click', function () { seedDemoAgents(); });
+    els.tokenInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') connectReal(); });
+    els.baseUrl.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') els.tokenInput.focus(); });
+
+    els.scnGrid.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('[data-scn]') : null;
+      if (!btn) return;
+      runScenario(Number(btn.dataset.scn));
+    });
+
+    els.gateArea.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (!btn) return;
+      if (btn.dataset.approve) approveGate(btn.dataset.approve);
+      else if (btn.dataset.reject) rejectGate(btn.dataset.reject);
+    });
+
+    els.clearTrace.addEventListener('click', function () {
+      if (S.mode === 'sim') { S.simTrace = []; S.traceSeq = 0; renderAll(); }
+      else { S.realTrace = []; renderTrace(); renderStats(); }
+      showToast('🧾 표시된 트레이스를 지웠습니다');
+    });
+
+    els.customSend.addEventListener('click', function () { sendCustomTask(); });
+    els.customInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') sendCustomTask(); });
+
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('[data-copy]') : null;
+      if (!btn) return;
+      var src = $(btn.dataset.copy);
+      if (src) copyText(src.textContent);
+    });
+
+    els.phonePairBtn.addEventListener('click', function () { phonePair(); });
+    els.phoneDisconnectBtn.addEventListener('click', function () { phoneDisconnect(); });
+    els.phoneCode.addEventListener('input', function () {
+      els.phoneCode.value = els.phoneCode.value.replace(/\D/g, '').slice(0, 6);
+    });
+    els.phoneCode.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') phonePair(); });
+    els.phoneTests.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('[data-phone-test]') : null;
+      if (!btn) return;
+      runPhoneTest(btn.dataset.phoneTest);
+    });
+    els.phoneCopyCurl.addEventListener('click', function () {
+      if (S.phone.lastCurl) copyText(S.phone.lastCurl);
+      else showToast('복사할 curl 명령이 없습니다');
+    });
+    els.phoneRegisterBtn.addEventListener('click', function () { registerPhoneOnBus(); });
+  }
+
+  function cacheEls() {
+    [
+      'statusPill', 'menuBus', 'menuPhone', 'menuTeam', 'main', 'viewBus', 'viewPhone',
+      'tabSim', 'tabReal', 'simPanel', 'realPanel', 'baseUrl', 'tokenInput', 'connectBtn', 'disconnectBtn', 'seedBtn', 'realStatus',
+      'topo', 'topoLines', 'topoNodes', 'hub', 'topoEmpty', 'statAgents', 'statQueue', 'statDone', 'statBlocked',
+      'scnGrid', 'scnResult', 'scnResultText', 'scnResultChip', 'customInput', 'customSend', 'gateArea',
+      'traceCount', 'clearTrace', 'traceList', 'agentCount', 'agentList',
+      'snippetCard', 'snippetMcp', 'snippetCmd', 'toast',
+      'phonePill', 'phoneUrl', 'phoneCode', 'phonePairBtn', 'phoneDisconnectBtn', 'phonePairHint', 'phoneTests',
+      'phoneResult', 'phoneResultBadge', 'phoneResultTitle', 'phoneResultPre', 'phoneCopyCurl',
+      'phoneRegTier', 'phoneRegisterBtn', 'phoneRegHint'
+    ].forEach(function (id) { els[id] = $(id); });
+  }
+
+  function restoreSession() {
+    try {
+      var base = sessionStorage.getItem('agentbus_base');
+      if (base) els.baseUrl.value = base;
+      var token = sessionStorage.getItem('agentbus_token');
+      if (token) els.tokenInput.value = token;
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  function init() {
+    cacheEls();
+    buildScenarios();
+    setDefaultSnippets();
+    restoreSession();
+    bindEvents();
+    setMode('sim');
+    setTab('bus');
+    updateStatusPill();
+    renderAll();
+    setResult('idle', '시나리오 버튼을 눌러 시작하세요.');
+  }
+
+  window.AgentBusConsole = {
+    version: VERSION,
+    snapshot: snapshot,
+    runScenario: runScenario,
+    setTab: setTab,
+    setMode: setMode,
+    getState: function () { return S; },
+    getTask: function (id) { return summarizeTask(S.tasks.get(id)); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
