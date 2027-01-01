@@ -206,6 +206,35 @@ details[open] .aichev{transform:rotate(90deg)}
 .ainote{margin:12px 0 0;font-size:11.5px;line-height:1.55;color:#8fb0cc}
 .ainote b{color:#a5f3fc}
 
+/* ---------- 🔌 AI별 원클릭 연결 허브 ---------- */
+.hubhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.hubbase{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;font-weight:700;color:#a5f3fc;background:rgba(7,20,40,.85);border:1px solid rgba(62,199,234,.28);border-radius:999px;padding:4px 10px}
+.hubtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.hubtab{min-height:42px;padding:0 6px;border-radius:13px;border:1px solid rgba(62,199,234,.28);background:rgba(10,26,50,.82);color:#9fbed8;font-size:13px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none}
+.hubtab.on{background:linear-gradient(180deg,#7deefb,#22d3ee);color:#04121f;border-color:transparent;box-shadow:0 5px 14px rgba(34,211,238,.24)}
+.hubtab.full{grid-column:1/-1}
+.hubtab:active{transform:scale(.98)}
+.hubpanel{border:1px solid rgba(62,199,234,.18);border-radius:15px;background:rgba(7,20,40,.55);padding:12px}
+.hubrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.hubtag{flex:0 0 auto;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;border:1px solid rgba(74,222,128,.45);background:rgba(20,60,40,.55);color:#86efac}
+.hubtag.paid{border-color:rgba(251,191,36,.5);background:rgba(66,50,12,.55);color:#fde68a}
+.hubsub{flex:1 1 180px;font-size:12px;line-height:1.5;color:#9fbed8}
+.hubsteps{margin-top:2px}
+.hubcopyrow{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.hubbtn{width:100%;min-height:46px;font-size:13.5px}
+.hubhint{margin:9px 2px 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.5;color:#67e8f9;word-break:break-all}
+.hubprompt{margin:8px 0 0;padding:10px 11px;border-radius:12px;border:1px solid rgba(62,199,234,.22);background:rgba(4,12,26,.8);color:#dff6ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;overflow:auto;max-height:240px}
+.hubbridge{display:block;width:100%;min-height:92px;margin:2px 0 0;padding:10px 11px;border-radius:12px;border:1px solid rgba(62,199,234,.28);background:rgba(4,12,26,.8);color:#eaf8ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;outline:none;resize:vertical}
+.hubbridge:focus{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.hubbridge::placeholder{color:#5d7b96}
+.hubwarn{margin:11px 0 0;padding:9px 11px;border-radius:12px;border:1px solid rgba(251,191,36,.35);background:rgba(52,42,12,.42);font-size:11.5px;line-height:1.55;color:#fde68a}
+.hubdocs{margin:11px 0 0;font-size:12px;line-height:1.5;color:#9fbed8;word-break:break-word}
+.hubdocs a{color:#67e8f9;font-weight:800}
+.hubfoot{margin-top:13px;padding-top:11px;border-top:1px solid rgba(62,199,234,.16)}
+.hubfoottitle{font-size:12px;font-weight:800;color:#a5f3fc;margin:0 2px 7px}
+.hubfootrow{display:flex;flex-wrap:wrap;gap:6px}
+.hubpill{font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;border:1px solid rgba(62,199,234,.22);background:rgba(10,26,50,.75);color:#9fbed8}
+
 /* ---------- toast + footer ---------- */
 .toast{
   position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;
@@ -409,6 +438,107 @@ details[open] .aichev{transform:rotate(90deg)}
     </div>
   </section>
 
+  <!-- ============================ 🔌 AI별 원클릭 연결 허브 ============================ -->
+  <section id="hubCard" class="card hubcard">
+    <div class="hubhead">
+      <h2 class="title" style="margin:0">🔌 AI별 원클릭 연결 허브</h2>
+      <span id="hubBasePill" class="hubbase">https://&lt;터널주소&gt;</span>
+    </div>
+    <p class="note">쓰는 AI에 맞춰 <b>MCP 주소</b>나 <b>OpenAPI 주소</b>를 한 번에 복사하세요. 연결된 상태면 지금 살아 있는 터널 주소가 자동으로 들어갑니다.</p>
+    <div class="hubtabs" role="tablist" aria-label="AI별 연결 방법">
+      <button id="hubTabClaude" class="hubtab on" type="button" role="tab" aria-selected="true" aria-controls="hubPanelClaude" data-hub="claude">Claude 무료</button>
+      <button id="hubTabMeta" class="hubtab" type="button" role="tab" aria-selected="false" aria-controls="hubPanelMeta" data-hub="meta">Meta Muse</button>
+      <button id="hubTabChatgpt" class="hubtab" type="button" role="tab" aria-selected="false" aria-controls="hubPanelChatgpt" data-hub="chatgpt">ChatGPT Plus+</button>
+      <button id="hubTabAlp" class="hubtab" type="button" role="tab" aria-selected="false" aria-controls="hubPanelAlp" data-hub="alp">Alpagua / Joey</button>
+      <button id="hubTabBridge" class="hubtab full" type="button" role="tab" aria-selected="false" aria-controls="hubPanelBridge" data-hub="bridge">🧩 ChatGPT 무료 (브릿지)</button>
+    </div>
+
+    <!-- 1) Claude 무료 -->
+    <div id="hubPanelClaude" class="hubpanel" role="tabpanel" aria-labelledby="hubTabClaude" data-hubpanel="claude">
+      <div class="hubrow"><span class="hubtag">무료 플랜 OK</span><span class="hubsub">Claude 무료 플랜에서도 <b>커스텀 원격 MCP 커넥터 1개</b>를 추가할 수 있어요.</span></div>
+      <ol class="steps hubsteps">
+        <li><span class="num">①</span><span><b>설정 → Connectors → Add custom connector</b> 순서로 들어갑니다.</span></li>
+        <li><span class="num">②</span><span><b>MCP 주소 복사</b> 를 눌러 나온 <b>&lt;터널주소&gt;/mcp</b> 주소를 붙여넣습니다.</span></li>
+        <li><span class="num">③</span><span>인증이 필요하면 <b>Auth 헤더 안내 복사</b> 로 <b>Authorization: Bearer …</b> 형식을 확인해 넣습니다.</span></li>
+      </ol>
+      <div class="hubcopyrow">
+        <button id="hubClaudeMcpBtn" class="btn primary hubbtn" type="button">📋 MCP 주소 복사</button>
+        <button id="hubClaudeAuthBtn" class="btn secondary hubbtn" type="button">🔑 Auth 헤더 안내 복사</button>
+      </div>
+      <p id="hubClaudeUrl" class="hubhint">—</p>
+      <p class="hubdocs">공식 안내: <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp" target="_blank" rel="noopener noreferrer">Get started with custom connectors using remote MCP ↗</a></p>
+    </div>
+
+    <!-- 2) Meta Muse -->
+    <div id="hubPanelMeta" class="hubpanel" role="tabpanel" aria-labelledby="hubTabMeta" data-hubpanel="meta" hidden>
+      <div class="hubrow"><span class="hubtag">1줄 채팅으로 연결</span><span class="hubsub">Meta Muse 채팅에 아래 문장을 그대로 붙여넣으면 <b>원격 Streamable HTTP 커스텀 커넥터</b>를 만들어 줍니다.</span></div>
+      <pre id="hubMetaPrompt" class="hubprompt"></pre>
+      <div class="hubcopyrow">
+        <button id="hubMetaCopyBtn" class="btn primary hubbtn" type="button">📋 Meta Muse 프롬프트 복사</button>
+      </div>
+      <p class="hubwarn">⚠️ Meta는 커스텀 커넥터가 Meta의 검수를 받지 않은(unreviewed) 연결이라고 안내합니다. 내가 직접 신뢰하는 SkyCursor 서버에만 연결하세요.</p>
+    </div>
+
+    <!-- 3) ChatGPT Plus+ -->
+    <div id="hubPanelChatgpt" class="hubpanel" role="tabpanel" aria-labelledby="hubTabChatgpt" data-hubpanel="chatgpt" hidden>
+      <div class="hubrow"><span class="hubtag paid">Plus 이상 필요</span><span class="hubsub">무료 일반 채팅은 외부 POST 호출을 막아서 Custom GPT Actions를 쓸 수 없습니다. Plus 이상 플랜에서 Custom GPT로 연결하세요.</span></div>
+      <ol class="steps hubsteps">
+        <li><span class="num">①</span><span><b>GPT 만들기</b> — ChatGPT에서 새 GPT를 만들고 Configure로 들어갑니다.</span></li>
+        <li><span class="num">②</span><span><b>Actions → 가져오기</b> — <b>OpenAPI 주소 복사</b> 로 나온 <b>&lt;터널주소&gt;/openapi-fast.json</b> 주소를 Import from URL에 붙여넣습니다.</span></li>
+        <li><span class="num">③</span><span><b>Auth Bearer</b> — Authentication → API Key → Auth Type <b>Bearer</b> 에 <b>POST /pair</b> 로 받은 토큰을 넣습니다.</span></li>
+      </ol>
+      <div class="hubcopyrow">
+        <button id="hubChatgptOpenapiBtn" class="btn primary hubbtn" type="button">📋 OpenAPI 주소 복사</button>
+      </div>
+      <p id="hubChatgptUrl" class="hubhint">—</p>
+    </div>
+
+    <!-- 4) Alpagua / Joey -->
+    <div id="hubPanelAlp" class="hubpanel" role="tabpanel" aria-labelledby="hubTabAlp" data-hubpanel="alp" hidden>
+      <div class="hubrow"><span class="hubtag">무료 Android 앱</span><span class="hubsub">Alpagua · Joey 같은 무료 안드로이드 MCP 채팅 앱에 바로 연결합니다.</span></div>
+      <ol class="steps hubsteps">
+        <li><span class="num">①</span><span>앱의 MCP 서버 추가에서 <b>MCP 주소 복사</b> 로 나온 <b>&lt;터널주소&gt;/mcp</b> 주소를 붙여넣습니다.</span></li>
+        <li><span class="num">②</span><span>전송 방식은 <b>Streamable HTTP</b>, 인증은 <b>Authorization: Bearer &lt;토큰&gt;</b> 로 설정합니다.</span></li>
+      </ol>
+      <div class="hubcopyrow">
+        <button id="hubAlpMcpBtn" class="btn primary hubbtn" type="button">📋 MCP 주소 복사</button>
+      </div>
+      <p id="hubAlpUrl" class="hubhint">—</p>
+      <p class="hubdocs"><a href="https://alpagua.com/" target="_blank" rel="noopener noreferrer">Alpagua ↗</a> · <a href="https://play.google.com/store/apps/details?id=com.kaiserapps.joey.free" target="_blank" rel="noopener noreferrer">Joey — Google Play ↗</a></p>
+    </div>
+
+    <!-- 5) ChatGPT 무료 (브릿지) -->
+    <div id="hubPanelBridge" class="hubpanel" role="tabpanel" aria-labelledby="hubTabBridge" data-hubpanel="bridge" hidden>
+      <div class="hubrow"><span class="hubtag">Plus 0원 · API 키 0개</span><span class="hubsub">Plus·MCP·Termux 없이 <b>ChatGPT 무료</b>(Gemini Web·Perplexity·Copilot도!)와 SkyCursor를 잇는 100% 클라이언트 사이드 브릿지입니다.</span></div>
+      <ol class="steps hubsteps">
+        <li><span class="num">①</span><span><b>ChatGPT 무료 브릿지 프롬프트 복사</b> 로 받은 시스템 프롬프트를 무료 ChatGPT·Gemini 웹·Perplexity·Copilot 대화 맨 앞에 붙여넣습니다.</span></li>
+        <li><span class="num">②</span><span>그 대화에서 하고 싶은 일을 말하면 AI가 <b>SkyCursor 허용 동작만 담은 JSON 코드 블록</b> 하나로 답합니다.</span></li>
+        <li><span class="num">③</span><span>그 JSON을 복사해 아래 칸에 붙여넣고 <b>📋 JSON 붙여넣고 바로 실행</b> 을 누르거나, 💬 채팅 명령 입력칸에 그대로 붙여넣고 전송하면 <b>자동으로 바로 실행</b>됩니다.</span></li>
+      </ol>
+      <pre id="hubBridgePrompt" class="hubprompt"></pre>
+      <div class="hubcopyrow">
+        <button id="hubBridgePromptBtn" class="btn primary hubbtn" type="button">📋 ChatGPT 무료 브릿지 프롬프트 복사</button>
+      </div>
+      <label class="fieldlabel" for="bridgePaste">ChatGPT가 준 JSON 붙여넣기</label>
+      <textarea id="bridgePaste" class="hubbridge" rows="4" placeholder='{"reply":"…","actions":[{"type":"open_app","app":"유튜브"}]}' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="ChatGPT가 준 JSON 붙여넣기"></textarea>
+      <div class="hubcopyrow">
+        <button id="hubBridgeRunBtn" class="btn primary hubbtn" type="button">📋 JSON 붙여넣고 바로 실행</button>
+      </div>
+      <p class="hubhint">JSON은 <b>허용된 10개 동작만</b> 화이트리스트로 검사한 뒤 실행하고, 좌표는 화면 범위로 자동 보정되며 <b>SensitiveGuard</b>는 그대로 유지됩니다. <b>eval 없음 · API 키 필요 없음 · 오프라인 기본 모드에서도 동작!</b></p>
+      <p class="hubwarn">💡 왜 되는가: ChatGPT 무료·Gemini Web·Perplexity·Copilot 같은 무료 챗봇은 외부 서버를 직접 호출(MCP·Actions)하지 못해도 <b>JSON 글자로 답하는 건 항상 됩니다.</b> 그 JSON을 이 페이지가 대신 해석해 이미 내장된 SkyCursor 실행 엔진으로 보내므로 Plus 구독도, Termux도, API 키도 필요 없습니다.</p>
+    </div>
+
+    <div class="hubfoot">
+      <div class="hubfoottitle">💡 참고: MCP 말고도</div>
+      <div class="hubfootrow">
+        <span class="hubpill">REST/OpenAPI</span>
+        <span class="hubpill">Gemini/Groq BYOK 무료 AI 두뇌</span>
+        <span class="hubpill">오프라인 자연어</span>
+        <span class="hubpill">화면 패드/미니 터미널</span>
+      </div>
+    </div>
+  </section>
+
   <p class="foot">SkyCursor v1.5.1 · 공식 고정 웹사이트 · 원클릭 자동 페어링 · 무료 채팅 웹 UI · 무료 AI 두뇌 BYOK(Gemini/Groq) · MCP(/mcp) · 외부 CDN·폰트·트래커 없음<br>고정 주소: yslove0111-oss.github.io/bat-sonar/skycursor.html</p>
 </div>
 
@@ -456,7 +586,17 @@ details[open] .aichev{transform:rotate(90deg)}
     aiPanel: $('aiPanel'), aiPill: $('aiPill'), aiMode: $('aiMode'), aiProvider: $('aiProvider'),
     aiHintGemini: $('aiHintGemini'), aiHintGroq: $('aiHintGroq'),
     aiModel: $('aiModel'), aiModelDefault: $('aiModelDefault'),
-    aiKey: $('aiKey'), aiRemember: $('aiRemember'), aiKeyClear: $('aiKeyClear')
+    aiKey: $('aiKey'), aiRemember: $('aiRemember'), aiKeyClear: $('aiKeyClear'),
+    hubBasePill: $('hubBasePill'),
+    hubTabClaude: $('hubTabClaude'), hubTabMeta: $('hubTabMeta'), hubTabChatgpt: $('hubTabChatgpt'), hubTabAlp: $('hubTabAlp'),
+    hubPanelClaude: $('hubPanelClaude'), hubPanelMeta: $('hubPanelMeta'), hubPanelChatgpt: $('hubPanelChatgpt'), hubPanelAlp: $('hubPanelAlp'),
+    hubClaudeMcpBtn: $('hubClaudeMcpBtn'), hubClaudeAuthBtn: $('hubClaudeAuthBtn'), hubClaudeUrl: $('hubClaudeUrl'),
+    hubMetaPrompt: $('hubMetaPrompt'), hubMetaCopyBtn: $('hubMetaCopyBtn'),
+    hubChatgptOpenapiBtn: $('hubChatgptOpenapiBtn'), hubChatgptUrl: $('hubChatgptUrl'),
+    hubAlpMcpBtn: $('hubAlpMcpBtn'), hubAlpUrl: $('hubAlpUrl'),
+    hubTabBridge: $('hubTabBridge'), hubPanelBridge: $('hubPanelBridge'),
+    hubBridgePrompt: $('hubBridgePrompt'), hubBridgePromptBtn: $('hubBridgePromptBtn'),
+    bridgePaste: $('bridgePaste'), hubBridgeRunBtn: $('hubBridgeRunBtn')
   };
 
   var state = {
@@ -474,7 +614,9 @@ details[open] .aichev{transform:rotate(90deg)}
       modelGemini: AI_DEFAULTS.gemini,
       modelGroq: AI_DEFAULTS.groq,
       running: false
-    }
+    },
+    tunnelUrl: '',
+    hubTab: 'claude'
   };
 
   var PAD_HINT_DEFAULT = '탭 = 클릭 · 드래그 = 스와이프';
@@ -509,6 +651,7 @@ details[open] .aichev{transform:rotate(90deg)}
   function clearSession() {
     state.token = '';
     state.base = '';
+    state.tunnelUrl = '';
     state.pending = 0;
     try { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(BASE_KEY); } catch (e) {}
     if (state.polling) { clearInterval(state.polling); state.polling = 0; }
@@ -522,6 +665,7 @@ details[open] .aichev{transform:rotate(90deg)}
     setPaired(false);
     el.pairMsg.textContent = message || '';
     refreshPill();
+    hubRender();
   }
 
   function saveUrl(base) {
@@ -574,6 +718,7 @@ details[open] .aichev{transform:rotate(90deg)}
     setMode('chat');
     fitPad();
     refreshPill();
+    hubRender();
     if (state.polling) clearInterval(state.polling);
     state.polling = setInterval(function () { refreshStatus(true).catch(function () {}); }, 5000);
   }
@@ -626,6 +771,9 @@ details[open] .aichev{transform:rotate(90deg)}
   // ------------------------------------------------------------------ status
 
   function applyStatusData(d) {
+    if (d && typeof d.tunnel_url === 'string') {
+      state.tunnelUrl = normalizeTunnelUrl(d.tunnel_url) || '';
+    }
     if (d.device && d.device.width > 0 && d.device.height > 0) {
       state.device.width = Number(d.device.width);
       state.device.height = Number(d.device.height);
@@ -636,6 +784,7 @@ details[open] .aichev{transform:rotate(90deg)}
     el.stAcc.className = 'v ' + (d.accessibility_connected ? 'good' : 'bad');
     el.stCursor.textContent = d.cursor_visible ? '보임' : '숨김';
     el.stCursor.className = 'v ' + (d.cursor_visible ? 'good' : '');
+    hubRender();
   }
 
   function refreshStatus(silent) {
@@ -713,6 +862,15 @@ details[open] .aichev{transform:rotate(90deg)}
   function sendChat(rawText) {
     var text = String(rawText || '').trim();
     if (!text) { toast('명령을 입력하세요. 예: 유튜브 열고 아래로 내려', true); return; }
+    var bridge = parseBridgeJson(text);
+    if (bridge) {
+      if (state.ai.running) { toast('무료 AI 두뇌가 아직 실행 중입니다. 끝난 뒤에 보내 주세요.', true); return; }
+      addBubble('user', text);
+      if (!bridge.ok) { addBubble('bot', bridge.error, 'bad'); return; }
+      if (!bridge.actions.length) { addBubble('bot', '🧩 JSON에 실행할 actions가 없습니다. (actions: [])', 'bad'); return; }
+      runBridgeActions(bridge.actions, bridge.reply);
+      return;
+    }
     var direct = directCommandKind(text);
     if (!direct && aiActive()) {
       if (state.ai.running) { toast('무료 AI 두뇌가 아직 실행 중입니다. 끝난 뒤에 보내 주세요.', true); return; }
@@ -1545,7 +1703,9 @@ details[open] .aichev{transform:rotate(90deg)}
   el.urlInput.addEventListener('change', function () {
     var base = normalizeTunnelUrl(el.urlInput.value);
     if (base) { el.urlInput.value = base; saveUrl(base); }
+    hubRender();
   });
+  el.urlInput.addEventListener('input', function () { hubRender(); });
   el.pairBtn.addEventListener('click', function () {
     var base = normalizeTunnelUrl(el.urlInput.value);
     if (!base) {
@@ -1642,6 +1802,271 @@ details[open] .aichev{transform:rotate(90deg)}
       }
     });
   });
+
+  // ------------------------------------------------------------------ 🔌 AI별 원클릭 연결 허브
+
+  var HUB_PLACEHOLDER_BASE = 'https://<터널주소>';
+
+  /** Base address for the hub: live tunnel_url when paired, else the typed/saved tunnel URL, else the placeholder. */
+  function hubBase() {
+    if (state.token && state.base) {
+      var connected = normalizeTunnelUrl(state.tunnelUrl || state.base);
+      if (connected) { return connected; }
+    }
+    var typed = '';
+    try { typed = normalizeTunnelUrl(el.urlInput ? el.urlInput.value : ''); } catch (e) { typed = ''; }
+    if (typed) { return typed; }
+    var saved = '';
+    try { saved = normalizeTunnelUrl(localStorage.getItem(URL_KEY) || ''); } catch (e) { saved = ''; }
+    if (saved) { return saved; }
+    return HUB_PLACEHOLDER_BASE;
+  }
+
+  function hubMcpUrl() { return hubBase() + '/mcp'; }
+  function hubOpenapiUrl() { return hubBase() + '/openapi-fast.json'; }
+
+  /** Header guidance only — a real Bearer token never goes into the page, the UI copy or any log. */
+  function buildHubAuthGuide() {
+    return 'Authorization: Bearer <POST /pair로 받은 토큰>\n(POST ' + hubBase() + '/pair 에 {"code":"6자리 코드","client_name":"claude"} 로 요청하면 받는 token 값을 넣습니다)';
+  }
+
+  function buildMetaMusePrompt() {
+    var base = hubBase();
+    return [
+      'Create a custom connector for SkyCursor in Meta Muse with these details:',
+      'Name: SkyCursor',
+      'URL: ' + base + '/mcp',
+      'Transport: remote streamable HTTP',
+      'Auth: Bearer token',
+      '',
+      'The Bearer token is issued by POST ' + base + '/pair with JSON {"code":"<6-digit code from the SkyCursor app>","client_name":"meta-muse"}; use that token in the Authorization: Bearer header. Ask me for the 6-digit code from my SkyCursor app if you need it.'
+    ].join('\n');
+  }
+
+  function hubRender() {
+    var base = hubBase();
+    var mcp = hubMcpUrl();
+    var openapi = hubOpenapiUrl();
+    if (el.hubBasePill) { el.hubBasePill.textContent = base; }
+    if (el.hubClaudeUrl) { el.hubClaudeUrl.textContent = mcp; }
+    if (el.hubAlpUrl) { el.hubAlpUrl.textContent = mcp; }
+    if (el.hubChatgptUrl) { el.hubChatgptUrl.textContent = openapi; }
+    if (el.hubMetaPrompt) { el.hubMetaPrompt.textContent = buildMetaMusePrompt(); }
+    if (el.hubBridgePrompt) { el.hubBridgePrompt.textContent = buildBridgePrompt(); }
+  }
+
+  function setHubTab(tab) {
+    var t = (tab === 'meta' || tab === 'chatgpt' || tab === 'alp' || tab === 'bridge') ? tab : 'claude';
+    state.hubTab = t;
+    var rows = [
+      ['claude', el.hubTabClaude, el.hubPanelClaude],
+      ['meta', el.hubTabMeta, el.hubPanelMeta],
+      ['chatgpt', el.hubTabChatgpt, el.hubPanelChatgpt],
+      ['alp', el.hubTabAlp, el.hubPanelAlp],
+      ['bridge', el.hubTabBridge, el.hubPanelBridge]
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      var on = rows[i][0] === t;
+      if (rows[i][1]) {
+        rows[i][1].className = 'hubtab' + (rows[i][0] === 'bridge' ? ' full' : '') + (on ? ' on' : '');
+        rows[i][1].setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+      if (rows[i][2]) { rows[i][2].hidden = !on; }
+    }
+    hubRender();
+  }
+
+  function hubCopy(text, okMessage) {
+    var msg = okMessage;
+    if (hubBase() === HUB_PLACEHOLDER_BASE) {
+      msg = okMessage + ' (연결 전이라 <터널주소> 예시로 복사했습니다 — 연결 후 다시 복사하세요)';
+    }
+    copyText(text).then(function (ok) {
+      if (ok) { toast(msg); } else { toast('클립보드를 사용할 수 없습니다.', true); }
+    });
+  }
+
+  if (el.hubTabClaude) {
+    el.hubTabClaude.addEventListener('click', function () { setHubTab('claude'); });
+    el.hubTabMeta.addEventListener('click', function () { setHubTab('meta'); });
+    el.hubTabChatgpt.addEventListener('click', function () { setHubTab('chatgpt'); });
+    el.hubTabAlp.addEventListener('click', function () { setHubTab('alp'); });
+  }
+  if (el.hubClaudeMcpBtn) {
+    el.hubClaudeMcpBtn.addEventListener('click', function () {
+      hubCopy(hubMcpUrl(), 'Claude용 MCP 주소를 복사했습니다. Connectors에 붙여넣으세요.');
+    });
+  }
+  if (el.hubClaudeAuthBtn) {
+    el.hubClaudeAuthBtn.addEventListener('click', function () {
+      hubCopy(buildHubAuthGuide(), 'Auth 헤더 안내를 복사했습니다.');
+    });
+  }
+  if (el.hubMetaCopyBtn) {
+    el.hubMetaCopyBtn.addEventListener('click', function () {
+      hubCopy(buildMetaMusePrompt(), 'Meta Muse 프롬프트를 복사했습니다 — 채팅에 붙여넣으세요.');
+    });
+  }
+  if (el.hubChatgptOpenapiBtn) {
+    el.hubChatgptOpenapiBtn.addEventListener('click', function () {
+      hubCopy(hubOpenapiUrl(), 'OpenAPI 주소를 복사했습니다. GPT Actions의 Import from URL에 붙여넣으세요.');
+    });
+  }
+  if (el.hubAlpMcpBtn) {
+    el.hubAlpMcpBtn.addEventListener('click', function () {
+      hubCopy(hubMcpUrl(), 'Alpagua / Joey용 MCP 주소를 복사했습니다.');
+    });
+  }
+
+  // ------------------------------------------------------------------ 🧩 ChatGPT 무료 브릿지 (JSON 붙여넣기 → 기존 화이트리스트 엔진으로 실행)
+
+  function buildBridgePrompt() {
+    var w = Math.max(1, Math.round(state.device.width));
+    var h = Math.max(1, Math.round(state.device.height));
+    return [
+      '너는 SkyCursor 안드로이드 폰을 조종하는 브릿지 도우미야.',
+      '내 요청을 SkyCursor가 실행할 수 있는 JSON 하나로만 답해. 설명 문장은 코드 블록 밖에 쓰지 마.',
+      '',
+      '반드시 아래 형식의 ```json 코드 블록 하나만 출력해:',
+      '```json',
+      '{"reply":"한국어 한 줄 설명","actions":[ ... ]}',
+      '```',
+      '',
+      '허용된 actions — type은 아래 10개만 사용할 수 있어:',
+      '1. {"type":"open_app","app":"패키지명 또는 앱 이름"}  앱 열기',
+      '2. {"type":"click","x":정수,"y":정수}  화면의 (x,y) 탭',
+      '3. {"type":"swipe","x1":정수,"y1":정수,"x2":정수,"y2":정수}  (x1,y1)에서 (x2,y2)로 스와이프',
+      '4. {"type":"move","x":정수,"y":정수}  커서 이동',
+      '5. {"type":"type","text":"문자열"}  현재 입력칸에 텍스트 입력',
+      '6. {"type":"action","action":"back"|"home"|"recents"}  뒤로·홈·최근 앱',
+      '7. {"type":"hide"}  커서 숨기기',
+      '8. {"type":"show"}  커서 보이기',
+      '9. {"type":"command","text":"한국어 한 줄 명령"}  SkyCursor 내장 자연어 명령 (예: "유튜브 열고 아래로 내려")',
+      '10. {"type":"stop"}  긴급 정지',
+      '',
+      '기준 화면 크기: ' + w + ' × ' + h + ' 픽셀 (x: 0..' + (w - 1) + ', y: 0..' + (h - 1) + ')',
+      '',
+      '규칙:',
+      '- reply는 한국어 한 줄로 짧고 다정하게 써.',
+      '- 좌표는 정수로만 쓰고 화면 범위 안에 넣어. 위치를 모르면 click 대신 command로 자연어 명령을 써.',
+      '- 한 응답의 actions는 최대 6개. 더 할 일이 없으면 "actions": [] 로 답해.',
+      '- 위 10개 type 외의 동작·URL·코드·설명은 절대 넣지 마. 내 화면 내용을 지어내지 마.',
+      '- 은행·비밀번호 같은 민감한 화면은 SkyCursor의 SensitiveGuard가 막으므로, 그런 화면은 내가 직접 조작하도록 안내해.'
+    ].join('\n');
+  }
+
+  /**
+   * Recognises a JSON payload pasted from a free chatbot (raw object, raw array or ```json fence).
+   * Returns null for ordinary chat text; otherwise {ok, reply, actions} or {ok:false, error}.
+   * Parsing uses JSON.parse only (never eval or the Function constructor).
+   */
+  function parseBridgeJson(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) { return null; }
+    var candidate = '';
+    var fence = s.match(/```([A-Za-z0-9_-]*)\s*([\s\S]*?)```/);
+    if (fence) {
+      var lang = String(fence[1] || '').toLowerCase();
+      var inner = String(fence[2] || '').trim();
+      if (lang === 'json' || inner.charAt(0) === '{' || inner.charAt(0) === '[') { candidate = inner; }
+      else { return null; }
+    } else if (s.charAt(0) === '{' || s.charAt(0) === '[') {
+      candidate = s;
+    } else {
+      return null;
+    }
+    var obj = null;
+    try { obj = JSON.parse(candidate); } catch (e) { obj = null; }
+    if (obj === null || typeof obj !== 'object') {
+      return { ok: false, error: '⚠️ 붙여넣은 JSON을 해석하지 못했습니다. ChatGPT가 준 코드 블록을 빠짐없이 그대로 붙여넣어 주세요.' };
+    }
+    var actions = null;
+    var reply = '';
+    if (Array.isArray(obj)) {
+      actions = obj;
+    } else {
+      if (typeof obj.reply === 'string') { reply = aiClip(obj.reply, 300); }
+      if (Array.isArray(obj.actions)) { actions = obj.actions; }
+      else if (typeof obj.type === 'string') { actions = [obj]; }
+    }
+    if (!actions) {
+      return { ok: false, error: '⚠️ SkyCursor 동작 JSON이 아닙니다. 🧩 ChatGPT 무료 브릿지 프롬프트로 받은 {"actions":[…]} 형태의 JSON을 붙여넣어 주세요.' };
+    }
+    return { ok: true, reply: reply, actions: actions };
+  }
+
+  /** Runs pasted actions through the same whitelisted engine as the AI brain (clamping + SensitiveGuard intact). */
+  function runBridgeActions(rawActions, reply) {
+    if (state.ai.running) { toast('무료 AI 두뇌가 아직 실행 중입니다. 끝난 뒤에 보내 주세요.', true); return false; }
+    state.ai.running = true;
+    state.pending += 1;
+    refreshPill();
+    var lines = ['🧩 ChatGPT 무료 브릿지 — 붙여넣은 JSON 동작을 실행합니다.'];
+    if (reply) { lines.push('💬 ' + aiClip(reply, 300)); }
+    var bubble = addBubble('bot', lines.join('\n'), 'pending');
+    var historyLines = [];
+    aiRunActions(bubble, lines, rawActions, historyLines).then(function (res) {
+      if (res.validCount === 0) {
+        lines.push('⚠️ 허용된 SkyCursor 동작이 없어 아무것도 실행하지 않았습니다.');
+        bubble.className = 'bubble bot bad';
+      } else {
+        bubble.className = 'bubble bot';
+      }
+      bubble.textContent = lines.join('\n');
+      chatScroll();
+    }, function () {
+      bubble.className = 'bubble bot bad';
+      bubble.textContent = lines.join('\n') + '\n⚠️ 동작을 실행하지 못했습니다.';
+      chatScroll();
+    }).then(function () {
+      state.ai.running = false;
+      state.pending = Math.max(0, state.pending - 1);
+      refreshPill();
+    });
+    return true;
+  }
+
+  function submitBridgePaste(raw) {
+    if (!state.token || !state.base) { toast('먼저 휴대폰과 연결해 주세요.', true); return; }
+    var text = String(raw || '').trim();
+    if (!text) { toast('먼저 ChatGPT가 준 JSON을 붙여넣어 주세요.', true); return; }
+    var parsed = parseBridgeJson(text);
+    if (!parsed) { toast('JSON 객체 또는 ```json 코드 블록을 붙여넣어 주세요.', true); return; }
+    if (!parsed.ok) { toast(parsed.error, true); return; }
+    if (!parsed.actions.length) { toast('JSON에 실행할 actions가 없습니다.', true); return; }
+    if (state.ai.running) { toast('무료 AI 두뇌가 아직 실행 중입니다. 끝난 뒤에 보내 주세요.', true); return; }
+    if (el.bridgePaste) { el.bridgePaste.value = ''; }
+    setMode('chat');
+    if (runBridgeActions(parsed.actions, parsed.reply)) {
+      toast('🧩 붙여넣은 JSON 동작을 실행합니다…');
+    }
+  }
+
+  function hubBridgeRunClick() {
+    if (!state.token || !state.base) { toast('먼저 휴대폰과 연결해 주세요.', true); return; }
+    var raw = el.bridgePaste ? String(el.bridgePaste.value || '') : '';
+    if (raw.trim()) { submitBridgePaste(raw); return; }
+    var clip = (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.readText === 'function') ? navigator.clipboard : null;
+    if (!clip) { toast('먼저 ChatGPT가 준 JSON을 위 칸에 붙여넣고 버튼을 누르세요.', true); return; }
+    clip.readText().then(function (t) {
+      if (t && String(t).trim()) { submitBridgePaste(t); }
+      else { toast('먼저 ChatGPT가 준 JSON을 위 칸에 붙여넣어 주세요.', true); }
+    }, function () {
+      toast('클립보드를 읽을 수 없습니다. ChatGPT가 준 JSON을 위 칸에 붙여넣고 버튼을 누르세요.', true);
+    });
+  }
+
+  if (el.hubTabBridge) {
+    el.hubTabBridge.addEventListener('click', function () { setHubTab('bridge'); });
+  }
+  if (el.hubBridgePromptBtn) {
+    el.hubBridgePromptBtn.addEventListener('click', function () {
+      hubCopy(buildBridgePrompt(), 'ChatGPT 무료 브릿지 프롬프트를 복사했습니다 — 무료 ChatGPT 대화에 먼저 붙여넣으세요.');
+    });
+  }
+  if (el.hubBridgeRunBtn) {
+    el.hubBridgeRunBtn.addEventListener('click', hubBridgeRunClick);
+  }
 
   // ------------------------------------------------------------------ screen pad (🖱️ pad mode)
 
@@ -1921,6 +2346,7 @@ details[open] .aichev{transform:rotate(90deg)}
 
   aiInit();
   boot();
+  setHubTab('claude');
 })();
 </script>
 </body>
