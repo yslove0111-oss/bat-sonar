@@ -1,0 +1,2675 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://generativelanguage.googleapis.com https://api.groq.com https://api.openai.com http://127.0.0.1:* https://*.trycloudflare.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#B2C7D9">
+<meta name="description" content="AI 단톡방 — 카카오톡 스타일 그룹채팅에서 팀장이 접수하고 직원들이 차례로 자동 릴레이한 뒤 팀장이 채점·완료 보고하는 AI 협업 웹앱">
+<title>AI 단톡방 — 카카오톡 스타일 AI 릴레이 그룹채팅</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FEE500'/%3E%3Cpath d='M16 7c-5 0-9 3.1-9 7 0 2.3 1.3 4.3 3.4 5.6l-.8 2.7 3.1-1.7c1 .3 2.1.4 3.3.4 5 0 9-3.1 9-7s-4-7-9-7z' fill='%23191919'/%3E%3C/svg%3E">
+<style>
+:root{
+  --k-bg:#B2C7D9;
+  --k-header:rgba(169,189,206,.95);
+  --k-bar:rgba(178,199,217,.72);
+  --k-bubble-me:#FEE500;
+  --k-bubble-me-text:#191919;
+  --k-bubble-other:#FFFFFF;
+  --k-bubble-text:#191919;
+  --k-text:#191919;
+  --k-sub:#4F6072;
+  --k-muted:#5D7186;
+  --k-time:rgba(0,0,0,.45);
+  --k-name:#2B3A4A;
+  --k-composer:#FFFFFF;
+  --k-input:#F5F6F8;
+  --k-input-text:#191919;
+  --k-placeholder:#95A1AE;
+  --k-pill:rgba(0,0,0,.16);
+  --k-pill-text:rgba(255,255,255,.95);
+  --k-card:#FFFFFF;
+  --k-card-text:#191919;
+  --k-card-sub:#5B6B7A;
+  --k-card-line:#ECEFF3;
+  --k-card-inset:#F5F6F8;
+  --k-head:#FEE500;
+  --k-head-text:#191919;
+  --k-drawer:#FFFFFF;
+  --k-drawer-card:#F5F6F8;
+  --k-line:#E5E9EF;
+  --k-hover:rgba(0,0,0,.06);
+  --k-btn:#ECEEF2;
+  --k-btn-text:#3A4A5A;
+  --k-send:#FEE500;
+  --k-send-text:#191919;
+  --k-send-off:#E6E9ED;
+  --k-send-off-text:#9AA6B2;
+  --k-green:#16A34A;
+  --k-green-soft:rgba(22,163,74,.14);
+  --k-red:#D92D20;
+  --k-red-soft:rgba(217,45,32,.1);
+  --k-amber:#B45309;
+  --accent:#3B82F6;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","DejaVu Sans Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Noto Sans CJK KR","Liberation Sans","DejaVu Sans",Arial,sans-serif;
+}
+body[data-theme="dark"]{
+  --k-bg:#181A1F;
+  --k-header:rgba(24,26,31,.94);
+  --k-bar:rgba(28,31,38,.78);
+  --k-bubble-other:#25282F;
+  --k-bubble-text:#F1F5F9;
+  --k-text:#F1F5F9;
+  --k-sub:#A7B1BD;
+  --k-muted:#8A95A3;
+  --k-time:rgba(255,255,255,.45);
+  --k-name:#C7D0DA;
+  --k-composer:#1F2228;
+  --k-input:#2A2E36;
+  --k-input-text:#F1F5F9;
+  --k-placeholder:#7A8492;
+  --k-pill:rgba(0,0,0,.38);
+  --k-pill-text:rgba(255,255,255,.92);
+  --k-card:#25282F;
+  --k-card-text:#F1F5F9;
+  --k-card-sub:#A7B1BD;
+  --k-card-line:#343943;
+  --k-card-inset:#1B1E24;
+  --k-drawer:#1F2228;
+  --k-drawer-card:#25282F;
+  --k-line:#343943;
+  --k-hover:rgba(255,255,255,.07);
+  --k-btn:#2F343D;
+  --k-btn-text:#C9D2DC;
+  --k-send-off:#2F343D;
+  --k-send-off-text:#6E7785;
+  --k-green:#4ADE80;
+  --k-green-soft:rgba(74,222,128,.14);
+  --k-red:#F87171;
+  --k-red-soft:rgba(248,113,113,.12);
+  --k-amber:#FBBF24;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--k-bg);color:var(--k-text);
+  font-family:var(--sans);font-size:14px;line-height:1.5;letter-spacing:-.01em;
+  word-break:keep-all;overflow-wrap:anywhere;overflow:hidden;
+  transition:background-color .2s ease;
+}
+[hidden]{display:none!important}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #E5A500;outline-offset:2px}
+
+.app{
+  position:relative;display:flex;flex-direction:column;
+  width:100%;max-width:760px;margin:0 auto;
+  height:100vh;height:100dvh;background:var(--k-bg);
+  transition:background-color .2s ease;
+}
+
+/* ---------- Kakao-style header ---------- */
+.topbar{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:calc(9px + env(safe-area-inset-top)) 12px 8px;
+  background:var(--k-header);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(0,0,0,.06);
+}
+body[data-theme="dark"] .topbar{border-bottom-color:rgba(255,255,255,.06)}
+.brand{display:flex;align-items:center;gap:6px;min-width:0}
+.brand-name{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;color:var(--k-text);white-space:nowrap}
+.member-count{font-size:12.5px;font-weight:600;color:var(--k-muted);white-space:nowrap}
+.mode-badge{
+  display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;
+  border-radius:999px;padding:2px 8px;white-space:nowrap;line-height:1.5;
+  background:rgba(255,255,255,.45);color:#3D4E60;
+}
+body[data-theme="dark"] .mode-badge{background:rgba(255,255,255,.10);color:#C7D0DA}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:#9AA7B5;display:none;flex:0 0 auto}
+.mode-badge[data-live="1"]{background:#FFFFFF;color:#191919}
+.mode-badge[data-live="1"] .badge-dot{display:inline-block;background:#9AA7B5}
+.mode-badge[data-live="1"][data-ok="1"] .badge-dot{background:#22C55E;box-shadow:0 0 0 2px rgba(34,197,94,.25)}
+.top-actions{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.top-btn{
+  appearance:none;border:0;background:transparent;color:var(--k-text);opacity:.72;
+  font:inherit;font-size:12.5px;font-weight:600;padding:7px 8px;border-radius:8px;cursor:pointer;white-space:nowrap;
+}
+.top-btn:hover{opacity:1;background:var(--k-hover)}
+.icon-btn{
+  appearance:none;border:0;background:transparent;color:var(--k-text);
+  width:34px;height:34px;border-radius:50%;font-size:17px;line-height:1;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+}
+.icon-btn:hover{background:var(--k-hover)}
+
+/* ---------- relay strip ---------- */
+.relaybar{
+  flex:0 0 auto;display:flex;align-items:center;gap:2px;padding:7px 10px;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  background:var(--k-bar);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(0,0,0,.05);
+}
+.relaybar::-webkit-scrollbar{display:none}
+body[data-theme="dark"] .relaybar{border-bottom-color:rgba(255,255,255,.05)}
+.rstep{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+  padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;
+  color:rgba(25,25,25,.42);white-space:nowrap;transition:background .2s ease,color .2s ease;
+}
+body[data-theme="dark"] .rstep{color:rgba(255,255,255,.38)}
+.rstep .rdot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;display:inline-block;flex:0 0 auto}
+.rstep[data-state="active"]{color:#191919;background:rgba(255,255,255,.95);font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+body[data-theme="dark"] .rstep[data-state="active"]{color:#fff;background:#32363F;box-shadow:none}
+.rstep[data-state="active"] .rdot{background:#E5A500;opacity:1;animation:pulse 1.1s ease-in-out infinite}
+.rstep[data-state="done"]{color:rgba(25,25,25,.62)}
+body[data-theme="dark"] .rstep[data-state="done"]{color:rgba(255,255,255,.62)}
+.rstep[data-state="done"] .rdot{background:#16A34A;opacity:1}
+body[data-theme="dark"] .rstep[data-state="done"] .rdot{background:#4ADE80}
+.rstep[data-state="success"]{background:#FEE500;color:#191919;font-weight:800}
+.rstep[data-state="success"] .rdot{background:#191919;opacity:1}
+.rstep[data-state="warn"]{background:#FDE68A;color:#7A4A00;font-weight:800}
+.rstep[data-state="warn"] .rdot{background:#B45309;opacity:1}
+.rar{flex:0 0 auto;color:rgba(25,25,25,.28);font-size:11px;padding:0 1px}
+body[data-theme="dark"] .rar{color:rgba(255,255,255,.25)}
+
+/* ---------- feed ---------- */
+.feed{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--k-bg);
+  display:flex;flex-direction:column;gap:11px;
+  padding:12px 10px 16px;-webkit-overflow-scrolling:touch;
+}
+.date-divider, .sys-pill{
+  align-self:center;max-width:92%;text-align:center;
+  font-size:11px;line-height:1.45;color:var(--k-pill-text);background:var(--k-pill);
+  border-radius:999px;padding:3px 11px;
+}
+.date-divider{padding:3px 12px}
+.sys-pill.is-warn{background:rgba(0,0,0,.26);color:#FFE082}
+.msg{display:flex;gap:8px;align-items:flex-start;max-width:100%;min-width:0}
+.msg-user{justify-content:flex-end}
+.avatar{
+  flex:0 0 auto;width:38px;height:38px;border-radius:38%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:800;line-height:1;overflow:hidden;user-select:none;-webkit-user-select:none;
+}
+.msg-body{min-width:0;max-width:calc(100% - 46px);display:flex;flex-direction:column;gap:3px}
+.msg.card-msg .msg-body{flex:1 1 auto}
+.msg-user .msg-body{align-items:flex-end}
+.msg-meta{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;padding:0 2px;min-width:0}
+.msg-name{font-size:12px;font-weight:600;color:var(--k-name)}
+.msg-role{font-size:10.5px;color:var(--k-muted)}
+.msg-line{display:flex;align-items:flex-end;gap:5px;max-width:100%;min-width:0}
+.msg-user .msg-line{justify-content:flex-end}
+.msg-time{flex:0 0 auto;font-size:10px;color:var(--k-time);white-space:nowrap;padding-bottom:2px;line-height:1.3}
+.bubble{
+  background:var(--k-bubble-other);color:var(--k-bubble-text);
+  border-radius:16px;border-top-left-radius:4px;padding:9px 12px;
+  font-size:14px;line-height:1.5;max-width:100%;min-width:0;
+  overflow-wrap:anywhere;word-break:break-word;
+  box-shadow:0 1px 1px rgba(0,0,0,.05);
+}
+.bubble-text{white-space:pre-wrap}
+.bubble-user{
+  background:var(--k-bubble-me);color:var(--k-bubble-me-text);
+  border-radius:16px;border-top-right-radius:4px;padding:9px 12px;
+  font-size:14px;line-height:1.5;white-space:pre-wrap;max-width:100%;min-width:0;
+  overflow-wrap:anywhere;word-break:break-word;
+  box-shadow:0 1px 1px rgba(0,0,0,.06);
+}
+.bubble-typing{display:inline-flex;align-items:center;gap:4px;padding:12px 14px}
+.dotp{width:6px;height:6px;border-radius:50%;background:var(--k-muted);opacity:.7;animation:dotbounce 1.1s infinite ease-in-out}
+.dotp:nth-child(2){animation-delay:.15s}
+.dotp:nth-child(3){animation-delay:.3s}
+
+/* error card */
+.error-card{
+  align-self:stretch;background:var(--k-card);color:var(--k-card-text);
+  border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.12);
+  display:flex;flex-direction:column;gap:8px;
+}
+.error-text{font-size:12.5px;color:var(--k-red);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* ---------- cards (Kakao Alimtalk / Notice) ---------- */
+.card{
+  background:var(--k-card);color:var(--k-card-text);border-radius:14px;
+  width:100%;min-width:0;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.10);
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:7px;
+  background:var(--k-head);color:var(--k-head-text);padding:9px 13px;
+}
+.card-title{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;min-width:0;white-space:nowrap}
+.round-chip{font-size:10.5px;font-weight:700;color:rgba(25,25,25,.72);background:rgba(25,25,25,.10);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.verdict{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.verdict-pass{background:#191919;color:#FEE500}
+.verdict-fail{background:#D92D20;color:#fff}
+.verdict-warn{background:#191919;color:#FFD43B}
+.card-body{padding:12px 14px 13px}
+.score-line{display:flex;align-items:baseline;gap:5px}
+.score-big{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--k-card-text);font-variant-numeric:tabular-nums}
+.score-max{font-size:12.5px;color:var(--k-card-sub);font-weight:600}
+.score-thresh{margin-left:auto;font-size:11px;color:var(--k-card-sub);white-space:nowrap}
+.crit-list{margin-top:11px;display:flex;flex-direction:column;gap:7px}
+.crit-row{display:grid;grid-template-columns:62px minmax(0,1fr) 42px;align-items:center;gap:8px;font-size:12px}
+.crit-label{color:var(--k-card-sub);white-space:nowrap}
+.crit-bar{height:5px;border-radius:99px;background:var(--k-card-line);overflow:hidden}
+.crit-fill{display:block;height:100%;border-radius:99px;background:#EAB308}
+.grade-card.is-pass .crit-fill{background:#22C55E}
+.grade-card.is-fail .crit-fill{background:#F59E0B}
+.crit-score{text-align:right;color:var(--k-card-sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.grade-comment{margin-top:11px;padding-top:9px;border-top:1px solid var(--k-card-line);font-size:12.5px;color:var(--k-card-text);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.grade-note{margin-top:8px;font-size:10.5px;color:var(--k-card-sub)}
+
+.final-score{font-size:12.5px;color:var(--k-card-sub)}
+.final-score b{color:var(--k-card-text);font-size:16px;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:50px minmax(0,1fr);gap:5px 10px;margin:9px 0 0;font-size:12px}
+.kv dt{color:var(--k-card-sub)}
+.kv dd{margin:0;color:var(--k-card-text);line-height:1.5;overflow-wrap:anywhere}
+.result-box{margin-top:11px;border-top:1px solid var(--k-card-line);padding-top:9px}
+.result-label{font-size:11px;font-weight:800;color:var(--k-card-sub);letter-spacing:.02em}
+.result-text{
+  margin-top:6px;font-size:13px;color:var(--k-card-text);line-height:1.58;white-space:pre-wrap;
+  max-height:300px;overflow:auto;background:var(--k-card-inset);border-radius:10px;
+  padding:10px 12px;overflow-wrap:anywhere;word-break:break-word;
+}
+.btn-row{display:flex;align-items:center;gap:7px;margin-top:10px;flex-wrap:wrap}
+.mini-btn{
+  appearance:none;border:0;background:var(--k-btn);color:var(--k-btn-text);
+  font:inherit;font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px;
+  cursor:pointer;white-space:nowrap;transition:filter .15s ease,opacity .15s ease;
+}
+.mini-btn:hover{filter:brightness(.96)}
+.mini-btn.primary{background:var(--k-send);color:var(--k-send-text)}
+.mini-btn.wide{width:100%}
+.mini-btn:disabled{opacity:.45;cursor:default}
+
+/* ---------- empty state ---------- */
+.empty{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:14px 8px 10px}
+.empty-icon{width:56px;height:56px;border-radius:18px;background:#FEE500;display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.empty h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;color:var(--k-text)}
+.empty p{margin:0;font-size:12.5px;color:var(--k-sub);line-height:1.6;max-width:310px}
+.empty-line{font-size:10.5px;color:var(--k-sub);background:rgba(255,255,255,.55);border-radius:999px;padding:5px 12px;line-height:1.6;max-width:100%}
+body[data-theme="dark"] .empty-line{background:rgba(255,255,255,.08)}
+.chips-label{font-size:11px;color:var(--k-muted);margin-top:5px;letter-spacing:.02em}
+.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:340px}
+.chip-prompt{
+  appearance:none;border:0;background:var(--k-card);color:var(--k-card-text);font:inherit;
+  font-size:12px;font-weight:600;padding:8px 12px;border-radius:999px;cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.10);transition:transform .06s ease,filter .15s ease;
+}
+.chip-prompt:hover{filter:brightness(.97)}
+.chip-prompt:active{transform:scale(.98)}
+
+/* ---------- composer ---------- */
+.composer{
+  position:relative;flex:0 0 auto;background:var(--k-composer);
+  border-top:1px solid rgba(0,0,0,.06);
+  padding:0 10px calc(8px + env(safe-area-inset-bottom));
+}
+body[data-theme="dark"] .composer{border-top-color:rgba(255,255,255,.06)}
+.target-row{display:flex;gap:6px;overflow-x:auto;padding:7px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.target-row::-webkit-scrollbar{display:none}
+.target-pill{
+  flex:0 0 auto;appearance:none;border:0;background:var(--k-input);color:var(--k-sub);
+  font:inherit;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;
+  cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease;
+}
+.target-pill.is-on{background:var(--k-send);color:var(--k-send-text);font-weight:800}
+.composer-row{display:flex;align-items:flex-end;gap:8px}
+.plus-btn{
+  flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:0;background:var(--k-input);
+  color:var(--k-sub);font-size:21px;line-height:1;cursor:pointer;padding:0 0 2px;
+  display:flex;align-items:center;justify-content:center;
+}
+.plus-btn:hover{filter:brightness(.96)}
+.input-pill{flex:1 1 auto;min-width:0;display:flex;align-items:center;background:var(--k-input);border-radius:20px;padding:0 12px}
+#input{
+  flex:1 1 auto;min-width:0;resize:none;border:0;outline:0;background:transparent;
+  color:var(--k-input-text);font:inherit;font-size:14.5px;line-height:1.45;
+  padding:9px 0;max-height:104px;min-height:22px;
+}
+#input::placeholder{color:var(--k-placeholder)}
+#input:disabled{opacity:.55}
+.send-btn{
+  flex:0 0 auto;appearance:none;border:0;background:var(--k-send);color:var(--k-send-text);
+  font:inherit;font-size:13px;font-weight:800;padding:0 15px;height:36px;border-radius:18px;
+  cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease;
+}
+.send-btn:disabled{background:var(--k-send-off);color:var(--k-send-off-text);cursor:default}
+
+/* quick popover */
+.quick-pop{
+  position:absolute;left:10px;right:10px;bottom:calc(100% + 8px);z-index:25;
+  background:var(--k-card);color:var(--k-card-text);border-radius:16px;
+  box-shadow:0 8px 28px rgba(0,0,0,.22);padding:12px 14px;
+}
+.quick-pop h4{margin:0 0 8px;font-size:11px;font-weight:800;color:var(--k-card-sub);letter-spacing:.02em}
+.quick-pop h4:not(:first-child){margin-top:10px}
+.quick-pop .chips{justify-content:flex-start;max-width:none;margin-bottom:0}
+.quick-pop .chip-prompt{background:var(--k-input);box-shadow:none;color:var(--k-card-text)}
+.quick-targets{display:flex;flex-wrap:wrap;gap:6px}
+.quick-targets .target-pill{background:var(--k-input);color:var(--k-card-sub)}
+.quick-targets .target-pill.is-on{background:var(--k-send);color:var(--k-send-text)}
+
+/* toast */
+.toast{
+  position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));z-index:30;
+  transform:translateX(-50%) translateY(8px);max-width:calc(100% - 32px);
+  background:rgba(25,25,25,.9);color:#fff;font-size:12.5px;font-weight:600;
+  padding:9px 15px;border-radius:999px;text-align:center;line-height:1.45;
+  box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;
+  transition:opacity .2s ease,transform .2s ease;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.warn{background:rgba(120,63,4,.94)}
+
+/* ---------- settings drawer ---------- */
+.drawer-backdrop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.42);animation:fadeIn .18s ease}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(420px,100%);
+  display:flex;flex-direction:column;background:var(--k-drawer);color:var(--k-text);
+  box-shadow:-12px 0 36px rgba(0,0,0,.25);animation:drawerIn .22s ease;
+}
+.drawer-head{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(13px + env(safe-area-inset-top)) 16px 11px;border-bottom:1px solid var(--k-line);
+}
+.drawer-head h2{margin:0;font-size:16px;font-weight:800}
+.drawer-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 16px calc(26px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.sec{padding:13px 0;border-bottom:1px solid var(--k-line)}
+.sec:last-of-type{border-bottom:0}
+.sec-title{margin:0 0 9px;font-size:12.5px;font-weight:800;color:var(--k-sub);letter-spacing:.02em}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:9px;font-size:11.5px;font-weight:700;color:var(--k-sub)}
+.field input,.field select{
+  width:100%;background:var(--k-input);border:1px solid var(--k-line);border-radius:9px;
+  color:var(--k-input-text);font:inherit;font-size:13px;font-weight:500;padding:8px 10px;outline:none;min-width:0;
+}
+.field input:focus,.field select:focus{border-color:#E5A500;box-shadow:0 0 0 2px rgba(254,229,0,.4)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two-col .field{margin-bottom:8px}
+.key-row{display:flex;gap:6px}
+.key-row input{flex:1 1 auto}
+.subsec{margin:2px 0 4px;padding:10px 12px;border:1px solid var(--k-line);border-radius:12px;background:var(--k-drawer-card)}
+.status-line{margin:6px 0 0;font-size:11px;color:var(--k-muted);line-height:1.45;overflow-wrap:anywhere}
+.note{margin:6px 0 0;font-size:11px;color:var(--k-muted);line-height:1.55}
+code{font-family:var(--mono);font-size:10.5px;color:var(--k-text);background:var(--k-input);border:1px solid var(--k-line);border-radius:5px;padding:0 4px;word-break:break-all}
+.check-row{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:12.5px;color:var(--k-text);line-height:1.45;cursor:pointer}
+.check-row input{margin:2px 0 0;flex:0 0 auto;accent-color:#E5A500}
+.check-row small{display:block;margin-top:2px;font-size:11px;color:var(--k-muted)}
+.conn-status{margin:8px 0 0;font-size:12px;font-weight:700;line-height:1.45;border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;white-space:pre-wrap}
+.conn-status.is-ok{color:var(--k-green);background:var(--k-green-soft)}
+.conn-status.is-err{color:var(--k-red);background:var(--k-red-soft)}
+.conn-status.is-busy{color:var(--k-card-sub);background:var(--k-input)}
+.emp-list{display:flex;flex-direction:column;gap:8px;margin-bottom:9px}
+.emp-row{border:1px solid var(--k-line);border-radius:12px;padding:8px 9px;background:var(--k-drawer-card)}
+.emp-top{display:flex;align-items:center;gap:7px}
+.avatar-sm{width:28px;height:28px;font-size:12.5px;border-radius:38%}
+.emp-name{
+  flex:1 1 auto;min-width:0;background:var(--k-input);border:1px solid var(--k-line);border-radius:8px;
+  color:var(--k-input-text);font:inherit;font-size:12.5px;font-weight:700;padding:6px 8px;outline:none;
+}
+.emp-role{
+  width:100%;margin-top:6px;background:var(--k-input);border:1px solid var(--k-line);border-radius:8px;
+  color:var(--k-sub);font:inherit;font-size:11.5px;padding:6px 8px;outline:none;
+}
+.emp-name:focus,.emp-role:focus{border-color:#E5A500}
+.emp-actions{display:flex;gap:4px;flex:0 0 auto}
+.icon-mini{
+  appearance:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--k-line);background:var(--k-input);
+  color:var(--k-sub);font-size:12px;cursor:pointer;padding:0;line-height:1;
+}
+.icon-mini:hover{color:var(--k-text)}
+.icon-mini:disabled{opacity:.3;cursor:default}
+.icon-mini.danger:hover{color:var(--k-red);border-color:var(--k-red)}
+.ap-result{
+  margin:9px 0 0;padding:9px 10px;background:var(--k-input);border:1px solid var(--k-line);border-radius:10px;
+  font:11px/1.5 var(--mono);color:var(--k-card-text);max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-all;
+}
+.foot-note{margin:14px 0 0;font-size:10.5px;color:var(--k-muted);text-align:center;line-height:1.55}
+
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes dotbounce{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes drawerIn{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+
+@media (min-width:800px){
+  body{background:#9FB6CA}
+  body[data-theme="dark"]{background:#101216}
+  .app{border-left:1px solid rgba(0,0,0,.08);border-right:1px solid rgba(0,0,0,.08);box-shadow:0 0 30px rgba(0,0,0,.12)}
+  body[data-theme="dark"] .app{border-left-color:rgba(255,255,255,.06);border-right-color:rgba(255,255,255,.06)}
+  .feed{padding:16px 18px 20px}
+  .composer{padding-left:16px;padding-right:16px}
+  .quick-pop{left:16px;right:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body data-theme="light">
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1 class="brand-name">AI 단톡방</h1>
+      <span class="member-count" id="memberCount">4</span>
+      <span class="mode-badge" id="modeBadge" data-live="0" data-ok="0"><i class="badge-dot" aria-hidden="true"></i><span id="modeBadgeText">체험</span></span>
+    </div>
+    <div class="top-actions">
+      <button id="newChatBtn" class="top-btn" type="button">새 대화</button>
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="설정 열기">⚙</button>
+    </div>
+  </header>
+
+  <nav class="relaybar" id="relayBar" aria-label="릴레이 진행 단계"></nav>
+
+  <main class="feed" id="feed" aria-live="polite"></main>
+
+  <footer class="composer" id="composerWrap">
+    <div class="quick-pop" id="quickPop" hidden>
+      <h4>빠른 질문 (전체 릴레이)</h4>
+      <div class="chips" id="quickChips"></div>
+      <h4>말 걸기</h4>
+      <div class="quick-targets" id="quickTargets"></div>
+    </div>
+    <div class="target-row" id="targetRow" aria-label="메시지 대상"></div>
+    <form class="composer-row" id="composer" autocomplete="off">
+      <button id="plusBtn" class="plus-btn" type="button" aria-label="빠른 메뉴">+</button>
+      <div class="input-pill">
+        <textarea id="input" rows="1" maxlength="2000" placeholder="팀장에게 요청할 일을 입력하세요" aria-label="메시지 입력"></textarea>
+      </div>
+      <button class="send-btn" id="sendBtn" type="submit" disabled>전송</button>
+    </form>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<div class="drawer-backdrop" id="settingsBackdrop" hidden></div>
+<aside class="drawer" id="settingsDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="drawer-head">
+    <h2 id="settingsTitle">⚙ 설정</h2>
+    <button id="settingsClose" class="icon-btn" type="button" aria-label="설정 닫기">✕</button>
+  </div>
+  <div class="drawer-body">
+
+    <section class="sec">
+      <h3 class="sec-title">AI 연결</h3>
+      <label class="field"><span>제공자</span>
+        <select id="provider">
+          <option value="sim">체험 모드 (키 0개 · 내장 시뮬레이션)</option>
+          <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
+          <option value="groq">Groq (llama-3.3-70b-versatile)</option>
+          <option value="openai">OpenAI (ChatGPT API · gpt-4o-mini)</option>
+          <option value="ollama">Ollama (로컬 127.0.0.1:11434)</option>
+        </select>
+      </label>
+      <p class="note" id="simNote">무료 체험은 내장 시뮬레이션으로 릴레이·채점 과정을 보여 줍니다. 실제 AI가 아닙니다.</p>
+      <p class="note" id="openaiNote" hidden>OpenAI API 키(종량제)가 필요해요. ChatGPT 무료 일반 계정은 외부 웹앱에서 직접 연결되지 않아요.</p>
+
+      <div class="subsec" id="keyBox" hidden>
+        <label class="field"><span>API 키</span>
+          <div class="key-row">
+            <input id="apiKey" type="password" spellcheck="false" autocomplete="off" placeholder="API 키를 붙여넣으세요">
+            <button id="keyShowBtn" type="button" class="mini-btn">보기</button>
+          </div>
+        </label>
+        <label class="check-row"><input type="checkbox" id="persistKey">
+          <span>이 브라우저에 저장 (localStorage)<small>끄면 세션에만 보관 (기본) · 탭을 닫으면 삭제</small></span>
+        </label>
+        <div class="btn-row">
+          <button id="saveKeyBtn" type="button" class="mini-btn primary">키 저장</button>
+          <button id="deleteKeyBtn" type="button" class="mini-btn">키 삭제</button>
+        </div>
+        <p id="keyStatus" class="status-line">저장된 키 없음</p>
+        <p class="note">키는 이 브라우저 저장소에만 보관되며, 실제 AI 요청은 브라우저에서 제공자 API로 직접 전송됩니다.<br>· Gemini: <code>aistudio.google.com/apikey</code><br>· Groq: <code>console.groq.com/keys</code><br>· OpenAI: <code>platform.openai.com/api-keys</code></p>
+      </div>
+
+      <div class="subsec" id="ollamaBox" hidden>
+        <label class="field"><span>Ollama 주소</span>
+          <input id="ollamaUrl" type="url" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:11434">
+        </label>
+        <label class="field"><span>모델 이름</span>
+          <input id="ollamaModel" type="text" spellcheck="false" autocomplete="off" placeholder="llama3.2">
+        </label>
+        <p class="note">키가 필요 없습니다. PC에서 <code>ollama serve</code>가 켜져 있어야 하고, 이 브라우저에서 <code>127.0.0.1:11434</code>에 접근할 수 있어야 합니다.</p>
+      </div>
+
+      <div class="btn-row">
+        <button id="testConnBtn" type="button" class="mini-btn">연결 테스트</button>
+      </div>
+      <p id="connStatus" class="conn-status" hidden></p>
+
+      <label class="check-row" id="demoReworkRow">
+        <input type="checkbox" id="demoRework">
+        <span>스마트 재작업 데모<small>체험 모드에서 1차 72점 불합격 → 재작업 → 2차 합격 과정을 시연합니다</small></span>
+      </label>
+    </section>
+
+    <section class="sec">
+      <h3 class="sec-title">화면 테마</h3>
+      <label class="field"><span>카카오톡 테마</span>
+        <select id="themeSelect">
+          <option value="light">카카오톡 라이트 (기본)</option>
+          <option value="dark">카카오톡 다크</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="sec">
+      <h3 class="sec-title">알림</h3>
+      <label class="check-row"><input type="checkbox" id="soundToggle">
+        <span>완료 알림음<small>작업이 끝나면 짧은 소리로 알려 줍니다</small></span>
+      </label>
+      <label class="check-row"><input type="checkbox" id="osNotifyToggle">
+        <span>브라우저 OS 알림<small>권한 허용 필요 · 기본 꺼짐</small></span>
+      </label>
+      <p id="notifyStatus" class="status-line"></p>
+    </section>
+
+    <section class="sec">
+      <h3 class="sec-title">단톡방 멤버 관리</h3>
+      <div class="two-col">
+        <label class="field"><span>합격 기준 점수</span>
+          <input id="passScore" type="number" min="50" max="100" step="1" inputmode="numeric">
+        </label>
+        <label class="field"><span>최대 재작업 횟수</span>
+          <input id="maxReworks" type="number" min="0" max="5" step="1" inputmode="numeric">
+        </label>
+      </div>
+      <div id="empList" class="emp-list"></div>
+      <button id="addEmpBtn" type="button" class="mini-btn wide">+ 직원 추가</button>
+      <p class="note">↑ ↓ 로 순서를 바꾸면 릴레이 순서에 바로 반영됩니다. 이름·역할 지시를 바꾸면 다음 대화부터 적용됩니다. 직원은 최소 1명이 필요합니다.</p>
+    </section>
+
+    <section class="sec">
+      <h3 class="sec-title">AgentPhone 연동 (선택)</h3>
+      <p class="note">폰의 AgentPhone 오케스트레이션 통로에 연결해 <code>device_info</code>·<code>read_screen</code> 도구를 호출할 수 있습니다. 비워 두면 사용하지 않습니다.</p>
+      <label class="field"><span>Base URL</span>
+        <input id="apBase" type="url" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:8790">
+      </label>
+      <label class="field"><span>Bearer 토큰 (선택 · 세션에만 보관)</span>
+        <input id="apToken" type="password" spellcheck="false" autocomplete="off" placeholder="토큰">
+      </label>
+      <div class="btn-row">
+        <button id="apHealthBtn" type="button" class="mini-btn">연결 테스트</button>
+        <button id="apToolsBtn" type="button" class="mini-btn">도구 목록</button>
+        <button id="apDeviceBtn" type="button" class="mini-btn">device_info</button>
+        <button id="apReadBtn" type="button" class="mini-btn">read_screen</button>
+      </div>
+      <pre id="apResult" class="ap-result" hidden></pre>
+    </section>
+
+    <section class="sec">
+      <h3 class="sec-title">내보내기</h3>
+      <div class="btn-row">
+        <button id="exportAllBtn" type="button" class="mini-btn">대화 전체 .md</button>
+        <button id="exportFinalBtn" type="button" class="mini-btn">최종 결과 .md</button>
+      </div>
+    </section>
+
+    <p class="foot-note">🔒 모든 대화와 설정은 이 브라우저 안에서만 처리됩니다. 서버 없음 · 외부 CDN 없음 · 추적 없음.</p>
+  </div>
+</aside>
+
+<script>
+'use strict';
+
+/* ============================================================
+   AI 단톡방 — constants
+   ============================================================ */
+const SETTINGS_KEY = 'aiGroupchat.settings.v2';
+const KEY_PREFIX = 'aiGroupchat.key.';
+const AP_TOKEN_KEY = 'aiGroupchat.aptoken';
+
+const CRITERIA = [
+  { key: 'req', label: '요청 충족도', max: 30 },
+  { key: 'acc', label: '정확성', max: 25 },
+  { key: 'fin', label: '완성도', max: 25 },
+  { key: 'read', label: '가독성', max: 20 },
+];
+const PROVIDERS = {
+  sim: { name: '체험 모드', short: '체험', needsKey: false, model: '' },
+  gemini: { name: 'Google Gemini (gemini-2.5-flash)', short: 'Gemini 2.5 Flash', needsKey: true, model: 'gemini-2.5-flash' },
+  groq: { name: 'Groq (llama-3.3-70b-versatile)', short: 'Groq Llama 3.3', needsKey: true, model: 'llama-3.3-70b-versatile' },
+  openai: { name: 'OpenAI (gpt-4o-mini)', short: 'OpenAI gpt-4o-mini', needsKey: true, model: 'gpt-4o-mini' },
+  ollama: { name: 'Ollama (로컬)', short: 'Ollama', needsKey: false, model: '' },
+};
+const PROVIDER_IDS = ['sim', 'gemini', 'groq', 'openai', 'ollama'];
+const QUICK_PROMPTS = ['쿠팡 스탠드 홍보글 써 줘', '앱 기능 아이디어 3개', '하루 공부 계획표'];
+const EMP_EMOJIS = ['💡', '✏️', '📊', '🎯', '🧩', '📝', '📣', '🧪', '🚀', '🗂️'];
+const AVATAR_COLORS = ['#79B8F5', '#7FD1A3', '#F39CB4', '#C5B3F0', '#F5B37C', '#7AD0D0', '#CBD96A', '#F2A0A0'];
+const WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+const WEAK_TIPS = {
+  '요청 충족도': ['요청의 핵심 문장을 첫 줄에 그대로 반영하기', '빠진 요구사항이 없는지 항목별로 대조하기'],
+  '정확성': ['타깃과 혜택을 첫 문장에 분명히 적기', '모호하거나 과장된 표현을 구체적인 사실로 바꾸기'],
+  '완성도': ['빠진 항목(마무리·주의사항) 채우기', '요청한 범위와 분량에 맞추기'],
+  '가독성': ['문장을 짧게 끊고 목록으로 정리하기', '마무리 문장(CTA)을 한 줄로 간결하게'],
+};
+
+let uidCounter = 0;
+function newId() { return 'emp-' + Date.now().toString(36) + '-' + (++uidCounter); }
+function defaultEmployees() {
+  return [
+    { id: 'emp-plan', emoji: '🧭', name: '기획자', role: '요구사항을 정리하고 작업 구조와 핵심 포인트를 잡는다.' },
+    { id: 'emp-build', emoji: '🛠️', name: '실행자', role: '기획을 바탕으로 실제 초안·결과물을 작성한다.' },
+    { id: 'emp-review', emoji: '🔍', name: '검수자', role: '오류·빠진 부분·완성도를 점검하고 다듬는다.' },
+  ];
+}
+
+const state = {
+  provider: 'sim',
+  theme: 'light',
+  persistKey: false,
+  demoRework: false,
+  passScore: 80,
+  maxReworks: 2,
+  soundOn: true,
+  osNotify: false,
+  apBase: '',
+  ollamaUrl: 'http://127.0.0.1:11434',
+  ollamaModel: 'llama3.2',
+  employees: defaultEmployees(),
+  target: 'relay',
+  connOk: null,
+  // runtime
+  status: 'idle',        // idle | running | done
+  transcript: [],
+  activeStep: null,
+  activeMark: 'active',  // active | success | warn
+  finalResult: null,
+  runId: 0,
+  lastDateKey: null,
+};
+
+let emptyEl = null;
+let emptyFlowEl = null;
+let activeAbort = null;
+let toastTimer = null;
+let audioCtx = null;
+const cancelFns = new Set();
+
+/* ============================================================
+   DOM refs
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const feed = $('feed');
+const relayBar = $('relayBar');
+const inputEl = $('input');
+const sendBtn = $('sendBtn');
+
+/* ============================================================
+   Utilities
+   ============================================================ */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) {
+    for (const k in attrs) {
+      const v = attrs[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'value') el.value = v;
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, String(v));
+    }
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+function clip(s, n) {
+  s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  if (s.length <= n) return s;
+  return s.slice(0, Math.max(0, n - 1)) + '…';
+}
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function fmtKakaoTime(d) {
+  const hh = d.getHours();
+  const ampm = hh < 12 ? '오전' : '오후';
+  let h12 = hh % 12;
+  if (h12 === 0) h12 = 12;
+  return ampm + ' ' + h12 + ':' + pad2(d.getMinutes());
+}
+function fmtKakaoDate(d) {
+  return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEKDAYS[d.getDay()];
+}
+function dateKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function fmtDateTime(d) {
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function fileStamp() {
+  const d = new Date();
+  return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes());
+}
+function clampInt(v, min, max, fallback) {
+  const n = parseInt(String(v), 10);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return Math.abs(h >>> 0);
+}
+function displayName(e) { return String(e && e.name || '').trim() || '직원'; }
+function shortLabel(name) {
+  let s = String(name || '').trim() || '직원';
+  if (s.length >= 3 && /자$/.test(s)) s = s.slice(0, -1);
+  if (s.length > 6) s = s.slice(0, 6) + '…';
+  return s;
+}
+function alive(run) { return run === state.runId; }
+function wait(ms, run) { return new Promise((res) => setTimeout(() => res(alive(run)), ms)); }
+function safeGet(store, key) { try { return store.getItem(key) || ''; } catch (e) { return ''; } }
+function safeSet(store, key, val) { try { store.setItem(key, val); return true; } catch (e) { return false; } }
+function safeRemove(store, key) { try { store.removeItem(key); } catch (e) {} }
+function normalizeBase(u) { return String(u || '').trim().replace(/\/+$/, ''); }
+
+/* ============================================================
+   Storage / provider helpers
+   ============================================================ */
+function keyName(provider) { return KEY_PREFIX + provider; }
+function getKey(provider) {
+  return safeGet(window.sessionStorage, keyName(provider)) || safeGet(window.localStorage, keyName(provider));
+}
+function maskKey(k) { return k.length <= 4 ? '••••' : '••••' + k.slice(-4); }
+function providerNeedsKey(p) { return p === 'gemini' || p === 'groq' || p === 'openai'; }
+function isSim() { return state.provider === 'sim'; }
+function isLiveReady() {
+  if (state.provider === 'sim') return false;
+  if (providerNeedsKey(state.provider)) return !!getKey(state.provider);
+  return state.provider === 'ollama';
+}
+function providerLabel(p) { return (PROVIDERS[p] && PROVIDERS[p].name) || p; }
+function saveKeyFor(provider, key) {
+  safeRemove(window.sessionStorage, keyName(provider));
+  safeRemove(window.localStorage, keyName(provider));
+  if (state.persistKey) safeSet(window.localStorage, keyName(provider), key);
+  else safeSet(window.sessionStorage, keyName(provider), key);
+}
+function ollamaBase() {
+  const el = $('ollamaUrl');
+  const raw = el && el.value ? el.value : state.ollamaUrl;
+  return normalizeBase(raw) || 'http://127.0.0.1:11434';
+}
+function ollamaModel() {
+  const el = $('ollamaModel');
+  const raw = el && el.value ? el.value : state.ollamaModel;
+  return String(raw || '').trim() || 'llama3.2';
+}
+
+function loadSettings() {
+  let s = null;
+  try { s = JSON.parse(window.localStorage.getItem(SETTINGS_KEY) || 'null'); } catch (e) { s = null; }
+  if (!s || typeof s !== 'object') return;
+  if (PROVIDER_IDS.indexOf(s.provider) >= 0) state.provider = s.provider;
+  if (s.theme === 'dark' || s.theme === 'light') state.theme = s.theme;
+  if (typeof s.persistKey === 'boolean') state.persistKey = s.persistKey;
+  if (typeof s.demoRework === 'boolean') state.demoRework = s.demoRework;
+  if (Number.isFinite(s.passScore)) state.passScore = clampInt(s.passScore, 50, 100, 80);
+  if (Number.isFinite(s.maxReworks)) state.maxReworks = clampInt(s.maxReworks, 0, 5, 2);
+  if (typeof s.soundOn === 'boolean') state.soundOn = s.soundOn;
+  if (typeof s.osNotify === 'boolean') state.osNotify = s.osNotify;
+  if (typeof s.apBase === 'string') state.apBase = s.apBase;
+  if (typeof s.ollamaUrl === 'string' && s.ollamaUrl) state.ollamaUrl = s.ollamaUrl;
+  if (typeof s.ollamaModel === 'string' && s.ollamaModel) state.ollamaModel = s.ollamaModel;
+  if (Array.isArray(s.employees) && s.employees.length >= 1) {
+    const emps = [];
+    for (const e of s.employees) {
+      if (!e || typeof e !== 'object') continue;
+      const name = typeof e.name === 'string' ? e.name.slice(0, 20) : '';
+      if (!name.trim()) continue;
+      emps.push({
+        id: (typeof e.id === 'string' && e.id) ? e.id : newId(),
+        emoji: (typeof e.emoji === 'string' && e.emoji) ? e.emoji.slice(0, 4) : '👤',
+        name: name,
+        role: typeof e.role === 'string' ? e.role.slice(0, 140) : '',
+      });
+    }
+    if (emps.length) state.employees = emps;
+  }
+}
+function saveSettings() {
+  try {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      provider: state.provider, theme: state.theme, persistKey: state.persistKey,
+      demoRework: state.demoRework, passScore: state.passScore, maxReworks: state.maxReworks,
+      soundOn: state.soundOn, osNotify: state.osNotify, apBase: state.apBase,
+      ollamaUrl: state.ollamaUrl, ollamaModel: state.ollamaModel, employees: state.employees,
+    }));
+  } catch (e) {}
+}
+function applyTheme() {
+  document.body.dataset.theme = state.theme === 'dark' ? 'dark' : 'light';
+}
+
+/* ============================================================
+   Toast / copy / download / sound / OS notification
+   ============================================================ */
+function toast(text, tone, ms) {
+  const t = $('toast');
+  t.textContent = text;
+  t.className = 'toast show ' + (tone || 'ok');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast ' + (tone || 'ok'); }, ms || 2600);
+}
+
+async function copyText(text, okMsg) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      toast(okMsg || '복사했습니다', 'ok', 2200);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    toast(ok ? (okMsg || '복사했습니다') : '복사에 실패했습니다 — 길게 눌러 직접 복사해 주세요', ok ? 'ok' : 'warn', 2400);
+    return ok;
+  } catch (e2) {
+    toast('복사에 실패했습니다', 'warn', 2200);
+    return false;
+  }
+}
+
+function downloadText(filename, text) {
+  try {
+    const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+    return true;
+  } catch (e) {
+    toast('파일 저장에 실패했습니다', 'warn', 2400);
+    return false;
+  }
+}
+
+function playChime(passed) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = audioCtx || new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const notes = passed ? [783.99, 1046.5] : [523.25, 392.0];
+    notes.forEach((f, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      const t0 = now + i * 0.14;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.11, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.32);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0); o.stop(t0 + 0.36);
+    });
+  } catch (e) {}
+}
+
+function osNotify(title, body) {
+  try {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'granted') new Notification(title, { body: body });
+  } catch (e) {}
+}
+
+/* ============================================================
+   Relay step bar
+   ============================================================ */
+function relaySteps() {
+  const steps = [{ id: 'user', label: '나' }, { id: 'lead', label: '팀장' }];
+  for (const e of state.employees) steps.push({ id: 'emp:' + e.id, label: shortLabel(displayName(e)) });
+  steps.push({ id: 'grade', label: '채점' });
+  steps.push({ id: 'final', label: '완료' });
+  return steps;
+}
+function paintRelay() {
+  const steps = relaySteps();
+  const ai = state.activeStep ? steps.findIndex((s) => s.id === state.activeStep) : -1;
+  relayBar.textContent = '';
+  steps.forEach((s, i) => {
+    if (i > 0) relayBar.append(h('span', { class: 'rar', 'aria-hidden': 'true', text: '›' }));
+    let st = 'pending';
+    if (ai >= 0) {
+      if (i < ai) st = 'done';
+      else if (i === ai) st = state.activeMark;
+    }
+    relayBar.append(h('span', { class: 'rstep', 'data-step': s.id, 'data-state': st },
+      h('i', { class: 'rdot', 'aria-hidden': 'true' }),
+      h('span', { class: 'rlbl', text: s.label })
+    ));
+  });
+  const act = relayBar.querySelector('[data-state="active"],[data-state="success"],[data-state="warn"]');
+  if (act) {
+    const target = Math.max(0, act.offsetLeft - relayBar.clientWidth / 2 + act.offsetWidth / 2);
+    try { relayBar.scrollLeft = target; } catch (e) {}
+  }
+}
+function setActiveStep(id, mark) {
+  state.activeStep = id;
+  state.activeMark = mark || 'active';
+  paintRelay();
+}
+
+/* ============================================================
+   Actors & Kakao squircle avatars
+   ============================================================ */
+function leadActor() { return { kind: 'lead', id: 'lead', name: '팀장', emoji: '👑', roleLabel: '팀 리드', role: '' }; }
+function empActor(emp, idx) {
+  return {
+    kind: 'emp', id: emp.id, name: displayName(emp), emoji: emp.emoji || '👤',
+    roleLabel: '직원 ' + (idx + 1), role: emp.role || '', idx: idx,
+  };
+}
+function avatarFor(actor) {
+  if (actor.kind === 'lead') return { label: '팀', bg: '#191919', fg: '#FEE500' };
+  let idx = (typeof actor.idx === 'number') ? actor.idx : state.employees.findIndex((e) => e.id === actor.id);
+  if (idx < 0) idx = 0;
+  const nm = String(actor.name || '직원').trim();
+  return { label: nm.slice(0, 1) || '직', bg: AVATAR_COLORS[idx % AVATAR_COLORS.length], fg: '#191919' };
+}
+function publicSpeaker(a) {
+  const av = avatarFor(a);
+  return { kind: a.kind, name: a.name, emoji: a.emoji, roleLabel: a.roleLabel || '', avatarLabel: av.label, avatarBg: av.bg, avatarFg: av.fg };
+}
+function speakerStepId(speaker) {
+  if (speaker.kind === 'lead') return 'lead';
+  return 'emp:' + speaker.id;
+}
+function actorName(e) { return displayName(e); }
+function resolveTargetActor(targetId) {
+  if (targetId === 'lead') return leadActor();
+  if (typeof targetId === 'string' && targetId.indexOf('emp:') === 0) {
+    const id = targetId.slice(4);
+    const idx = state.employees.findIndex((e) => e.id === id);
+    if (idx >= 0) return empActor(state.employees[idx], idx);
+  }
+  return leadActor();
+}
+
+/* ============================================================
+   Feed rendering (safe DOM builders only — textContent)
+   ============================================================ */
+function renderRecord(rec) {
+  switch (rec.type) {
+    case 'user': return userNode(rec);
+    case 'lead':
+    case 'employee': return speakerNode(rec);
+    case 'grade': return gradeNode(rec);
+    case 'final': return finalNode(rec);
+    case 'notice': return h('div', { class: 'sys-pill' + (rec.tone === 'warn' ? ' is-warn' : ''), 'data-kind': 'notice', text: rec.text });
+  }
+  return h('div');
+}
+
+function userNode(rec) {
+  return h('div', { class: 'msg msg-user', 'data-kind': 'user' },
+    h('div', { class: 'msg-body' },
+      h('div', { class: 'msg-line' },
+        h('span', { class: 'msg-time', text: fmtKakaoTime(rec.time) }),
+        h('div', { class: 'bubble bubble-user', text: rec.text })
+      )
+    )
+  );
+}
+
+function avatarEl(sp, extraClass) {
+  return h('div', {
+    class: 'avatar' + (extraClass ? ' ' + extraClass : ''), 'aria-hidden': 'true',
+    style: 'background:' + sp.avatarBg + ';color:' + sp.avatarFg, text: sp.avatarLabel,
+  });
+}
+
+function speakerNode(rec) {
+  const sp = rec.speaker;
+  return h('div', { class: 'msg ' + (rec.type === 'lead' ? 'msg-lead' : 'msg-emp'), 'data-kind': rec.type, 'data-speaker': sp.name },
+    avatarEl(sp),
+    h('div', { class: 'msg-body' },
+      h('div', { class: 'msg-meta' },
+        h('span', { class: 'msg-name', text: sp.name }),
+        sp.roleLabel ? h('span', { class: 'msg-role', text: sp.roleLabel }) : null
+      ),
+      h('div', { class: 'msg-line' },
+        h('div', { class: 'bubble' }, h('div', { class: 'bubble-text', text: rec.text })),
+        h('span', { class: 'msg-time', text: fmtKakaoTime(rec.time) })
+      )
+    )
+  );
+}
+
+function gradeNode(rec) {
+  const g = rec.grade;
+  const card = h('div', { class: 'card grade-card ' + (g.passed ? 'is-pass' : 'is-fail'), 'data-score': String(g.score), 'data-passed': g.passed ? '1' : '0' },
+    h('div', { class: 'card-head' },
+      h('div', { class: 'card-title' },
+        h('span', { text: '👑 팀장 채점 결과' }),
+        h('span', { class: 'round-chip', text: g.attempt + '차 채점' })
+      ),
+      h('span', { class: 'verdict ' + (g.passed ? 'verdict-pass' : 'verdict-fail'), text: g.passed ? '합격' : '불합격' })
+    ),
+    h('div', { class: 'card-body' },
+      h('div', { class: 'score-line' },
+        h('span', { class: 'score-big', text: String(g.score) }),
+        h('span', { class: 'score-max', text: '/ 100' }),
+        h('span', { class: 'score-thresh', text: '합격 기준 ' + g.passScore + '점' })
+      ),
+      h('div', { class: 'crit-list' }, g.criteria.map((c) => h('div', { class: 'crit-row' },
+        h('span', { class: 'crit-label', text: c.label }),
+        h('div', { class: 'crit-bar' }, h('i', { class: 'crit-fill', style: 'width:' + Math.round(c.score / c.max * 100) + '%' })),
+        h('span', { class: 'crit-score', text: c.score + '/' + c.max })
+      ))),
+      g.comment ? h('div', { class: 'grade-comment', text: g.comment }) : null,
+      g.unparsed ? h('div', { class: 'grade-note', text: '※ 채점 형식을 해석하지 못해 합격 기준 점수로 처리하고 원문을 함께 기록했습니다.' }) : null
+    )
+  );
+  const sp = rec.speaker;
+  return h('div', { class: 'msg msg-lead card-msg', 'data-kind': 'grade' },
+    avatarEl(sp),
+    h('div', { class: 'msg-body' },
+      h('div', { class: 'msg-meta' },
+        h('span', { class: 'msg-name', text: sp.name }),
+        h('span', { class: 'msg-role', text: '채점표' })
+      ),
+      card
+    )
+  );
+}
+
+function finalNode(rec) {
+  const f = rec.final;
+  const verdictText = f.passed ? ('합격 · ' + f.score + '점') : (f.maxed ? ('기준 미달 · ' + f.score + '점') : ('종료 · ' + f.score + '점'));
+  const copyBtn = h('button', { type: 'button', class: 'mini-btn primary', onclick: () => copyText(f.resultText, '결과물을 복사했습니다') }, '결과 복사');
+  const mdBtn = h('button', { type: 'button', class: 'mini-btn', onclick: () => { downloadText('ai-groupchat-final-' + fileStamp() + '.md', buildFinalMd() || ''); toast('최종 결과를 .md로 저장했습니다', 'ok'); } }, '결과 .md');
+  const allBtn = h('button', { type: 'button', class: 'mini-btn', onclick: () => { downloadText('ai-groupchat-chat-' + fileStamp() + '.md', buildTranscriptMd()); toast('대화 전체를 .md로 저장했습니다', 'ok'); } }, '전체 대화 .md');
+  const card = h('div', { class: 'card final-card ' + (f.passed ? 'is-pass' : 'is-warn'), 'data-score': String(f.score), 'data-passed': f.passed ? '1' : '0', 'data-rework': String(f.reworkCount) },
+    h('div', { class: 'card-head' },
+      h('div', { class: 'card-title' }, h('span', { text: '✅ 최종 완료' })),
+      h('span', { class: 'verdict ' + (f.passed ? 'verdict-pass' : 'verdict-warn'), text: verdictText })
+    ),
+    h('div', { class: 'card-body' },
+      h('div', { class: 'final-score' }, '최종 점수 ', h('b', { text: String(f.score) }), ' / 100 · 합격 기준 ' + f.passScore + '점'),
+      h('dl', { class: 'kv' },
+        h('dt', { text: '요청' }), h('dd', { text: f.request }),
+        h('dt', { text: '릴레이' }), h('dd', { text: f.path.join(' → ') }),
+        h('dt', { text: '재작업' }), h('dd', { text: f.reworkCount + '회' + (f.maxed ? ' (최대 재작업 도달)' : '') })
+      ),
+      h('div', { class: 'result-box' },
+        h('div', { class: 'result-label', text: '결과물' }),
+        h('div', { class: 'result-text', text: f.resultText })
+      ),
+      h('div', { class: 'btn-row' }, copyBtn, mdBtn, allBtn)
+    )
+  );
+  const sp = rec.speaker;
+  return h('div', { class: 'msg msg-lead card-msg', 'data-kind': 'final' },
+    avatarEl(sp),
+    h('div', { class: 'msg-body' },
+      h('div', { class: 'msg-meta' },
+        h('span', { class: 'msg-name', text: sp.name }),
+        h('span', { class: 'msg-role', text: '완료 보고' })
+      ),
+      card
+    )
+  );
+}
+
+function scrollBottom() { feed.scrollTop = feed.scrollHeight; }
+
+function addRecord(rec) {
+  rec.time = new Date();
+  hideEmptyState();
+  const dk = dateKey(rec.time);
+  if (state.lastDateKey !== dk) {
+    state.lastDateKey = dk;
+    feed.appendChild(h('div', { class: 'date-divider', text: fmtKakaoDate(rec.time) }));
+  }
+  rec.node = renderRecord(rec);
+  state.transcript.push(rec);
+  feed.appendChild(rec.node);
+  if (rec.handoff) {
+    feed.appendChild(h('div', { class: 'sys-pill handoff-pill', 'data-handoff': rec.handoff, text: rec.speaker.name + ' → ' + rec.handoff + ' 전달' }));
+  }
+  scrollBottom();
+  updateExportButtons();
+  return rec;
+}
+
+function postSpeakerBubble(speaker, text, handoffTo) {
+  addRecord({
+    type: speaker.kind === 'lead' ? 'lead' : 'employee',
+    speaker: publicSpeaker(speaker),
+    text: String(text == null ? '' : text).trim(),
+    handoff: handoffTo || null,
+  });
+}
+function postGradeCard(grade) {
+  addRecord({ type: 'grade', grade: grade, speaker: publicSpeaker(leadActor()) });
+}
+
+function showTyping(speaker) {
+  removeTyping();
+  const av = avatarFor(speaker);
+  const row = h('div', { class: 'msg typing-row', id: 'typingRow', 'data-speaker': speaker.name, 'aria-label': speaker.name + ' 작성 중' },
+    h('div', { class: 'avatar', 'aria-hidden': 'true', style: 'background:' + av.bg + ';color:' + av.fg, text: av.label }),
+    h('div', { class: 'msg-body' },
+      h('div', { class: 'msg-meta' }, h('span', { class: 'msg-name', text: speaker.name }), h('span', { class: 'msg-role', text: '작성 중…' })),
+      h('div', { class: 'msg-line' }, h('div', { class: 'bubble bubble-typing' }, h('span', { class: 'dotp' }), h('span', { class: 'dotp' }), h('span', { class: 'dotp' })))
+    )
+  );
+  feed.appendChild(row);
+  scrollBottom();
+}
+function removeTyping() {
+  const t = document.getElementById('typingRow');
+  if (t) t.remove();
+}
+
+/* ============================================================
+   Empty state & quick prompts & target picker
+   ============================================================ */
+function buildEmptyState() {
+  const flow = h('div', { class: 'empty-line', id: 'emptyFlow' });
+  emptyFlowEl = flow;
+  const el = h('div', { class: 'empty', id: 'emptyState' },
+    h('div', { class: 'empty-icon', 'aria-hidden': 'true', text: '💬' }),
+    h('h2', { text: 'AI 단톡방' }),
+    h('p', { text: '메시지를 한 번 보내면 팀장이 접수하고 직원들이 차례로 일을 이어받습니다. 마지막에 팀장이 채점표로 확인한 뒤 결과를 알려 드립니다.' }),
+    flow,
+    h('div', { class: 'chips-label', text: '빠른 시작' }),
+    h('div', { class: 'chips', id: 'emptyChips' }, QUICK_PROMPTS.map((p) => h('button', {
+      type: 'button', class: 'chip-prompt', 'data-prompt': p,
+      onclick: () => useQuickPrompt(p),
+    }, p)))
+  );
+  emptyEl = el;
+  return el;
+}
+function updateEmptyFlow() {
+  if (!emptyFlowEl) return;
+  const names = state.employees.map((e) => shortLabel(displayName(e)));
+  emptyFlowEl.textContent = ['나', '👑 팀장'].concat(names).concat(['채점', '완료']).join(' → ');
+}
+function showEmptyState() {
+  if (!emptyEl) buildEmptyState();
+  updateEmptyFlow();
+  if (!emptyEl.parentNode) feed.appendChild(emptyEl);
+}
+function hideEmptyState() { if (emptyEl && emptyEl.parentNode) emptyEl.remove(); }
+
+function targetOptions() {
+  const opts = [{ id: 'relay', label: '전체 릴레이' }, { id: 'lead', label: '@팀장' }];
+  for (const e of state.employees) opts.push({ id: 'emp:' + e.id, label: '@' + displayName(e) });
+  return opts;
+}
+function targetValid(id) {
+  if (id === 'relay' || id === 'lead') return true;
+  return typeof id === 'string' && id.indexOf('emp:') === 0 && state.employees.some((e) => 'emp:' + e.id === id);
+}
+function renderTargetRow() {
+  if (!targetValid(state.target)) state.target = 'relay';
+  const opts = targetOptions();
+  const row = $('targetRow');
+  row.textContent = '';
+  for (const o of opts) {
+    row.append(h('button', {
+      type: 'button', class: 'target-pill' + (state.target === o.id ? ' is-on' : ''), 'data-target': o.id,
+      'aria-pressed': state.target === o.id ? 'true' : 'false',
+      onclick: () => { setTarget(o.id); closeQuickPop(); inputEl.focus(); },
+    }, o.label));
+  }
+  const qt = $('quickTargets');
+  qt.textContent = '';
+  for (const o of opts) {
+    qt.append(h('button', {
+      type: 'button', class: 'target-pill' + (state.target === o.id ? ' is-on' : ''), 'data-target': o.id,
+      onclick: () => { setTarget(o.id); closeQuickPop(); inputEl.focus(); },
+    }, o.label));
+  }
+  updatePlaceholder();
+}
+function renderQuickChips() {
+  const wrap = $('quickChips');
+  wrap.textContent = '';
+  for (const p of QUICK_PROMPTS) {
+    wrap.append(h('button', { type: 'button', class: 'chip-prompt', 'data-prompt': p, onclick: () => { closeQuickPop(); useQuickPrompt(p); } }, p));
+  }
+}
+function setTarget(id) {
+  if (!targetValid(id)) id = 'relay';
+  state.target = id;
+  document.querySelectorAll('.target-pill').forEach((btn) => {
+    const on = btn.dataset.target === id;
+    btn.classList.toggle('is-on', on);
+    if (btn.hasAttribute('aria-pressed')) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  updatePlaceholder();
+}
+function updatePlaceholder() {
+  if (state.status === 'running') { inputEl.placeholder = '릴레이가 진행 중입니다…'; return; }
+  if (state.target === 'relay') { inputEl.placeholder = '팀장에게 요청할 일을 입력하세요'; return; }
+  const actor = resolveTargetActor(state.target);
+  inputEl.placeholder = '@' + actor.name + ' 에게 바로 질문하기';
+}
+function openQuickPop() { $('quickPop').hidden = false; }
+function closeQuickPop() { $('quickPop').hidden = true; }
+
+function useQuickPrompt(p) {
+  setTarget('relay');
+  inputEl.value = p;
+  autoGrow();
+  updateSendState();
+  submitInput();
+}
+
+/* ============================================================
+   Composer / status
+   ============================================================ */
+function autoGrow() {
+  inputEl.style.height = 'auto';
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 104) + 'px';
+}
+function setStatus(s) {
+  state.status = s;
+  updateComposer();
+}
+function updateComposer() {
+  const running = state.status === 'running';
+  inputEl.disabled = running;
+  updateSendState();
+  updatePlaceholder();
+}
+function updateSendState() {
+  sendBtn.disabled = state.status === 'running' || !inputEl.value.trim();
+}
+function updateExportButtons() {
+  $('exportAllBtn').disabled = state.transcript.length === 0;
+  $('exportFinalBtn').disabled = !state.finalResult;
+}
+
+function parseTarget(text) {
+  const m = /^\s*@\s*([\s\S]+)$/.exec(text);
+  if (!m) return null;
+  const body = m[1];
+  const cands = [{ name: '팀장', target: 'lead' }, { name: 'lead', target: 'lead' }, { name: '팀리드', target: 'lead' }]
+    .concat(state.employees.map((e) => ({ name: displayName(e), target: 'emp:' + e.id })));
+  cands.sort((a, b) => b.name.length - a.name.length);
+  for (const c of cands) {
+    if (body === c.name) return { target: c.target, text: '' };
+    if (body.indexOf(c.name) === 0) {
+      const next = body.charAt(c.name.length);
+      if (next === '' || /\s/.test(next)) return { target: c.target, text: body.slice(c.name.length).trim() };
+    }
+  }
+  const tok = body.split(/\s/)[0];
+  if (tok) {
+    const norm = tok.replace(/\s+/g, '');
+    const hit = state.employees.find((e) => displayName(e).replace(/\s+/g, '').indexOf(norm) === 0 || norm.indexOf(displayName(e).replace(/\s+/g, '')) === 0);
+    if (hit) return { target: 'emp:' + hit.id, text: body.slice(tok.length).trim() };
+  }
+  return null;
+}
+
+function submitInput() {
+  const raw = inputEl.value.replace(/\r/g, '').trim();
+  if (!raw) return;
+  if (state.status === 'running') return;
+  if (!isSim() && providerNeedsKey(state.provider) && !getKey(state.provider)) {
+    updateKeyStatus();
+    openSettings();
+    toast('API 키를 먼저 입력해 주세요 ⚙', 'warn');
+    return;
+  }
+  const mention = parseTarget(raw);
+  let target = state.target;
+  let question = raw;
+  if (mention) {
+    target = mention.target;
+    question = mention.text || '지금까지 대화 내용을 한 줄로 요약해 주세요.';
+  }
+  inputEl.value = '';
+  autoGrow();
+  updateSendState();
+  if (target === 'relay') startRelay(raw);
+  else startDirect(target, question, raw);
+}
+
+/* ============================================================
+   Pipeline runtime helpers
+   ============================================================ */
+function cancelAll() {
+  const fns = Array.from(cancelFns);
+  cancelFns.clear();
+  for (const fn of fns) { try { fn(); } catch (e) {} }
+}
+function waitForRetry(run, message) {
+  return new Promise((resolve) => {
+    let settled = false;
+    let node = null;
+    const settle = (val) => {
+      if (settled) return;
+      settled = true;
+      cancelFns.delete(cancelFn);
+      if (node && node.parentNode) node.remove();
+      resolve(val);
+    };
+    const cancelFn = () => settle(false);
+    cancelFns.add(cancelFn);
+    node = h('div', { class: 'error-card', 'data-kind': 'error' },
+      h('div', { class: 'error-text', text: message }),
+      h('div', { class: 'btn-row' },
+        h('button', { type: 'button', class: 'mini-btn primary', onclick: () => settle(true) }, '재시도'),
+        h('button', { type: 'button', class: 'mini-btn', onclick: () => settle(false) }, '중단')
+      )
+    );
+    hideEmptyState();
+    feed.appendChild(node);
+    scrollBottom();
+    if (state.runId !== run) settle(false);
+  });
+}
+function abortRelayByUser(run) {
+  if (!alive(run)) return;
+  addRecord({ type: 'notice', tone: 'warn', text: '릴레이를 중단했습니다.' });
+  state.activeStep = null;
+  state.activeMark = 'active';
+  paintRelay();
+  setStatus('idle');
+}
+
+/* ============================================================
+   Room context (for follow-up direct chat & relay)
+   ============================================================ */
+function buildRoomContext(maxChars) {
+  const parts = [];
+  for (const rec of state.transcript) {
+    if (rec.type === 'user') parts.push('[나] ' + clip(rec.text, 240));
+    else if (rec.type === 'lead' || rec.type === 'employee') parts.push('[' + rec.speaker.name + (rec.handoff ? ' → @' + rec.handoff : '') + '] ' + clip(rec.text, 260));
+    else if (rec.type === 'grade') parts.push('[팀장 채점] ' + rec.grade.attempt + '차 · ' + rec.grade.score + '점 · ' + (rec.grade.passed ? '합격' : '불합격'));
+    else if (rec.type === 'final') parts.push('[최종 완료] ' + rec.final.score + '점 ' + (rec.final.passed ? '합격' : '기준 미달') + ' — 결과물: ' + clip(rec.final.resultText, 420));
+  }
+  let s = parts.slice(-18).join('\n');
+  const cap = maxChars || 2200;
+  if (s.length > cap) s = s.slice(s.length - cap);
+  return s || '(아직 대화 내용 없음)';
+}
+function summarizeRoom() {
+  const f = state.finalResult;
+  if (f) return '「' + clip(f.request, 26) + '」 작업을 재작업 ' + f.reworkCount + '회 후 ' + f.score + '점(' + (f.passed ? '합격' : '기준 미달') + ')으로 마무리했고, 그 뒤 대화가 이어지고 있습니다.';
+  const n = state.transcript.filter((r) => r.type === 'user' || r.type === 'lead' || r.type === 'employee').length;
+  if (n > 0) return '지금까지 대화 ' + n + '개가 오갔습니다.';
+  return '아직 완료된 작업은 없습니다.';
+}
+
+/* ============================================================
+   Simulation content (무료 체험 · honest built-in demo)
+   ============================================================ */
+function topicData(request) {
+  const p = String(request || '');
+  let topic = 'general';
+  if (/홍보|광고|카피|판매|쿠팡|마케팅|스탠드|상품|제품|리뷰/.test(p)) topic = 'promo';
+  else if (/아이디어|기능|앱|서비스|제안/.test(p)) topic = 'idea';
+  else if (/계획|공부|시간표|루틴|일정|스케줄/.test(p)) topic = 'plan';
+  const cleaned = p.replace(/(해\s*줘|써\s*줘|만들어\s*줘|작성해\s*줘|부탁해|주세요|해줘|[?.!~])/g, ' ').replace(/\s+/g, ' ').trim();
+  return {
+    topic: topic,
+    subject: clip(cleaned || '요청하신 주제', 30),
+    isStand: /스탠드/.test(p),
+    isAppIdea: /앱|기능/.test(p),
+    product: /스탠드/.test(p) ? '접이식 스탠드' : clip(cleaned || '이 상품', 20),
+  };
+}
+
+function empKind(emp, idx, total) {
+  const n = String(emp.name || '').toLowerCase();
+  const s = n + ' ' + String(emp.role || '').toLowerCase();
+  const reviewRe = /검수|리뷰|점검|품질/;
+  const planRe = /기획|설계|구조|요구사항/;
+  const buildRe = /실행|작성|제작|구현|개발|마케팅|마케터|카피|번역|정리/;
+  if (reviewRe.test(n)) return 'review';
+  if (planRe.test(n)) return 'plan';
+  if (buildRe.test(n)) return 'build';
+  if (reviewRe.test(s)) return 'review';
+  if (planRe.test(s)) return 'plan';
+  if (buildRe.test(s)) return 'build';
+  if (idx === 0) return 'plan';
+  if (idx === total - 1) return 'review';
+  return 'build';
+}
+
+function simLeadAck(ctx) {
+  const names = ctx.employees.map(actorName).join(' → ');
+  return '요청 접수했습니다. 목표는 「' + clip(ctx.request, 44) + '」이네요.\n' +
+    '이번 건은 ' + names + ' 순서로 릴레이하겠습니다. (합격 기준 ' + ctx.cfg.passScore + '점 · 재작업 최대 ' + ctx.cfg.maxReworks + '회)\n' +
+    '먼저 @' + ctx.employees[0].name + ' 님, 요구사항 정리와 작업 설계 부탁합니다.';
+}
+function simLeadFeedback(ctx) {
+  const tip = WEAK_TIPS[ctx.weakest] || WEAK_TIPS['정확성'];
+  return '채점 결과 ' + ctx.grade.score + '점 — 합격 기준 ' + ctx.cfg.passScore + '점에 미달합니다.\n' +
+    '가장 아쉬운 항목은 \'' + ctx.weakest + '\'입니다. @' + ctx.targetName + ' 님, 아래를 보완해 재작업 부탁합니다.\n' +
+    '· ' + tip[0] + '\n· ' + tip[1] + '\n' +
+    '완료되면 다음 담당에게 이어서 전달해 주세요.';
+}
+
+function planText(actor, ctx) {
+  const info = ctx.info;
+  const points = {
+    promo: ['첫 문장에서 혜택을 바로 보여주기', '고객의 불편 3가지를 짧게 나열하기', '마지막에 행동 유도(CTA) 넣기'],
+    idea: ['사용자 문제를 한 줄로 정의하기', '구현 난이도를 함께 표시하기', '첫 번째로 해볼 실험 제안하기'],
+    plan: ['가용 시간을 오전·오후·저녁으로 나누기', '어려운 과목을 집중 시간대에 배치하기', '휴식·복습 시간까지 포함하기'],
+    general: ['질문의 핵심을 첫 줄에 답하기', '근거와 예시를 2~3개 붙이기', '바로 실행할 수 있는 단계로 마무리하기'],
+  }[info.topic];
+  const audience = {
+    promo: '쿠팡에서 상품을 둘러보는 구매자',
+    idea: '앱을 처음 써 보는 사용자와 기획자',
+    plan: '하루 공부 시간을 알차게 쓰고 싶은 학생',
+    general: '요청을 맡긴 사용자',
+  }[info.topic];
+  return '[요구사항 정리 · ' + actor.name + ']\n' +
+    '· 목표: ' + clip(ctx.request, 48) + '\n' +
+    '· 대상: ' + audience + '\n' +
+    '· 핵심 포인트\n' +
+    '  1. ' + points[0] + '\n' +
+    '  2. ' + points[1] + '\n' +
+    '  3. ' + points[2] + '\n' +
+    '· 순서: 뼈대를 잡았으니 @' + ctx.nextName + ' 님이 바로 이어서 작업해 주세요.';
+}
+
+function buildText(actor, ctx) {
+  const info = ctx.info;
+  if (info.topic === 'promo') {
+    if (info.isStand) {
+      return actor.name + ' 초안입니다.\n\n' +
+        '📣 책상 위를 바꾸는 한 가지, 접이식 스탠드\n\n' +
+        '"목이 아픈 책상, 높이 하나만 바꿔도 달라집니다."\n\n' +
+        '혹시 이런 불편 있으세요?\n' +
+        '· 노트북 화면이 눈높이보다 낮아 고개를 숙이게 돼요\n' +
+        '· 책상이 좁아서 노트북 둘 곳이 마땅치 않아요\n' +
+        '· 오래 앉아 있으면 어깨와 목이 뻐근해요\n\n' +
+        '접이식 스탠드는 이 세 가지를 한 번에 정리해 줍니다.\n' +
+        '· 높이를 눈높이에 맞춰 목·어깨 부담을 줄여 줍니다\n' +
+        '· 접이식이라 안 쓸 때는 책상 옆에 세워 둘 수 있습니다\n' +
+        '· 노트북·태블릿·책 모두 안정적으로 받쳐 줍니다\n\n' +
+        '👉 오늘 장바구니에 담아 두고, 리뷰에서 실사용 후기를 확인해 보세요.\n\n' +
+        '작성 메모: 과장 없이 실사용 불편 중심으로 담백하게 썼습니다.';
+    }
+    return actor.name + ' 초안입니다.\n\n' +
+      '📣 ' + info.product + ', 이 3가지만 확인하세요\n\n' +
+      '"' + clip(ctx.request, 40) + ' — 고르기 전에 꼭 봐야 할 포인트입니다."\n\n' +
+      '· 첫째, 내 일상에서 어디에 쓰는지 먼저 정하세요\n' +
+      '· 둘째, 실제 후기에서 반복되는 장점과 단점을 확인하세요\n' +
+      '· 셋째, 가격보다 오래 쓸 수 있는지(내구성·관리)를 보세요\n\n' +
+      '👉 마음에 드셨다면 장바구니에 담아 두고 리뷰를 확인해 보세요.\n\n' +
+      '작성 메모: 상품명과 혜택이 첫 줄에 보이도록 정리했습니다.';
+  }
+  if (info.topic === 'idea') {
+    if (info.isAppIdea) {
+      return actor.name + ' 초안입니다 — 앱 기능 아이디어 3가지\n\n' +
+        '1) 한 줄 회고 알림 · 난이도 하\n' +
+        '   하루에 한 줄만 남기면 주말에 모아서 보여 줍니다.\n' +
+        '   첫 실험: 알림 문구 3가지를 바꿔 가며 반응 보기\n\n' +
+        '2) 집중 타이머 + 소리 알림 · 난이도 중\n' +
+        '   25분 집중·5분 휴식을 자동으로 이어 주고, 끝날 때 짧은 소리로 알려 줍니다.\n' +
+        '   첫 실험: 타이머 화면에 오늘 집중 횟수 표시하기\n\n' +
+        '3) 친구와 함께 체크리스트 · 난이도 상\n' +
+        '   같은 목표를 정한 친구와 진행률을 나눠 보고 한 줄 응원을 남깁니다.\n' +
+        '   첫 실험: 초대 링크 하나로 방 만들기\n\n' +
+        '작성 메모: 난이도 \'하\'부터 먼저 실험해 보는 순서를 추천합니다.';
+    }
+    const sb = clip(info.subject, 18);
+    return actor.name + ' 초안입니다 — 아이디어 3가지\n\n' +
+      '1) ' + sb + ' 한 줄 요약 카드 · 난이도 하\n   핵심만 3줄로 정리해 한눈에 보여 줍니다.\n   첫 실험: 카드 문구 3가지 비교\n\n' +
+      '2) ' + sb + ' 체크리스트 · 난이도 중\n   빠뜨리기 쉬운 항목을 체크박스로 정리합니다.\n   첫 실험: 항목 10개로 압축\n\n' +
+      '3) ' + sb + ' 알림 리마인더 · 난이도 상\n   정한 시간에 맞춰 알려 주고 진행률을 기록합니다.\n   첫 실험: 하루 1회 알림부터 켜 보기\n\n' +
+      '작성 메모: 바로 시도할 수 있는 순서로 정렬했습니다.';
+  }
+  if (info.topic === 'plan') {
+    return actor.name + ' 초안 — 하루 공부 계획표\n\n' +
+      '07:30–08:10  아침 복습 · 어제 배운 내용 10분 요약\n' +
+      '09:00–10:30  집중 1교시 · 가장 어려운 과목 먼저\n' +
+      '10:30–10:50  휴식 · 화면에서 눈 떼고 가볍게 걷기\n' +
+      '11:00–12:00  문제 풀이 · 오늘 배운 범위 10문제\n' +
+      '13:00–14:30  집중 2교시 · 개념 정리 + 예제 풀기\n' +
+      '14:30–14:50  짧은 휴식\n' +
+      '15:00–16:00  약한 과목 보충 · 틀린 문제 다시 보기\n' +
+      '19:30–20:30  오늘 총정리 · 한 줄 회고 + 내일 첫 과목 예습\n\n' +
+      '작성 메모: 집중도가 높은 오전에 가장 어려운 과목을 배치했습니다.';
+  }
+  return actor.name + ' 초안입니다.\n\n' +
+    '한 줄 답: 「' + clip(ctx.request, 46) + '」에 대한 정리입니다.\n\n' +
+    '1. 목표를 한 문장으로 적습니다 — 무엇이 되면 성공인지 분명히 합니다.\n' +
+    '2. 핵심을 2~3개로 나누고, 지금 바로 할 수 있는 것부터 순서를 정합니다.\n' +
+    '3. 결과를 확인한 뒤 빠진 부분을 한 번 더 다듬습니다.\n\n' +
+    '바로 해볼 것: 위 1~3번을 각각 한 줄씩 적어 보세요.';
+}
+
+function reviewText(actor, ctx) {
+  const issue = {
+    promo: ['마지막 CTA 문장이 조금 길어요', '한 줄로 줄였습니다 — "오늘 장바구니에 담아 두고 리뷰를 확인해 보세요"'],
+    idea: ['2번 아이디어의 난이도 근거가 짧아요', '구현 범위를 한 줄 덧붙였습니다'],
+    plan: ['휴식 시간이 빠져 있어요', '20분 휴식 2회를 넣었습니다'],
+    general: ['두 번째 항목의 예시가 부족해요', '예시를 한 줄 덧붙였습니다'],
+  }[ctx.info.topic];
+  return '검수 결과 · ' + actor.name + '\n\n' +
+    '✅ 요청 주제 일치 — 통과\n' +
+    '✅ 구성·톤 적절 — 통과\n' +
+    '⚠️ 보완 1건: ' + issue[0] + '. 바로 다듬었습니다 — ' + issue[1] + '.\n' +
+    '최종본 이상 없습니다. @팀장 님, 채점 부탁드립니다.';
+}
+function reviewReworkText(actor) {
+  return '🔁 재검수 · ' + actor.name + '\n\n' +
+    '✅ 지적된 부분 확인 완료 — 보완 내용이 반영되었습니다.\n' +
+    '✅ 요청 주제 일치 · 분량 적절 · 문장 명확\n' +
+    '최종본 이상 없습니다. @팀장 님, 다시 채점 부탁드립니다.';
+}
+function reworkNoteFor(info) {
+  if (info.topic === 'promo') return '보완: 타깃과 혜택을 첫 문장에 분명히 적고, 마무리 문장(CTA)을 한 줄로 줄였습니다.';
+  if (info.topic === 'idea') return '보완: 각 아이디어 첫 줄에 기대 효과를 한 줄씩 덧붙였습니다.';
+  if (info.topic === 'plan') return '보완: 과목별 우선순위와 휴식 시간을 한눈에 보이도록 정리했습니다.';
+  return '보완: 핵심 답을 첫 줄에 다시 못 박고, 빠진 예시를 한 줄 덧붙였습니다.';
+}
+
+function simEmployee(actor, ctx) {
+  const info = ctx.info;
+  const total = ctx.total;
+  const idx = ctx.idx;
+  const kind = total === 1 ? 'solo' : empKind({ name: actor.name, role: actor.role }, idx, total);
+  const rework = ctx.reworkBrief ? ('🔁 피드백 반영 재작업본 — ' + ctx.reworkBrief + '\n\n') : '';
+  if (kind === 'plan') return rework + planText(actor, ctx);
+  if (kind === 'solo') {
+    return rework + buildText(actor, ctx) + '\n\n검수: 핵심 요구사항 반영과 분량을 확인했습니다. @팀장 님, 채점 부탁드립니다.';
+  }
+  if (kind === 'review') return ctx.attempt >= 2 ? reviewReworkText(actor) : reviewText(actor, ctx);
+  let out = rework + buildText(actor, ctx);
+  if (ctx.attempt >= 2) out += '\n\n' + reworkNoteFor(info);
+  return out;
+}
+
+function simSpeakerText(kind, speaker, ctx) {
+  if (kind === 'lead-ack') return simLeadAck(ctx);
+  if (kind === 'lead-feedback') return simLeadFeedback(ctx);
+  return simEmployee(speaker, ctx);
+}
+
+function simDirectReply(actor, question, summary) {
+  const info = topicData(question);
+  const tip = {
+    promo: '첫 문장에서 혜택을 바로 보여주고, 고객의 불편을 3가지로 짧게 정리한 뒤 마지막에 행동 유도를 한 줄로 넣는 구성이 좋습니다.',
+    idea: '사용자 문제를 한 줄로 정의하고, 구현 난이도(하·중·상)와 첫 실험 방법을 함께 적으면 바로 실행할 수 있습니다.',
+    plan: '어려운 과목을 집중도가 높은 오전에 배치하고, 20분 휴식과 저녁 복습 시간을 꼭 넣어 보세요.',
+    general: '핵심 답을 첫 줄에 먼저 적고, 근거 2~3개와 바로 해볼 수 있는 다음 단계로 마무리하면 좋습니다.',
+  }[info.topic];
+  const ending = '· 체험 모드 시뮬레이션 응답입니다 — ⚙ 설정 → AI 연결에서 Gemini·Groq·OpenAI·Ollama를 연결하면 실제 AI가 답합니다.';
+  if (actor.kind === 'lead') {
+    return '네, 팀장입니다. 「' + clip(question, 40) + '」에 대해 답해 드릴게요.\n\n' +
+      '· 방금 흐름: ' + summary + '\n' +
+      '· 제안: ' + tip + '\n' +
+      ending;
+  }
+  return actor.name + '입니다. 「' + clip(question, 40) + '」에 대해 제 역할 기준으로 답해 드릴게요.\n\n' +
+    '· ' + tip + '\n' +
+    '· 더 깊게 다듬고 싶으면 전체 릴레이로 요청해 주세요. 팀이 차례로 이어서 처리하겠습니다.\n' +
+    ending;
+}
+
+/* ---------- scoring ---------- */
+function splitScore(total) {
+  total = Math.max(0, Math.min(100, Math.round(total)));
+  const maxes = CRITERIA.map((c) => c.max);
+  const raw = maxes.map((m) => total * m / 100);
+  const base = raw.map(Math.floor);
+  let rem = total - base.reduce((a, b) => a + b, 0);
+  const order = raw.map((v, i) => ({ i: i, frac: v - Math.floor(v) })).sort((a, b) => (b.frac - a.frac) || (a.i - b.i));
+  let guard = 0;
+  while (rem > 0 && guard++ < 300) {
+    let progressed = false;
+    for (const o of order) {
+      if (rem <= 0) break;
+      if (base[o.i] < maxes[o.i]) { base[o.i]++; rem--; progressed = true; }
+    }
+    if (!progressed) break;
+  }
+  return base;
+}
+function criteriaFromParts(parts) {
+  return CRITERIA.map((c, i) => ({ label: c.label, max: c.max, score: parts[i] }));
+}
+function simGrade(ctx, attempt) {
+  const pass = ctx.cfg.passScore;
+  const hash = hashStr(ctx.request);
+  let total;
+  if (ctx.cfg.demoRework && attempt === 1) total = 72;
+  else if (attempt >= 2) total = Math.min(97, 88 + (hash % 8));
+  else total = 84 + (hash % 10);
+  const criteria = criteriaFromParts(splitScore(total));
+  const passed = total >= pass;
+  let comment;
+  if (!passed) {
+    comment = (ctx.cfg.demoRework && attempt === 1)
+      ? '핵심 내용은 좋지만 타깃과 혜택이 첫 문장에서 분명하게 드러나지 않습니다. 정확성·완성도를 보완해 재작업해 주세요.'
+      : '합격 기준에 조금 미달합니다. 부족한 항목을 보완해 재작업해 주세요.';
+  } else if (attempt >= 2) {
+    comment = '피드백을 반영해 첫 문장의 타깃·혜택이 분명해졌고 문장도 간결해졌습니다. 합격입니다.';
+  } else {
+    comment = '요청하신 목표를 정확히 반영했고 구성과 문장이 깔끔합니다. 그대로 완료 처리합니다.';
+  }
+  return { score: total, criteria: criteria, comment: comment, attempt: attempt, passScore: pass, passed: passed, unparsed: false };
+}
+function weakestCriterion(grade) {
+  let mi = 0, best = Infinity;
+  grade.criteria.forEach((c, i) => {
+    const r = c.score / c.max;
+    if (r < best - 1e-9) { best = r; mi = i; }
+  });
+  return { index: mi, label: grade.criteria[mi].label };
+}
+function pickReworkTargetIdx(grade, employees) {
+  const w = weakestCriterion(grade);
+  if (w.index === 0) return 0;
+  return Math.min(1, employees.length - 1);
+}
+
+/* ============================================================
+   Prompts (live AI)
+   ============================================================ */
+function buildDirectPrompts(actor, question, roomContext) {
+  const roleDesc = actor.kind === 'lead'
+    ? '너는 그룹 채팅방 "AI 단톡방"의 팀장이다. 팀을 총괄하고 채점과 최종 보고를 맡는다.'
+    : '너는 그룹 채팅방 "AI 단톡방"의 직원 "' + actor.name + '"이다. 맡은 역할: ' + (actor.role || '배정된 작업을 수행한다.');
+  return {
+    system: roleDesc + ' 사용자가 같은 대화방 안에서 너에게 직접 말을 걸었다. 아래 최근 대화방 맥락을 충분히 참고해서 한국어로 자연스럽고 간결하게(500자 이내) 직접 답한다. 존댓말, 인사말·설명 없이 메시지 본문만 출력한다.',
+    user: '최근 대화방 맥락:\n' + roomContext + '\n\n사용자 질문: ' + question,
+  };
+}
+
+function buildApiPrompt(kind, ctx) {
+  if (kind === 'lead-ack') {
+    let u = '사용자 요청: ' + ctx.request;
+    if (ctx.roomContext && ctx.roomContext !== '(아직 대화 내용 없음)') {
+      u = '이전 대화방 맥락(최근):\n' + ctx.roomContext + '\n\n' + u;
+    }
+    return {
+      system: '너는 카카오톡 스타일 그룹 채팅방 "AI 단톡방"의 팀장이다. 사용자의 요청을 확인하고 핵심 목표를 2~3줄로 정리한 뒤, 첫 담당 직원 @' + ctx.employees[0].name + '에게 다음 작업을 분명히 넘기는 짧은 한국어 메시지를 쓴다. 존댓말, 350자 이내, 인사말·설명 없이 메시지 본문만 출력한다.',
+      user: u,
+    };
+  }
+  if (kind === 'lead-feedback') {
+    return {
+      system: '너는 "AI 단톡방"의 팀장이다. 채점 결과가 합격 기준에 미달했다. 담당 직원 @' + ctx.targetName + '에게 보완할 점을 구체적으로 짚어 주고 재작업을 부탁하는 짧은 한국어 메시지를 쓴다. 존댓말, 300자 이내, 본문만 출력한다.',
+      user: '사용자 요청: ' + ctx.request + '\n채점 결과: ' + ctx.grade.score + '점/100 (합격 기준 ' + ctx.cfg.passScore + '점) — 불합격\n가장 아쉬운 항목: ' + ctx.weakest + '\n채점 코멘트: ' + (ctx.grade.comment || '-'),
+    };
+  }
+  if (kind === 'lead-grade') {
+    return {
+      system: '너는 "AI 단톡방"의 팀장이다. 사용자 요청과 팀 결과물을 배점 기준으로 공정하게 채점해 JSON 객체만 출력한다. 배점: 요청 충족도 30점, 정확성 25점, 완성도 25점, 가독성 20점 (총 100점). 합격 기준 ' + ctx.cfg.passScore + '점. 출력 형식: {"요청 충족도":0,"정확성":0,"완성도":0,"가독성":0,"총점":0,"코멘트":"한두 문장 피드백"}. 코드블록·설명 금지.',
+      user: '사용자 요청: ' + ctx.request + '\n\n팀 결과물:\n' + clip(ctx.resultText || ctx.chainText || '', 2400),
+    };
+  }
+  const sp = ctx.speaker;
+  let u = '사용자 요청: ' + ctx.request;
+  if (ctx.reworkText) u += '\n\n팀장 재작업 지시: ' + clip(ctx.reworkText, 500);
+  if (ctx.prevText) u += '\n\n이전 단계 내용:\n' + clip(ctx.prevText, 900);
+  return {
+    system: '너는 카카오톡 스타일 그룹 채팅방 "AI 단톡방"의 직원 "' + sp.name + '"이다. 맡은 역할: ' + (sp.role || '배정된 작업을 수행하고 결과를 다음 담당자에게 전달') + ' 지금 맡은 작업을 끝내고 결과를 정리한 뒤, 다음 담당 @' + ctx.nextName + '에게 전달하는 한국어 메시지를 쓴다. 존댓말, 700자 이내, 인사말·설명 없이 메시지 본문만 출력한다.',
+    user: u,
+  };
+}
+
+/* ============================================================
+   Grade parsing (tolerant)
+   ============================================================ */
+function extractJson(text) {
+  let s = String(text == null ? '' : text).trim();
+  if (!s) return null;
+  const fence = /^```(?:json)?\s*([\s\S]*?)```\s*$/i.exec(s);
+  if (fence) s = fence[1].trim();
+  try { const v = JSON.parse(s); if (v && typeof v === 'object') return v; } catch (e) {}
+  const start = s.indexOf('{'); const end = s.lastIndexOf('}');
+  if (start >= 0 && end > start) {
+    const body = s.slice(start, end + 1);
+    try { const v = JSON.parse(body); if (v && typeof v === 'object') return v; } catch (e) {}
+    try { const v = JSON.parse(body.replace(/,\s*([}\]])/g, '$1')); if (v && typeof v === 'object') return v; } catch (e) {}
+  }
+  return null;
+}
+function toNum(v) {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string') {
+    const m = /-?\d+(?:\.\d+)?/.exec(v);
+    if (m) { const n = Number(m[0]); if (Number.isFinite(n)) return n; }
+  }
+  return null;
+}
+function parseGradeText(text, passScore, attempt) {
+  const raw = String(text || '').trim();
+  if (!raw) return null;
+  const obj = extractJson(raw);
+  const scores = [null, null, null, null];
+  let total = null;
+  let comment = '';
+  if (obj) {
+    const src = (obj.scores && typeof obj.scores === 'object') ? obj.scores : obj;
+    const keys = Object.keys(src);
+    const find = (re) => {
+      for (const k of keys) {
+        if (re.test(k) && (typeof src[k] !== 'object' || src[k] === null)) return src[k];
+      }
+      return undefined;
+    };
+    const pats = [/요청|충족|request|fulfil/i, /정확|accura/i, /완성|complet/i, /가독|readab/i];
+    const vals = pats.map(find);
+    vals.forEach((v, i) => {
+      const n = toNum(v);
+      if (n != null) scores[i] = Math.min(CRITERIA[i].max, Math.max(0, Math.round(n)));
+    });
+    const tv = find(/총점|total|score|점수/i);
+    const tn = toNum(tv != null ? tv : (obj.total != null ? obj.total : obj.score));
+    if (tn != null) total = Math.min(100, Math.max(0, Math.round(tn)));
+    const keysC = ['코멘트', 'comment', 'feedback', '피드백', '총평', '평가', '평', 'remark'];
+    for (const kc of keysC) {
+      if (typeof obj[kc] === 'string' && obj[kc].trim()) { comment = obj[kc].trim(); break; }
+    }
+  }
+  if (scores.every((s) => s != null) && total == null) total = scores.reduce((a, b) => a + b, 0);
+  if (total != null && scores.some((s) => s == null)) {
+    const parts = splitScore(total);
+    for (let i = 0; i < 4; i++) if (scores[i] == null) scores[i] = parts[i];
+  }
+  if (total == null) {
+    const m = /(?:총점|점수|score|total)[^\d]{0,8}(\d{1,3})/i.exec(raw);
+    if (m) total = Math.min(100, Math.max(0, parseInt(m[1], 10)));
+  }
+  if (total == null) return null;
+  if (scores.some((s) => s == null)) {
+    const parts = splitScore(total);
+    for (let i = 0; i < 4; i++) if (scores[i] == null) scores[i] = parts[i];
+  }
+  if (!comment) comment = clip(raw, 220);
+  return {
+    score: total,
+    criteria: CRITERIA.map((c, i) => ({ label: c.label, max: c.max, score: scores[i] })),
+    comment: clip(comment, 400),
+    attempt: attempt,
+    passScore: passScore,
+    passed: total >= passScore,
+    unparsed: false,
+  };
+}
+
+/* ============================================================
+   Live AI calls (BYOK: Gemini · Groq · OpenAI · Ollama)
+   ============================================================ */
+async function fetchJson(url, options, timeoutMs, outerSignal) {
+  const ctl = new AbortController();
+  let timedOut = false;
+  const onOuterAbort = () => { try { ctl.abort(); } catch (e) {} };
+  if (outerSignal) {
+    if (outerSignal.aborted) ctl.abort();
+    else outerSignal.addEventListener('abort', onOuterAbort, { once: true });
+  }
+  const timer = setTimeout(() => { timedOut = true; try { ctl.abort(); } catch (e) {} }, Math.max(3000, timeoutMs || 60000));
+  try {
+    let res;
+    try {
+      res = await fetch(url, Object.assign({}, options, { signal: ctl.signal }));
+    } catch (e) {
+      if (timedOut) throw new Error('응답 시간 초과 (' + Math.round((timeoutMs || 60000) / 1000) + '초)');
+      if (outerSignal && outerSignal.aborted) { const err = new Error('aborted'); err.name = 'AbortError'; throw err; }
+      throw new Error('네트워크 오류: ' + (e && e.message ? e.message : '연결 실패') + ' — 인터넷 연결을 확인하세요.');
+    }
+    const raw = await res.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
+    if (!res.ok) {
+      let msg = '';
+      if (data && data.error) msg = data.error.message || (typeof data.error === 'string' ? data.error : '');
+      if (!msg) msg = String(raw || '').replace(/\s+/g, ' ').slice(0, 160);
+      throw new Error('HTTP ' + res.status + (msg ? ' — ' + msg : ''));
+    }
+    if (data === null) throw new Error('응답을 해석할 수 없습니다 (JSON 아님)');
+    return data;
+  } finally {
+    clearTimeout(timer);
+    if (outerSignal) outerSignal.removeEventListener('abort', onOuterAbort);
+  }
+}
+
+async function callModel(provider, systemText, userText, opts, signal) {
+  opts = opts || {};
+  if (provider === 'gemini') {
+    const key = getKey('gemini');
+    if (!key) throw new Error('Google Gemini API 키가 설정되지 않았습니다. ⚙ 설정에서 입력해 주세요.');
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+    const gen = { temperature: 0.8, maxOutputTokens: opts.maxTokens || 1200, thinkingConfig: { thinkingBudget: 0 } };
+    if (opts.json) gen.responseMimeType = 'application/json';
+    const body = {
+      systemInstruction: { parts: [{ text: systemText }] },
+      contents: [{ role: 'user', parts: [{ text: userText }] }],
+      generationConfig: gen,
+    };
+    const data = await fetchJson(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body),
+    }, opts.timeoutMs || 60000, signal);
+    const cand = data && data.candidates && data.candidates[0];
+    const parts = cand && cand.content && cand.content.parts;
+    const text = Array.isArray(parts) ? parts.map((p) => (p && typeof p.text === 'string') ? p.text : '').join('') : '';
+    if (!text.trim()) throw new Error('Gemini가 빈 응답을 반환했습니다' + (cand && cand.finishReason ? ' (' + cand.finishReason + ')' : '') + '.');
+    return text.trim();
+  }
+  if (provider === 'groq' || provider === 'openai' || provider === 'ollama') {
+    let url, headers, model, timeout;
+    if (provider === 'groq') {
+      const key = getKey('groq');
+      if (!key) throw new Error('Groq API 키가 설정되지 않았습니다. ⚙ 설정에서 입력해 주세요.');
+      url = 'https://api.groq.com/openai/v1/chat/completions';
+      headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key };
+      model = 'llama-3.3-70b-versatile';
+      timeout = opts.timeoutMs || 60000;
+    } else if (provider === 'openai') {
+      const key = getKey('openai');
+      if (!key) throw new Error('OpenAI API 키가 설정되지 않았습니다. ⚙ 설정에서 입력해 주세요.');
+      url = 'https://api.openai.com/v1/chat/completions';
+      headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key };
+      model = 'gpt-4o-mini';
+      timeout = opts.timeoutMs || 60000;
+    } else {
+      const base = ollamaBase();
+      if (!/^http:\/\/127\.0\.0\.1(:\d+)?$/i.test(base)) throw new Error('Ollama 주소는 http://127.0.0.1:포트 형식이어야 합니다.');
+      url = base + '/v1/chat/completions';
+      headers = { 'Content-Type': 'application/json' };
+      model = ollamaModel();
+      timeout = opts.timeoutMs || 90000;
+    }
+    const body = {
+      model: model,
+      messages: [{ role: 'system', content: systemText }, { role: 'user', content: userText }],
+      temperature: 0.8,
+      max_tokens: opts.maxTokens || 1200,
+      stream: false,
+    };
+    if (opts.json) body.response_format = { type: 'json_object' };
+    const data = await fetchJson(url, { method: 'POST', headers: headers, body: JSON.stringify(body) }, timeout, signal);
+    let text = '';
+    const msg = data && data.choices && data.choices[0] && data.choices[0].message;
+    if (msg && typeof msg.content === 'string') text = msg.content;
+    if (!text.trim() && data && data.message && typeof data.message.content === 'string') text = data.message.content;
+    if (!text.trim()) {
+      const pname = provider === 'groq' ? 'Groq' : provider === 'openai' ? 'OpenAI' : 'Ollama';
+      throw new Error(pname + '가 빈 응답을 반환했습니다' + (provider === 'ollama' ? '. 모델 이름과 주소를 확인해 주세요.' : '.'));
+    }
+    return text.trim();
+  }
+  throw new Error('알 수 없는 API 제공자입니다: ' + provider);
+}
+
+async function apiPrompt(run, provider, speaker, system, user, opts) {
+  for (;;) {
+    if (!alive(run)) return null;
+    showTyping(speaker);
+    const ctl = new AbortController();
+    activeAbort = ctl;
+    let text = null, err = null;
+    try {
+      text = await callModel(provider, system, user, opts || {}, ctl.signal);
+    } catch (e) {
+      err = e;
+    }
+    removeTyping();
+    if (activeAbort === ctl) activeAbort = null;
+    if (!alive(run)) return null;
+    if (text != null) return text;
+    const retry = await waitForRetry(run, 'API 오류: ' + (err && err.message ? err.message : String(err)));
+    if (!retry) return null;
+  }
+}
+
+/* ============================================================
+   Turns: sim / live api (fully hands-free — no copy/paste)
+   ============================================================ */
+async function runSpeaker(run, mode, speaker, kind, ctx, handoffTo) {
+  setActiveStep(speakerStepId(speaker));
+  if (mode === 'sim') {
+    const text = simSpeakerText(kind, speaker, ctx);
+    showTyping(speaker);
+    const ok = await wait(kind === 'lead-ack' ? 480 : 560, run);
+    removeTyping();
+    if (!ok) return null;
+    postSpeakerBubble(speaker, text, handoffTo);
+    const ok2 = await wait(150, run);
+    if (!ok2) return null;
+    return text;
+  }
+  const prompts = buildApiPrompt(kind, ctx);
+  const text = await apiPrompt(run, ctx.cfg.provider, speaker, prompts.system, prompts.user, { maxTokens: 1200 });
+  if (text == null) return null;
+  postSpeakerBubble(speaker, text, handoffTo);
+  return text;
+}
+
+async function runGrade(run, mode, ctx, attempt) {
+  setActiveStep('grade');
+  const passScore = ctx.cfg.passScore;
+  if (mode === 'sim') {
+    const g = simGrade(ctx, attempt);
+    showTyping(ctx.lead);
+    const ok = await wait(620, run);
+    removeTyping();
+    if (!ok) return null;
+    postGradeCard(g);
+    const ok2 = await wait(160, run);
+    return ok2 ? g : null;
+  }
+  const prompts = buildApiPrompt('lead-grade', ctx);
+  let lastText = '';
+  for (let tries = 0; tries < 2; tries++) {
+    const text = await apiPrompt(run, ctx.cfg.provider, ctx.lead, prompts.system, prompts.user, { json: true, maxTokens: 700 });
+    if (text == null) return null;
+    lastText = text;
+    const g = parseGradeText(text, passScore, attempt);
+    if (g) { postGradeCard(g); return g; }
+  }
+  const parts = splitScore(passScore);
+  const fb = {
+    score: passScore, criteria: criteriaFromParts(parts),
+    comment: '채점 응답 형식을 해석하지 못해 합격 기준 점수로 처리했습니다. 원문: ' + clip(lastText, 220),
+    attempt: attempt, passScore: passScore, passed: true, unparsed: true,
+  };
+  postGradeCard(fb);
+  return fb;
+}
+
+/* ============================================================
+   Finalize & relay orchestrator
+   ============================================================ */
+function finalizeRun(run, ctx, grade, reworkCount, resultText) {
+  const cfg = ctx.cfg;
+  const passed = grade.score >= cfg.passScore;
+  const maxed = !passed && reworkCount >= cfg.maxReworks;
+  const pathNames = ['나', '👑 팀장'];
+  ctx.employees.forEach((e) => pathNames.push((e.emoji ? e.emoji + ' ' : '') + e.name));
+  pathNames.push('👑 팀장 채점');
+  const final = {
+    request: ctx.request,
+    resultText: resultText || '(결과물이 생성되지 않았습니다)',
+    score: grade.score,
+    passScore: cfg.passScore,
+    passed: passed,
+    maxed: maxed,
+    reworkCount: reworkCount,
+    attempts: attemptOf(grade, reworkCount),
+    gradeComment: grade.comment || '',
+    path: pathNames,
+    providerLabel: cfg.providerLabel,
+  };
+  state.finalResult = final;
+  setActiveStep('final', passed ? 'success' : 'warn');
+  addRecord({ type: 'final', final: final, speaker: publicSpeaker(ctx.lead) });
+  setStatus('done');
+  updateExportButtons();
+  const msg = passed
+    ? '✅ 릴레이 완료 · 최종 ' + grade.score + '점 합격'
+    : '⚠️ 최대 재작업 도달 · 최종 ' + grade.score + '점 (합격 기준 ' + cfg.passScore + '점)';
+  toast(msg, passed ? 'ok' : 'warn', 4200);
+  if (state.soundOn) playChime(passed);
+  if (state.osNotify) {
+    osNotify('AI 단톡방', passed ? ('작업 완료 — ' + grade.score + '점 합격') : ('작업 종료 — ' + grade.score + '점 (기준 미달)'));
+  }
+}
+function attemptOf(grade, reworkCount) {
+  return (grade && grade.attempt) ? grade.attempt : (reworkCount + 1);
+}
+
+async function startRelay(userText) {
+  const run = ++state.runId;
+  cancelAll();
+  const mode = isSim() ? 'sim' : 'api';
+  const provider = state.provider;
+  const cfg = {
+    passScore: state.passScore,
+    maxReworks: state.maxReworks,
+    demoRework: state.demoRework,
+    provider: provider,
+    providerLabel: providerLabel(provider),
+    employees: state.employees.map((e) => ({ id: e.id, emoji: e.emoji, name: displayName(e), role: e.role || '' })),
+  };
+  const employees = cfg.employees;
+  const lead = leadActor();
+  const info = topicData(userText);
+  const priorContext = buildRoomContext();
+
+  hideEmptyState();
+  state.finalResult = null;
+  updateExportButtons();
+  addRecord({ type: 'user', text: userText });
+  setActiveStep('user');
+  setStatus('running');
+
+  const baseCtx = { request: userText, cfg: cfg, employees: employees, lead: lead, info: info, roomContext: priorContext };
+
+  // 1) 팀장 접수 → 첫 직원에게 전달
+  const ackCtx = Object.assign({}, baseCtx, { kind: 'lead-ack', speaker: lead, idx: -1, total: employees.length, attempt: 1, prevText: '', reworkText: '' });
+  const ack = await runSpeaker(run, mode, lead, 'lead-ack', ackCtx, employees[0].name);
+  if (!alive(run)) return;
+  if (ack == null) { abortRelayByUser(run); return; }
+
+  let attempt = 1, reworkCount = 0, startIdx = 0;
+  let resultText = '';
+  let prevChainText = '';
+  let pendingRework = null;
+  let lastGrade = null;
+
+  for (;;) {
+    // 2) 직원 순차 릴레이
+    const outputs = [];
+    for (let i = startIdx; i < employees.length; i++) {
+      const emp = employees[i];
+      const actor = empActor(emp, i);
+      const isLast = i === employees.length - 1;
+      const nextName = isLast ? lead.name : employees[i + 1].name;
+      const prevText = outputs.length ? outputs.map((o) => '[' + o.name + ']\n' + o.text).join('\n\n') : prevChainText;
+      const reworkText = (pendingRework && i === startIdx) ? pendingRework.text : '';
+      const turnCtx = Object.assign({}, baseCtx, {
+        kind: 'employee', speaker: actor, idx: i, total: employees.length, nextName: nextName,
+        attempt: attempt, startIdx: startIdx, prevText: prevText, reworkText: reworkText,
+        reworkBrief: (pendingRework && i === startIdx) ? pendingRework.brief : '',
+      });
+      const out = await runSpeaker(run, mode, actor, 'employee', turnCtx, nextName);
+      if (!alive(run)) return;
+      if (out == null) { abortRelayByUser(run); return; }
+      outputs.push({ idx: i, name: actor.name, text: out });
+      const k = employees.length === 1 ? 'solo' : empKind(emp, i, employees.length);
+      if (k === 'build' || k === 'solo') resultText = out;
+    }
+    if (!resultText && outputs.length) resultText = outputs[outputs.length - 1].text;
+    const chainText = outputs.map((o) => '[' + o.name + ']\n' + o.text).join('\n\n');
+    if (chainText) prevChainText = chainText;
+
+    // 3) 팀장 채점
+    const gradeCtx = Object.assign({}, baseCtx, { kind: 'lead-grade', speaker: lead, attempt: attempt, resultText: resultText, chainText: chainText });
+    const grade = await runGrade(run, mode, gradeCtx, attempt);
+    if (!alive(run)) return;
+    if (grade == null) { if (state.status !== 'idle') abortRelayByUser(run); return; }
+    lastGrade = grade;
+
+    if (grade.passed || reworkCount >= cfg.maxReworks) break;
+
+    // 4) 불합격 & 재작업 남음 → 팀장 피드백 → 담당 직원부터 자동 재릴레이
+    reworkCount++;
+    const weak = weakestCriterion(grade);
+    const targetIdx = pickReworkTargetIdx(grade, employees);
+    const targetActor = empActor(employees[targetIdx], targetIdx);
+    const fbCtx = Object.assign({}, baseCtx, { kind: 'lead-feedback', speaker: lead, attempt: attempt, grade: grade, weakest: weak.label, targetName: targetActor.name, reworkCount: reworkCount });
+    const fbText = await runSpeaker(run, mode, lead, 'lead-feedback', fbCtx, targetActor.name);
+    if (!alive(run)) return;
+    if (fbText == null) { abortRelayByUser(run); return; }
+    pendingRework = { text: fbText, brief: weak.label + ' 보완' };
+    startIdx = targetIdx;
+    attempt++;
+  }
+
+  finalizeRun(run, baseCtx, lastGrade, reworkCount, resultText);
+}
+
+/* ---------- direct in-room chat with a specific member ---------- */
+async function startDirect(targetId, question, rawText) {
+  const run = ++state.runId;
+  cancelAll();
+  const mode = isSim() ? 'sim' : 'api';
+  const provider = state.provider;
+  const actor = resolveTargetActor(targetId);
+  const roomCtx = buildRoomContext();
+  const summary = summarizeRoom();
+
+  hideEmptyState();
+  addRecord({ type: 'user', text: rawText });
+  setActiveStep(speakerStepId(actor));
+  setStatus('running');
+
+  if (mode === 'sim') {
+    showTyping(actor);
+    const ok = await wait(560, run);
+    removeTyping();
+    if (!ok) return;
+    const reply = simDirectReply(actor, question, summary);
+    addRecord({ type: actor.kind === 'lead' ? 'lead' : 'employee', speaker: publicSpeaker(actor), text: reply, handoff: null });
+  } else {
+    const prompts = buildDirectPrompts(actor, question, roomCtx);
+    const text = await apiPrompt(run, provider, actor, prompts.system, prompts.user, { maxTokens: 800 });
+    if (!alive(run)) return;
+    if (text == null) { abortRelayByUser(run); return; }
+    addRecord({ type: actor.kind === 'lead' ? 'lead' : 'employee', speaker: publicSpeaker(actor), text: String(text).trim(), handoff: null });
+  }
+  if (!alive(run)) return;
+  state.activeStep = null;
+  state.activeMark = 'active';
+  paintRelay();
+  setStatus('idle');
+  scrollBottom();
+}
+
+/* ============================================================
+   New chat / reset
+   ============================================================ */
+function newChat() {
+  state.runId++;
+  cancelAll();
+  if (activeAbort) { try { activeAbort.abort(); } catch (e) {} activeAbort = null; }
+  removeTyping();
+  state.status = 'idle';
+  state.activeStep = null;
+  state.activeMark = 'active';
+  state.transcript = [];
+  state.finalResult = null;
+  state.lastDateKey = null;
+  feed.textContent = '';
+  showEmptyState();
+  paintRelay();
+  updateComposer();
+  updateExportButtons();
+  closeQuickPop();
+  if (!$('settingsDrawer').hidden) closeSettings();
+}
+
+/* ============================================================
+   Export (.md)
+   ============================================================ */
+function buildTranscriptMd() {
+  const L = [];
+  L.push('# 💬 AI 단톡방 — 대화 기록');
+  L.push('');
+  L.push('- 내보낸 시각: ' + fmtDateTime(new Date()));
+  L.push('- AI 연결: ' + providerLabel(state.provider));
+  L.push('- 합격 기준: ' + state.passScore + '점 · 최대 재작업: ' + state.maxReworks + '회');
+  L.push('');
+  for (const rec of state.transcript) {
+    if (rec.type === 'user') {
+      L.push('---', '', '## 🙋 나', '', rec.text, '');
+    } else if (rec.type === 'lead') {
+      L.push('---', '', '## 👑 ' + rec.speaker.name + (rec.handoff ? ' → @' + rec.handoff : ''), '', rec.text, '');
+    } else if (rec.type === 'employee') {
+      L.push('---', '', '## ' + rec.speaker.avatarLabel + ' ' + rec.speaker.name + (rec.handoff ? ' → @' + rec.handoff : ''), '', rec.text, '');
+    } else if (rec.type === 'grade') {
+      const g = rec.grade;
+      L.push('---', '', '### 👑 팀장 채점표 · ' + g.attempt + '차 · ' + g.score + '점 / 100 · ' + (g.passed ? '합격' : '불합격'));
+      L.push('');
+      g.criteria.forEach((c) => L.push('- ' + c.label + ': ' + c.score + '/' + c.max));
+      if (g.comment) L.push('', '> ' + g.comment);
+      L.push('');
+    } else if (rec.type === 'notice') {
+      L.push('> ' + rec.text, '');
+    } else if (rec.type === 'final') {
+      const f = rec.final;
+      L.push('---', '', '## 🏁 최종 완료 보고 (' + (f.passed ? '합격' : '기준 미달') + ' · ' + f.score + '점)', '');
+      L.push('- 요청: ' + f.request);
+      L.push('- 릴레이: ' + f.path.join(' → '));
+      L.push('- 재작업: ' + f.reworkCount + '회');
+      L.push('', '### 결과물', '', f.resultText, '');
+    }
+  }
+  return L.join('\n');
+}
+function buildFinalMd() {
+  const f = state.finalResult;
+  if (!f) return null;
+  const L = [];
+  L.push('# ' + clip(f.request, 60) + ' — 최종 결과');
+  L.push('');
+  L.push('- 결과: ' + (f.passed ? '합격' : '기준 미달(최대 재작업 도달)') + ' · ' + f.score + '점 / 100 (합격 기준 ' + f.passScore + '점)');
+  L.push('- 재작업: ' + f.reworkCount + '회');
+  L.push('- 릴레이: ' + f.path.join(' → '));
+  if (f.gradeComment) L.push('- 팀장 코멘트: ' + f.gradeComment);
+  L.push('- 내보낸 시각: ' + fmtDateTime(new Date()));
+  L.push('', '## 결과물', '', f.resultText, '');
+  return L.join('\n');
+}
+
+/* ============================================================
+   Header badge, member count, settings drawer UI
+   ============================================================ */
+function updateBadge() {
+  const live = state.provider !== 'sim';
+  const ready = live && isLiveReady();
+  const b = $('modeBadge');
+  b.dataset.live = live ? '1' : '0';
+  b.dataset.ok = ready ? '1' : '0';
+  $('modeBadgeText').textContent = live ? '실시간 AI' : '체험';
+}
+function updateMemberCount() {
+  $('memberCount').textContent = String(state.employees.length + 1);
+}
+function openSettings() {
+  $('settingsBackdrop').hidden = false;
+  $('settingsDrawer').hidden = false;
+  syncSettingsUI();
+}
+function closeSettings() {
+  $('settingsDrawer').hidden = true;
+  $('settingsBackdrop').hidden = true;
+}
+function updateKeyStatus() {
+  const el = $('keyStatus');
+  const prov = state.provider;
+  if (!providerNeedsKey(prov)) { el.textContent = ''; return; }
+  const sess = safeGet(window.sessionStorage, keyName(prov));
+  const loc = safeGet(window.localStorage, keyName(prov));
+  const k = sess || loc;
+  const pname = providerLabel(prov);
+  if (!k) { el.textContent = pname + ' · 저장된 키 없음 — 키를 입력하고 [키 저장]을 누르세요.'; return; }
+  let extra = '';
+  if (state.connOk && state.connOk.provider === prov && state.connOk.key === k) extra = ' · ✓ 연결 확인됨';
+  el.textContent = pname + ' · 저장됨 (' + (sess ? '세션 sessionStorage' : '브라우저 localStorage') + ') · ' + maskKey(k) + extra;
+}
+function updateNotifyStatus() {
+  const el = $('notifyStatus');
+  if (!('Notification' in window)) { el.textContent = '이 브라우저는 OS 알림을 지원하지 않습니다.'; return; }
+  const p = Notification.permission;
+  el.textContent = '브라우저 알림 권한: ' + (p === 'granted' ? '허용됨' : p === 'denied' ? '거부됨 (브라우저 설정에서 변경)' : '아직 요청 안 함');
+}
+function setConnStatus(kind, text) {
+  const el = $('connStatus');
+  el.hidden = false;
+  el.className = 'conn-status ' + (kind === 'ok' ? 'is-ok' : kind === 'err' ? 'is-err' : 'is-busy');
+  el.textContent = text;
+}
+function hideConnStatus() {
+  const el = $('connStatus');
+  el.hidden = true;
+  el.textContent = '';
+  el.className = 'conn-status';
+}
+function syncProviderUI() {
+  const p = state.provider;
+  $('provider').value = p;
+  $('keyBox').hidden = !providerNeedsKey(p);
+  $('ollamaBox').hidden = p !== 'ollama';
+  $('simNote').hidden = p !== 'sim';
+  $('openaiNote').hidden = p !== 'openai';
+  $('demoReworkRow').hidden = p !== 'sim';
+  if (providerNeedsKey(p)) {
+    $('apiKey').value = getKey(p) || '';
+    $('apiKey').type = 'password';
+    $('keyShowBtn').textContent = '보기';
+  } else {
+    $('apiKey').value = '';
+  }
+  if (!$('ollamaUrl').value) $('ollamaUrl').value = state.ollamaUrl || 'http://127.0.0.1:11434';
+  if (!$('ollamaModel').value) $('ollamaModel').value = state.ollamaModel || 'llama3.2';
+  updateKeyStatus();
+}
+function syncSettingsUI() {
+  $('provider').value = state.provider;
+  syncProviderUI();
+  $('themeSelect').value = state.theme;
+  $('demoRework').checked = !!state.demoRework;
+  $('persistKey').checked = !!state.persistKey;
+  $('passScore').value = state.passScore;
+  $('maxReworks').value = state.maxReworks;
+  $('soundToggle').checked = !!state.soundOn;
+  $('osNotifyToggle').checked = !!state.osNotify;
+  $('apBase').value = state.apBase || '';
+  $('apToken').value = safeGet(window.sessionStorage, AP_TOKEN_KEY);
+  if (!$('ollamaUrl').value) $('ollamaUrl').value = state.ollamaUrl || 'http://127.0.0.1:11434';
+  if (!$('ollamaModel').value) $('ollamaModel').value = state.ollamaModel || 'llama3.2';
+  updateNotifyStatus();
+  renderEmpList();
+  updateExportButtons();
+}
+
+/* ---------- connection test ---------- */
+async function testConnection() {
+  const provider = state.provider;
+  const btn = $('testConnBtn');
+  if (provider === 'sim') {
+    setConnStatus('busy', '체험 모드 — 연결 테스트가 필요 없는 내장 시뮬레이션입니다.');
+    return;
+  }
+  if (providerNeedsKey(provider)) {
+    const typed = $('apiKey').value.trim();
+    const saved = getKey(provider);
+    if (!typed && !saved) {
+      setConnStatus('err', '❌ 연결 실패 — API 키를 입력하고 [키 저장]을 눌러 주세요.');
+      return;
+    }
+    if (typed && typed !== saved) {
+      saveKeyFor(provider, typed);
+      state.connOk = null;
+      updateKeyStatus();
+      updateBadge();
+    }
+  }
+  if (provider === 'ollama') {
+    const base = ollamaBase();
+    if (!/^http:\/\/127\.0\.0\.1(:\d+)?$/i.test(base)) {
+      setConnStatus('err', '❌ 연결 실패 — Ollama 주소는 http://127.0.0.1:포트 형식이어야 합니다.');
+      return;
+    }
+    state.ollamaUrl = base;
+    state.ollamaModel = ollamaModel();
+    saveSettings();
+  }
+  setConnStatus('busy', '⏳ 연결 테스트 중…');
+  btn.disabled = true;
+  try {
+    const reply = await callModel(provider, '연결 확인용 테스트입니다. "OK"라고만 답하세요.', '연결 확인', { maxTokens: 12, timeoutMs: 15000 }, null);
+    state.connOk = { provider: provider, key: providerNeedsKey(provider) ? getKey(provider) : '' };
+    setConnStatus('ok', '✅ 연결됨 · 실제 AI 응답 확인' + (reply ? ' — "' + clip(reply, 30) + '"' : ''));
+    updateKeyStatus();
+    updateBadge();
+  } catch (e) {
+    state.connOk = null;
+    setConnStatus('err', '❌ 연결 실패 — ' + (e && e.message ? e.message : String(e)));
+    updateBadge();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---------- employee management ---------- */
+function renderEmpList() {
+  const wrap = $('empList');
+  wrap.textContent = '';
+  const total = state.employees.length;
+  state.employees.forEach((emp, idx) => {
+    const av = avatarFor({ kind: 'emp', name: displayName(emp), idx: idx });
+    const nameInput = h('input', {
+      type: 'text', class: 'emp-name', value: emp.name, maxlength: '16', 'aria-label': '직원 ' + (idx + 1) + ' 이름',
+      placeholder: '직원 ' + (idx + 1),
+      oninput: (e) => { emp.name = e.target.value; onEmployeesChanged(); },
+    });
+    const roleInput = h('input', {
+      type: 'text', class: 'emp-role', value: emp.role, maxlength: '120', 'aria-label': displayName(emp) + ' 역할 지시',
+      placeholder: '역할 지시 (예: 요구사항 정리)',
+      oninput: (e) => { emp.role = e.target.value; saveSettings(); },
+    });
+    const row = h('div', { class: 'emp-row', 'data-emp-id': emp.id },
+      h('div', { class: 'emp-top' },
+        h('span', { class: 'avatar avatar-sm', 'aria-hidden': 'true', style: 'background:' + av.bg + ';color:' + av.fg, text: av.label }),
+        nameInput,
+        h('div', { class: 'emp-actions' },
+          h('button', { type: 'button', class: 'icon-mini', title: '위로', 'aria-label': '위로 이동', disabled: idx === 0, onclick: () => moveEmp(idx, -1) }, '↑'),
+          h('button', { type: 'button', class: 'icon-mini', title: '아래로', 'aria-label': '아래로 이동', disabled: idx === total - 1, onclick: () => moveEmp(idx, 1) }, '↓'),
+          h('button', { type: 'button', class: 'icon-mini danger', title: '삭제', 'aria-label': '직원 삭제', disabled: total <= 1, onclick: () => removeEmp(idx) }, '✕')
+        )
+      ),
+      roleInput
+    );
+    wrap.append(row);
+  });
+}
+function onEmployeesChanged() {
+  if (!targetValid(state.target)) state.target = 'relay';
+  paintRelay();
+  updateEmptyFlow();
+  updateMemberCount();
+  renderTargetRow();
+  saveSettings();
+}
+function addEmp() {
+  const idx = state.employees.length;
+  state.employees.push({
+    id: newId(),
+    emoji: EMP_EMOJIS[idx % EMP_EMOJIS.length],
+    name: '새 직원 ' + (idx + 1),
+    role: '맡은 작업을 수행하고 결과를 다음 담당에게 전달한다.',
+  });
+  onEmployeesChanged();
+  renderEmpList();
+}
+function removeEmp(idx) {
+  if (state.employees.length <= 1) return;
+  const removed = state.employees[idx];
+  state.employees.splice(idx, 1);
+  if (removed && state.target === 'emp:' + removed.id) state.target = 'relay';
+  onEmployeesChanged();
+  renderEmpList();
+}
+function moveEmp(idx, dir) {
+  const j = idx + dir;
+  if (j < 0 || j >= state.employees.length) return;
+  const tmp = state.employees[idx];
+  state.employees[idx] = state.employees[j];
+  state.employees[j] = tmp;
+  onEmployeesChanged();
+  renderEmpList();
+}
+
+/* ============================================================
+   AgentPhone (optional)
+   ============================================================ */
+function apBaseAllowed(u) {
+  return /^http:\/\/127\.0\.0\.1(:\d+)?$/i.test(u) || /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(u);
+}
+async function apRequest(path, opts, needAuth) {
+  const base = normalizeBase($('apBase').value);
+  if (!base) return { ok: false, error: 'Base URL을 입력하세요 (예: http://127.0.0.1:8790)' };
+  if (!apBaseAllowed(base)) return { ok: false, error: '허용되는 주소는 http://127.0.0.1:포트 또는 https://*.trycloudflare.com 뿐입니다.' };
+  const headers = { 'Content-Type': 'application/json' };
+  const token = $('apToken').value.trim();
+  if (needAuth && token) headers['Authorization'] = 'Bearer ' + token;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, 6000);
+  try {
+    const res = await fetch(base + path, Object.assign({ method: 'GET', headers: headers, signal: ctl.signal, cache: 'no-store' }, opts || {}));
+    const raw = await res.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = { raw: raw.slice(0, 2000) }; }
+    return { ok: res.ok, status: res.status, data: data };
+  } catch (e) {
+    return { ok: false, error: (e && e.name === 'AbortError') ? '응답 시간 초과 (6초)' : ('요청 실패 — ' + (e && e.message ? e.message : '네트워크 오류') + ' (서버가 꺼져 있거나 CORS로 차단됐을 수 있습니다)') };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function showApResult(r) {
+  const pre = $('apResult');
+  pre.hidden = false;
+  if (r.error) { pre.textContent = '⚠ ' + r.error; return; }
+  let txt;
+  try { txt = JSON.stringify(r.data, null, 2); } catch (e) { txt = String(r.data); }
+  if (txt.length > 3000) txt = txt.slice(0, 3000) + '\n… (생략)';
+  pre.textContent = (r.ok ? 'HTTP ' + r.status + ' ✓\n' : 'HTTP ' + r.status + ' ✗\n') + txt;
+}
+async function apAction(kind) {
+  const pre = $('apResult');
+  pre.hidden = false;
+  pre.textContent = '요청 중…';
+  let r;
+  if (kind === 'health') r = await apRequest('/health', { method: 'GET' }, false);
+  else if (kind === 'tools') r = await apRequest('/mcp', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }) }, true);
+  else if (kind === 'device') r = await apRequest('/mcp', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'device_info', arguments: {} } }) }, true);
+  else if (kind === 'read') r = await apRequest('/mcp', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'read_screen', arguments: {} } }) }, true);
+  else r = { error: '알 수 없는 동작' };
+  showApResult(r);
+}
+
+/* ============================================================
+   Event wiring
+   ============================================================ */
+function wireEvents() {
+  $('newChatBtn').addEventListener('click', newChat);
+  $('settingsBtn').addEventListener('click', openSettings);
+  $('settingsClose').addEventListener('click', closeSettings);
+  $('settingsBackdrop').addEventListener('click', closeSettings);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (!$('settingsDrawer').hidden) closeSettings();
+      closeQuickPop();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    const pop = $('quickPop');
+    if (pop.hidden) return;
+    if (pop.contains(e.target)) return;
+    if (e.target.closest && e.target.closest('#plusBtn')) return;
+    closeQuickPop();
+  });
+
+  $('composer').addEventListener('submit', (e) => { e.preventDefault(); submitInput(); });
+  $('plusBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const pop = $('quickPop');
+    if (pop.hidden) openQuickPop(); else closeQuickPop();
+  });
+  inputEl.addEventListener('input', () => { autoGrow(); updateSendState(); });
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      submitInput();
+    }
+  });
+
+  /* AI provider & connection */
+  $('provider').addEventListener('change', () => {
+    const v = $('provider').value;
+    state.provider = PROVIDER_IDS.indexOf(v) >= 0 ? v : 'sim';
+    state.connOk = null;
+    saveSettings();
+    hideConnStatus();
+    syncProviderUI();
+    updateBadge();
+    updatePlaceholder();
+  });
+  $('keyShowBtn').addEventListener('click', () => {
+    const el = $('apiKey');
+    const show = el.type === 'password';
+    el.type = show ? 'text' : 'password';
+    $('keyShowBtn').textContent = show ? '숨기기' : '보기';
+  });
+  $('persistKey').addEventListener('change', () => { state.persistKey = $('persistKey').checked; saveSettings(); });
+  $('saveKeyBtn').addEventListener('click', () => {
+    const key = $('apiKey').value.trim();
+    if (!key) { toast('API 키를 입력해 주세요', 'warn'); return; }
+    saveKeyFor(state.provider, key);
+    state.connOk = null;
+    updateKeyStatus();
+    updateBadge();
+    toast(state.persistKey ? '키를 localStorage에 저장했습니다' : '키를 세션(sessionStorage)에만 보관합니다', 'ok');
+  });
+  $('deleteKeyBtn').addEventListener('click', () => {
+    safeRemove(window.sessionStorage, keyName(state.provider));
+    safeRemove(window.localStorage, keyName(state.provider));
+    $('apiKey').value = '';
+    state.connOk = null;
+    updateKeyStatus();
+    updateBadge();
+    toast('저장된 키를 삭제했습니다', 'ok');
+  });
+  $('testConnBtn').addEventListener('click', testConnection);
+  $('ollamaUrl').addEventListener('input', () => { state.ollamaUrl = $('ollamaUrl').value; saveSettings(); });
+  $('ollamaModel').addEventListener('input', () => { state.ollamaModel = $('ollamaModel').value; saveSettings(); });
+  $('demoRework').addEventListener('change', () => { state.demoRework = $('demoRework').checked; saveSettings(); });
+
+  /* theme */
+  $('themeSelect').addEventListener('change', () => {
+    state.theme = $('themeSelect').value === 'dark' ? 'dark' : 'light';
+    applyTheme();
+    saveSettings();
+  });
+
+  /* notifications */
+  $('soundToggle').addEventListener('change', () => { state.soundOn = $('soundToggle').checked; saveSettings(); });
+  $('osNotifyToggle').addEventListener('change', async () => {
+    const el = $('osNotifyToggle');
+    if (!el.checked) { state.osNotify = false; saveSettings(); updateNotifyStatus(); return; }
+    if (!('Notification' in window)) {
+      el.checked = false; state.osNotify = false; saveSettings();
+      toast('이 브라우저는 OS 알림을 지원하지 않습니다', 'warn');
+      updateNotifyStatus(); return;
+    }
+    let perm = Notification.permission;
+    if (perm === 'default') { try { perm = await Notification.requestPermission(); } catch (e) {} }
+    if (perm === 'granted') {
+      state.osNotify = true; saveSettings();
+      toast('완료 시 브라우저 알림을 보냅니다', 'ok');
+    } else {
+      el.checked = false; state.osNotify = false; saveSettings();
+      toast('알림 권한이 허용되지 않았습니다', 'warn');
+    }
+    updateNotifyStatus();
+  });
+
+  /* members & scoring */
+  $('passScore').addEventListener('input', () => {
+    const v = $('passScore').value;
+    if (v === '') return;
+    const n = parseInt(v, 10);
+    if (Number.isFinite(n) && n >= 50 && n <= 100) { state.passScore = n; saveSettings(); }
+  });
+  $('passScore').addEventListener('change', () => {
+    const v = clampInt($('passScore').value, 50, 100, 80);
+    state.passScore = v; $('passScore').value = v; saveSettings();
+  });
+  $('maxReworks').addEventListener('input', () => {
+    const v = $('maxReworks').value;
+    if (v === '') return;
+    const n = parseInt(v, 10);
+    if (Number.isFinite(n) && n >= 0 && n <= 5) { state.maxReworks = n; saveSettings(); }
+  });
+  $('maxReworks').addEventListener('change', () => {
+    const v = clampInt($('maxReworks').value, 0, 5, 2);
+    state.maxReworks = v; $('maxReworks').value = v; saveSettings();
+  });
+  $('addEmpBtn').addEventListener('click', addEmp);
+
+  /* agentphone */
+  $('apBase').addEventListener('input', () => { state.apBase = $('apBase').value; saveSettings(); });
+  $('apToken').addEventListener('input', () => { safeSet(window.sessionStorage, AP_TOKEN_KEY, $('apToken').value); });
+  $('apHealthBtn').addEventListener('click', () => apAction('health'));
+  $('apToolsBtn').addEventListener('click', () => apAction('tools'));
+  $('apDeviceBtn').addEventListener('click', () => apAction('device'));
+  $('apReadBtn').addEventListener('click', () => apAction('read'));
+
+  /* export */
+  $('exportAllBtn').addEventListener('click', () => {
+    if (!state.transcript.length) { toast('내보낼 대화가 없습니다', 'warn'); return; }
+    downloadText('ai-groupchat-chat-' + fileStamp() + '.md', buildTranscriptMd());
+    toast('대화 전체를 .md로 저장했습니다', 'ok');
+  });
+  $('exportFinalBtn').addEventListener('click', () => {
+    const md = buildFinalMd();
+    if (!md) { toast('최종 결과가 아직 없습니다', 'warn'); return; }
+    downloadText('ai-groupchat-final-' + fileStamp() + '.md', md);
+    toast('최종 결과를 .md로 저장했습니다', 'ok');
+  });
+}
+
+/* ============================================================
+   Init
+   ============================================================ */
+function init() {
+  loadSettings();
+  applyTheme();
+  wireEvents();
+  buildEmptyState();
+  renderQuickChips();
+  renderTargetRow();
+  updateBadge();
+  updateMemberCount();
+  showEmptyState();
+  paintRelay();
+  updateComposer();
+  updateExportButtons();
+  syncSettingsUI();
+}
+init();
+</script>
+</body>
+</html>
