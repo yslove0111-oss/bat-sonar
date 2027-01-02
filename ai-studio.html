@@ -1,0 +1,2407 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0B0F14">
+<meta name="description" content="AI Studio — 한 대화창에서 ChatGPT·Mistral Vibe·Claude·Gemini·Meta 프롬프트를 복사용으로 만들고, AIHub MCP와 연동하는 무료 단일 파일 웹앱. API 키 0원 · 광고 0 · 외부 CDN 0.">
+<title>AI Studio — 한 대화창 AI 작업실 (0원 · API 키 없음)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0F14'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%233B82F6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0B0F14; --card:#141920; --card-2:#10151C; --line:#222933; --line-soft:#1A212B;
+  --accent:#3B82F6; --accent-hi:#2F74E4; --accent-soft:rgba(59,130,246,.14); --accent-line:rgba(59,130,246,.36); --accent-tx:#93C5FD;
+  --text:#F1F5F9; --sub:#94A3B8; --muted:#64748B; --faint:#475569;
+  --green:#22C55E; --green-soft:rgba(34,197,94,.12); --green-line:rgba(34,197,94,.32); --green-tx:#86EFAC;
+  --amber:#F59E0B; --amber-soft:rgba(245,158,11,.12); --amber-line:rgba(245,158,11,.35); --amber-tx:#FCD34D;
+  --red:#F87171; --red-soft:rgba(248,113,113,.12); --red-line:rgba(248,113,113,.35); --red-tx:#FCA5A5;
+  --pre-bg:#0A0E13; --bubble:#2563EB; --bubble-text:#FFFFFF;
+  --overlay:rgba(2,6,12,.66); --shadow:0 18px 50px rgba(0,0,0,.5);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","DejaVu Sans Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR","Liberation Sans","DejaVu Sans",Arial,sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#F6F8FB; --card:#FFFFFF; --card-2:#F1F5F9; --line:#DCE3EE; --line-soft:#E8EDF4;
+  --accent:#2563EB; --accent-hi:#1D4ED8; --accent-soft:rgba(37,99,235,.09); --accent-line:rgba(37,99,235,.35); --accent-tx:#1D4ED8;
+  --text:#0F172A; --sub:#475569; --muted:#64748B; --faint:#94A3B8;
+  --green:#16A34A; --green-soft:rgba(22,163,74,.1); --green-line:rgba(22,163,74,.3); --green-tx:#15803D;
+  --amber:#D97706; --amber-soft:rgba(217,119,6,.1); --amber-line:rgba(217,119,6,.3); --amber-tx:#B45309;
+  --red:#DC2626; --red-soft:rgba(220,38,38,.08); --red-line:rgba(220,38,38,.3); --red-tx:#B91C1C;
+  --pre-bg:#F8FAFC; --bubble:#2563EB; --bubble-text:#FFFFFF;
+  --overlay:rgba(15,23,42,.45); --shadow:0 18px 50px rgba(15,23,42,.2);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+a{color:inherit}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.mono{font-family:var(--mono);letter-spacing:0}
+
+/* ---------- app frame ---------- */
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:820px;margin:0 auto;background:var(--bg);overflow:hidden;position:relative}
+@media (min-width:900px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+
+/* ---------- header ---------- */
+.hdr{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);background:var(--bg);z-index:10}
+.brand{display:flex;align-items:center;gap:7px;min-width:0}
+.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);flex:0 0 auto}
+.brand-name{font-size:16px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.mode-pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer;min-height:32px;line-height:1.2;max-width:46vw}
+.mode-pill:active{transform:scale(.98)}
+.mdot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+.mdot.ok{background:var(--green)}
+.mdot.err{background:var(--red)}
+.mdot.live{background:var(--amber)}
+.gear{display:inline-flex;align-items:center;gap:4px;padding:7px 11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;min-height:34px;line-height:1.2}
+.gear:active{transform:scale(.98)}
+.gear-ic{font-size:13px;line-height:1;font-variant-emoji:text}
+
+/* ---------- chat stream ---------- */
+.stream{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 14px 10px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.msg{margin:0 0 12px;display:flex;flex-direction:column;max-width:100%}
+.msg:last-child{margin-bottom:2px}
+.msg.user{align-items:flex-end}
+.ububble{max-width:86%;background:var(--bubble);color:var(--bubble-text);padding:10px 13px;border-radius:16px 16px 5px 16px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.umeta{margin-top:4px;font-size:11px;color:var(--muted);padding-right:4px}
+.msg.ai{align-items:stretch}
+.ai-card{width:100%;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 13px 12px}
+.ai-card.err-card{border-color:var(--red-line)}
+.ai-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ai-badge{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;letter-spacing:.01em;padding:3px 8px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-tx);white-space:nowrap;line-height:1.5}
+.ai-badge.hub{background:var(--green-soft);border-color:var(--green-line);color:var(--green-tx)}
+.ai-badge.warn{background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber-tx)}
+.ai-badge.danger{background:var(--red-soft);border-color:var(--red-line);color:var(--red-tx)}
+.kind{font-size:12px;color:var(--sub);font-weight:700;min-width:0}
+.ai-head time{margin-left:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prompt{margin:0;background:var(--pre-bg);border:1px solid var(--line-soft);border-radius:12px;padding:12px;font-family:var(--mono);font-size:12.5px;line-height:1.62;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;letter-spacing:0}
+.flow-pre{max-height:none}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.abtn{appearance:none;border:1px solid var(--line);background:var(--card-2);color:var(--text);font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:11px;cursor:pointer;min-height:36px;line-height:1.2;white-space:nowrap;transition:background .15s ease,border-color .15s ease}
+.abtn:hover{border-color:var(--accent-line)}
+.abtn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.abtn.primary:hover{background:var(--accent-hi)}
+.abtn.danger{color:var(--red-tx);border-color:var(--red-line);background:var(--red-soft)}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.links-label{font-size:11px;color:var(--muted);font-weight:700;margin-right:1px}
+.alink{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:700;text-decoration:none;color:var(--sub);border:1px solid var(--line);background:var(--card-2);padding:6px 9px;border-radius:999px;white-space:nowrap;line-height:1.3}
+.alink:hover{color:var(--text);border-color:var(--accent-line)}
+.alink.target{color:var(--accent-tx);border-color:var(--accent-line);background:var(--accent-soft)}
+.empty-line{margin:0;font-size:12.5px;color:var(--sub);line-height:1.6}
+.empty-line code{font-family:var(--mono);font-size:12px;color:var(--accent-tx)}
+.okline{margin:0 0 6px;font-size:13.5px;font-weight:800;color:var(--green-tx)}
+.pending{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:13px;padding:2px 0 4px}
+.spinner{width:15px;height:15px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite;flex:0 0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.note-text{font-size:13px;line-height:1.62;color:var(--text);margin:0}
+.note-text code{font-family:var(--mono);font-size:12px;color:var(--accent-tx);background:var(--accent-soft);padding:1px 5px;border-radius:5px}
+.note-text b{font-weight:800}
+.err-text{font-size:13px;line-height:1.62;color:var(--text);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.note-card{border-color:var(--amber-line)}
+
+/* ---------- flow card ---------- */
+.flow-title{font-size:16px;font-weight:800;letter-spacing:-.02em;margin:2px 0 3px;line-height:1.35}
+.flow-desc{font-size:12.5px;color:var(--sub);line-height:1.55;margin:0 0 10px}
+.flow-fields{display:flex;flex-direction:column;gap:9px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.flabel{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.01em}
+.inp{width:100%;background:var(--pre-bg);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 11px;font:inherit;font-size:16px;line-height:1.45;outline:none;min-height:44px;letter-spacing:-.01em}
+.inp::placeholder{color:var(--faint)}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea.inp{resize:vertical}
+.inp.mono{font-family:var(--mono);font-size:15px}
+select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.fchip,.wchip{appearance:none;border:1px solid var(--line);background:var(--card-2);color:var(--sub);font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;line-height:1.2;min-height:32px}
+.fchip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-tx)}
+.wchip:hover{border-color:var(--accent-line);color:var(--text)}
+.flow-ops{display:flex;align-items:center;gap:4px;margin-top:9px;flex-wrap:wrap}
+.flow-chars{margin-left:auto}
+.out-label{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin:6px 0 5px}
+.linkbtn{appearance:none;border:0;background:none;color:var(--accent-tx);font-size:12px;font-weight:700;padding:6px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;min-height:30px}
+.subtle{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ---------- welcome ---------- */
+.welcome{padding:16px 14px 14px}
+.welcome-ic{width:34px;height:34px;border-radius:11px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-tx);display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:10px}
+.welcome h2{font-size:17.5px;font-weight:800;letter-spacing:-.025em;margin:0 0 7px;line-height:1.3}
+.welcome p{margin:0;font-size:13.2px;color:var(--sub);line-height:1.62}
+.welcome p b{color:var(--text)}
+.wchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.welcome-foot{margin-top:10px!important;font-size:11.5px!important;color:var(--muted)!important}
+
+/* ---------- hub body ---------- */
+.hub-body{font-size:13px}
+.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.stat{background:var(--pre-bg);border:1px solid var(--line-soft);border-radius:11px;padding:8px 10px;min-width:0}
+.stat span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-bottom:1px}
+.stat b{display:block;font-size:13.5px;font-weight:800;color:var(--text);overflow-wrap:anywhere}
+.subrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+.minibadge{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--sub);white-space:nowrap;line-height:1.5}
+.minibadge.on{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-tx)}
+.hub-dim{color:var(--muted);font-size:11px}
+.hublist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hitem{background:var(--pre-bg);border:1px solid var(--line-soft);border-radius:12px;padding:9px 10px;min-width:0}
+.hitem-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px}
+.hkey{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent-tx);overflow-wrap:anywhere}
+.hby{margin-left:auto;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.hval{font-size:12.5px;color:var(--text);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.hres{color:var(--green-tx);margin-top:4px}
+.htitle{font-size:12.5px;font-weight:800;color:var(--text);overflow-wrap:anywhere}
+.hroute{font-size:12.5px;font-weight:800;color:var(--text)}
+.tstat{display:inline-flex;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--sub);white-space:nowrap;line-height:1.5}
+.tstat.s-doing{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-tx)}
+.tstat.s-done{background:var(--green-soft);border-color:var(--green-line);color:var(--green-tx)}
+.tstat.s-blocked{background:var(--red-soft);border-color:var(--red-line);color:var(--red-tx)}
+.kv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--sub)}
+
+/* ---------- composer ---------- */
+.composer{flex:0 0 auto;border-top:1px solid var(--line);background:var(--bg);padding:8px 12px calc(10px + env(safe-area-inset-bottom));z-index:10}
+.aichips{display:flex;flex-wrap:wrap;gap:6px;padding:0 2px 8px}
+.achip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:12.5px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;line-height:1.2;min-height:31px}
+.achip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.livehint{font-size:11.5px;color:var(--sub);padding:0 2px 6px;line-height:1.6}
+.livehint code{font-family:var(--mono);font-size:11.5px;color:var(--accent-tx);background:var(--accent-soft);padding:0 4px;border-radius:5px}
+.inputrow{display:flex;align-items:flex-end;gap:7px}
+.bolt{flex:0 0 auto;width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--amber-tx);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.bolt:active{transform:scale(.97)}
+.msg-input{flex:1 1 auto;min-width:0;resize:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:16px;padding:11px 13px;font:inherit;font-size:16px;line-height:1.45;max-height:110px;outline:none;min-height:44px;letter-spacing:-.01em;display:block}
+.msg-input::placeholder{color:var(--faint)}
+.msg-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.sendbtn{flex:0 0 auto;width:44px;height:44px;border-radius:14px;border:0;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s ease,transform .06s ease;padding:0}
+.sendbtn:hover{background:var(--accent-hi)}
+.sendbtn:active{transform:scale(.97)}
+.sendbtn svg{width:20px;height:20px;display:block}
+
+/* ---------- sheets ---------- */
+.sheet-overlay{position:fixed;inset:0;z-index:100;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:720px;height:92dvh;max-height:92dvh;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:var(--shadow);overflow:hidden}
+.picker-sheet{height:auto;max-height:84dvh}
+@media (min-width:700px){
+  .sheet-overlay{align-items:center;padding:24px}
+  .sheet{height:auto;max-height:88vh;border-radius:22px;border-bottom:1px solid var(--line)}
+  .picker-sheet{max-height:82vh}
+}
+.sheet-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+@media (min-width:700px){.sheet-head{padding-top:14px}}
+.sheet-head h2{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.xbtn{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0}
+.sheet-body{flex:1 1 auto;min-height:0;position:relative;overflow-y:auto;padding:14px 14px calc(26px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+/* settings sections */
+.sec{margin:0 0 22px}
+.sec-h{font-size:13.5px;font-weight:800;color:var(--sub);letter-spacing:.01em;margin:0 4px 8px}
+.sec-sub{font-size:12px;color:var(--muted);margin:0 4px 8px;line-height:1.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pad{padding:13px}
+.card + .card{margin-top:8px}
+.form{margin-top:10px}
+.fh{font-size:13.5px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fh .mono{font-weight:600;color:var(--muted);font-size:11.5px}
+.fh.m0{margin:0}
+.hint{font-size:12px;color:var(--muted);line-height:1.58;margin:7px 0 0}
+.hint.m0{margin:2px 0 0}
+.hint code{font-family:var(--mono);font-size:11.5px;color:var(--sub)}
+.hint b{color:var(--sub)}
+.row{display:flex;align-items:center}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.gap8{gap:8px}
+.mt8{margin-top:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid var(--line);background:var(--card-2);color:var(--sub);white-space:nowrap;line-height:1.4}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+.pill.ok{background:var(--green-soft);border-color:var(--green-line);color:var(--green-tx)}
+.pill.ok i{background:var(--green)}
+.pill.err{background:var(--red-soft);border-color:var(--red-line);color:var(--red-tx)}
+.pill.err i{background:var(--red)}
+.pill.busy{background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber-tx)}
+.pill.busy i{background:var(--amber)}
+.hub-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.qa{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;cursor:pointer;min-height:58px;min-width:0}
+.qa b{font-size:13.5px;font-weight:800;color:var(--text)}
+.qa .mono{font-size:11px;color:var(--muted)}
+.qa:hover{border-color:var(--accent-line)}
+.qa:disabled{opacity:.5;cursor:wait}
+.inline-status{margin:10px 0 0;padding:9px 11px;border-radius:12px;font-size:12.5px;line-height:1.55;border:1px solid var(--line);background:var(--card-2);color:var(--sub);overflow-wrap:anywhere}
+.inline-status.ok{background:var(--green-soft);border-color:var(--green-line);color:var(--green-tx)}
+.inline-status.err{background:var(--red-soft);border-color:var(--red-line);color:var(--red-tx)}
+.ferr{margin:6px 0 0;font-size:12px;color:var(--red-tx);font-weight:700;line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.sep{border:0;border-top:1px solid var(--line);margin:12px 0}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:800;font-size:14px;border-radius:13px;padding:11px 14px;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.25;transition:background .15s ease,border-color .15s ease,transform .06s ease}
+.btn:active{transform:scale(.99)}
+.btn.full{width:100%}
+.btn.sm{min-height:36px;padding:8px 11px;font-size:12.5px;border-radius:11px;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-hi)}
+.btn.ghost{background:var(--card-2);color:var(--accent-tx);border-color:var(--line)}
+.btn.danger{background:var(--red-soft);border-color:var(--red-line);color:var(--red-tx)}
+.btn:disabled{opacity:.5;cursor:wait}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--text);cursor:pointer;user-select:none;-webkit-user-select:none;position:relative;min-height:32px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.switch .track{width:40px;height:24px;border-radius:999px;background:var(--line);position:relative;transition:background .15s ease;flex:0 0 auto;display:inline-block}
+.switch .knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s ease;box-shadow:0 1px 2px rgba(0,0,0,.3);display:block}
+.switch input:checked + .track{background:var(--accent)}
+.switch input:checked + .track .knob{transform:translateX(16px)}
+.switch input:focus-visible + .track{outline:2px solid var(--accent);outline-offset:2px}
+.note b{color:var(--text);font-weight:800}
+.note{font-size:12.5px;color:var(--sub);line-height:1.62}
+
+/* AI grid + muse */
+.aigrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.aibtn{appearance:none;border:1px solid var(--line);background:var(--card-2);color:var(--text);font-size:13.5px;font-weight:800;padding:11px 10px;border-radius:13px;cursor:pointer;text-align:center;min-height:48px;line-height:1.3;min-width:0}
+.aibtn small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.aibtn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-tx);box-shadow:inset 0 0 0 1px var(--accent)}
+.aibtn[data-ai="meta"]{grid-column:1 / -1}
+.muse{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.muse-line{margin:0 0 8px;background:var(--pre-bg);border:1px solid var(--line-soft);border-radius:11px;padding:10px;font-family:var(--mono);font-size:11.5px;line-height:1.62;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:var(--text)}
+
+/* workflow rows */
+.wfrows{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.wfrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 12px;min-width:0;width:100%}
+.wfrow.pick{appearance:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.wfrow.pick:hover{border-color:var(--accent-line)}
+.wfrow-info{flex:1 1 auto;min-width:0;text-align:left;display:block}
+.wfrow-cats{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+.badge{display:inline-flex;font-size:10.5px;font-weight:800;letter-spacing:.01em;padding:2px 7px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-tx);white-space:nowrap;line-height:1.5}
+.wfrow-title{display:block;font-size:13.5px;font-weight:800;margin:0;line-height:1.4;letter-spacing:-.01em;color:var(--text)}
+.wfrow-desc{display:-webkit-box;font-size:11.5px;color:var(--muted);margin:3px 0 0;line-height:1.5;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.apply{flex:0 0 auto}
+.wfrow.pick .go{flex:0 0 auto;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:var(--accent-tx);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips .fchip{min-height:32px}
+
+/* saved */
+.saved-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px;min-width:0}
+.scard-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.sdate{font-size:11px;color:var(--muted);white-space:nowrap}
+.stitle{font-size:14px;font-weight:800;margin:0 0 3px;line-height:1.4;overflow-wrap:anywhere}
+.spreview{font-size:12px;color:var(--sub);margin:0;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sfull{margin-top:8px}
+.empty-box{text-align:center;border:1px dashed var(--line);border-radius:15px;padding:20px 14px;color:var(--sub)}
+.empty-box b{display:block;color:var(--text);font-size:13.5px;margin-bottom:4px}
+.empty-box p{margin:0;font-size:12px;color:var(--muted);line-height:1.55}
+
+/* theme segmented */
+.seg{display:inline-flex;border:1px solid var(--line);background:var(--card-2);border-radius:12px;padding:3px;gap:3px}
+.segbtn{appearance:none;border:0;background:transparent;color:var(--sub);font-size:12.5px;font-weight:800;padding:7px 14px;border-radius:9px;cursor:pointer;min-height:34px;line-height:1.2}
+.segbtn.on{background:var(--accent);color:#fff}
+
+/* modal */
+.modal-overlay{position:fixed;inset:0;z-index:130;background:var(--overlay);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{width:100%;max-width:420px;max-height:86dvh;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.modal h2{font-size:16.5px;font-weight:800;margin:0 0 8px;letter-spacing:-.02em}
+.modal-desc{font-size:13px;color:var(--sub);line-height:1.6;margin:0 0 10px}
+.modal-acts{display:flex;gap:8px;margin-top:14px}
+.modal-acts .btn{flex:1 1 0}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:200;max-width:calc(100vw - 32px);background:#1E293B;color:#F8FAFC;border:1px solid #334155;padding:10px 15px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.4;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#7F1D1D;border-color:#B91C1C;color:#FEE2E2}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="hdr">
+    <div class="brand"><span class="brand-dot" aria-hidden="true"></span><span class="brand-name">AI Studio</span></div>
+    <button type="button" class="mode-pill" id="mode-pill" aria-label="대상 AI 바꾸기 — 설정 열기"><span class="mdot" id="mode-dot" aria-hidden="true"></span><span id="mode-text">ChatGPT</span></button>
+    <button type="button" class="gear" id="open-settings" aria-haspopup="dialog" aria-controls="settings"><span class="gear-ic" aria-hidden="true">⚙</span> 설정</button>
+  </header>
+
+  <main class="stream" id="stream" aria-live="polite" aria-label="대화"></main>
+
+  <footer class="composer">
+    <div class="aichips" id="ai-chips" role="group" aria-label="대상 AI 선택">
+      <button type="button" class="achip" data-ai="chatgpt" aria-pressed="true">ChatGPT</button>
+      <button type="button" class="achip" data-ai="mistral" aria-pressed="false">Mistral</button>
+      <button type="button" class="achip" data-ai="claude" aria-pressed="false">Claude</button>
+      <button type="button" class="achip" data-ai="gemini" aria-pressed="false">Gemini</button>
+      <button type="button" class="achip" data-ai="meta" aria-pressed="false">Meta</button>
+    </div>
+    <div class="livehint" id="live-hint" hidden>AIHub 라이브 모드 · <code>/status</code> <code>/mem</code> <code>/tasks</code> <code>/inbox</code> <code>/save key=값</code> <code>/task 제목</code> <code>/help</code></div>
+    <form class="inputrow" id="composer-form" autocomplete="off">
+      <button type="button" class="bolt" id="open-flows" aria-label="실전 워크플로우 12종 열기" aria-haspopup="dialog" title="실전 워크플로우 12종">⚡</button>
+      <textarea id="msg-input" class="msg-input" rows="1" placeholder="하고 싶은 일을 한 줄로 적어 주세요" enterkeyhint="send" aria-label="메시지 입력"></textarea>
+      <button type="submit" class="sendbtn" id="send-btn" aria-label="보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+    </form>
+  </footer>
+</div>
+
+<!-- ⚡ workflow picker sheet -->
+<div class="sheet-overlay" id="picker" hidden>
+  <div class="sheet picker-sheet" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <div class="sheet-head"><h2 id="picker-title">⚡ 실전 워크플로우 12종</h2><button type="button" class="xbtn" id="picker-close" aria-label="닫기">✕</button></div>
+    <div class="sheet-body">
+      <p class="sec-sub">고르면 채팅창에 입력칸과 완성 프롬프트 카드가 들어와요. 빈칸에 쓰는 즉시 프롬프트가 바뀝니다.</p>
+      <div class="chips" id="picker-chips" role="group" aria-label="카테고리"></div>
+      <div id="picker-list" class="wfrows"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ⚙ settings sheet -->
+<div class="sheet-overlay" id="settings" hidden>
+  <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="sheet-head"><h2 id="settings-title">⚙ 설정</h2><button type="button" class="xbtn" id="settings-close" aria-label="닫기">✕</button></div>
+    <div class="sheet-body" id="settings-body">
+
+      <section class="sec" id="sec-hub">
+        <h3 class="sec-h">연결 · AIHub 연동</h3>
+        <div class="card pad">
+          <div class="row between wrap gap8">
+            <span class="pill off" id="hub-pill"><i></i><span id="hub-pill-text">미연결</span></span>
+            <span class="subtle" id="hub-last">아직 시도 없음</span>
+          </div>
+          <p class="hint" id="hub-detail">AIHub 앱에서 허브를 켜고 [연결] 탭의 URL을 붙여넣은 뒤 [연결 테스트]를 눌러 주세요.</p>
+          <label class="flabel" for="hub-url">AIHub MCP 주소</label>
+          <input id="hub-url" class="inp mono" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….trycloudflare.com/mcp/shared_…">
+          <p class="ferr" id="hub-url-err" hidden></p>
+          <div class="row between wrap gap8 mt8">
+            <button type="button" class="linkbtn" id="hub-url-clear">저장된 주소 지우기</button>
+            <label class="switch" for="hub-live"><input type="checkbox" id="hub-live"><span class="track"><span class="knob"></span></span><span>AIHub 라이브 모드</span></label>
+          </div>
+          <p class="hint">주소는 이 브라우저(<b>localStorage</b>)에만 저장되고 다른 곳으로 보내지 않아요. 라이브 모드를 켜면 채팅창에서 <code>/status</code> 같은 명령을 바로 실행해요.</p>
+        </div>
+        <div class="hub-actions">
+          <button type="button" class="btn qa" data-hub="hub_status"><b>연결 테스트</b><span class="mono">hub_status</span></button>
+          <button type="button" class="btn qa" data-hub="memory_list"><b>기억 불러오기</b><span class="mono">memory_list</span></button>
+          <button type="button" class="btn qa" data-hub="task_list"><b>작업 보드</b><span class="mono">task_list</span></button>
+          <button type="button" class="btn qa" data-hub="msg_inbox"><b>AI 메시지함</b><span class="mono">msg_inbox</span></button>
+        </div>
+        <p class="inline-status" id="hub-result-line" hidden></p>
+        <form id="form-mem" class="card pad form" novalidate>
+          <h4 class="fh">기억 저장 <span class="mono">memory_save</span></h4>
+          <label class="flabel" for="mem-key">키</label>
+          <input id="mem-key" class="inp mono" maxlength="120" placeholder="예: goal · user.name · project.plan" autocomplete="off">
+          <label class="flabel" for="mem-val">내용</label>
+          <textarea id="mem-val" class="inp" rows="2" maxlength="8000" placeholder="세 AI가 같이 기억할 사실·결정·진행 상황"></textarea>
+          <label class="flabel" for="mem-tags">태그 (선택 · 쉼표로 구분)</label>
+          <input id="mem-tags" class="inp" maxlength="200" placeholder="예: 수익화, 스레드">
+          <p class="ferr" id="mem-err" hidden></p>
+          <button type="submit" class="btn primary full mt8" id="mem-submit">기억 저장</button>
+        </form>
+        <form id="form-task" class="card pad form" novalidate>
+          <h4 class="fh">작업 추가 <span class="mono">task_create</span></h4>
+          <label class="flabel" for="task-title">제목</label>
+          <input id="task-title" class="inp" maxlength="160" placeholder="예: 스레드 1호 글 발행하기" autocomplete="off">
+          <label class="flabel" for="task-detail">상세 (선택)</label>
+          <textarea id="task-detail" class="inp" rows="2" maxlength="4000" placeholder="할 일과 완료 기준"></textarea>
+          <div class="two">
+            <div class="field"><label class="flabel" for="task-assignee">담당</label>
+              <select id="task-assignee" class="inp"><option value="">담당 없음</option><option value="chatgpt">ChatGPT</option><option value="mistral">Mistral</option><option value="claude">Claude</option><option value="shared">공통</option><option value="user">나</option></select></div>
+            <div class="field"><label class="flabel" for="task-priority">우선순위</label>
+              <select id="task-priority" class="inp"><option value="normal">보통</option><option value="high">높음</option><option value="low">낮음</option></select></div>
+          </div>
+          <p class="ferr" id="task-err" hidden></p>
+          <button type="submit" class="btn primary full mt8" id="task-submit">작업 추가</button>
+        </form>
+        <div class="card note pad">
+          <b>솔직한 안내</b> — AIHub v1.0.0 서버는 아직 CORS 응답 헤더를 보내지 않아요. 그래서 이 페이지(브라우저)에서 직접 요청하면 브라우저가 막을 수 있어요. 상태가 <b>오류 · 터널/CORS 확인</b>으로 뜨면 AIHub 고장이 아니라 <b>브라우저 직접 호출이 막힌 것</b>이에요. 그때는 ① AIHub 앱이 <b>● 터널 ON</b>인지 확인하고, ② 같은 MCP 주소를 ChatGPT·Mistral·Claude 커스텀 MCP에 넣거나, 아래 안내를 AI 채팅에 붙여넣어 대신 불러 달라고 하세요.
+          <button type="button" class="btn ghost full mt8" id="hub-ai-copy">AI에게 맡길 안내 복사</button>
+        </div>
+      </section>
+
+      <section class="sec" id="sec-ai">
+        <h3 class="sec-h">기본 AI</h3>
+        <div class="card pad">
+          <div class="aigrid" id="settings-ai-grid" role="group" aria-label="기본 AI 선택">
+            <button type="button" class="aibtn" data-ai="chatgpt" aria-pressed="true">ChatGPT</button>
+            <button type="button" class="aibtn" data-ai="mistral" aria-pressed="false">Mistral Vibe</button>
+            <button type="button" class="aibtn" data-ai="claude" aria-pressed="false">Claude</button>
+            <button type="button" class="aibtn" data-ai="gemini" aria-pressed="false">Gemini</button>
+            <button type="button" class="aibtn" data-ai="meta" aria-pressed="false">Meta <small>(Meta AI / Muse)</small></button>
+          </div>
+          <p class="hint">채팅창에 보낸 메시지는 고른 AI에 맞는 형식의 프롬프트로 바뀌어요. 채팅창 아래 칩으로도 언제든 바꿀 수 있어요.</p>
+          <div class="muse">
+            <div class="fh">Meta Muse 커스텀 MCP 연결 — 1줄</div>
+            <pre class="muse-line" id="muse-line"></pre>
+            <button type="button" class="btn ghost full" id="muse-copy">Meta Muse 연결 1줄 복사</button>
+            <p class="hint">Meta Muse 채팅에 이 한 줄을 그대로 보내면 AIHub MCP 커넥터가 만들어져요. AIHub 주소를 비워 두면 <b>[AIHub MCP 주소]</b> 자리로 나오니, 위 <b>연결</b>에서 먼저 주소를 넣어 주세요.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="sec-flows">
+        <h3 class="sec-h">실전 워크플로우 12종</h3>
+        <p class="sec-sub">[채팅창에 적용]을 누르면 입력칸과 완성 프롬프트가 대화창에 카드로 들어와요. 빈칸은 입력하는 즉시 프롬프트에 반영돼요.</p>
+        <div id="settings-wf" class="wfrows"></div>
+      </section>
+
+      <section class="sec" id="sec-saved">
+        <h3 class="sec-h">저장함</h3>
+        <div class="card pad">
+          <label class="sr-only" for="saved-search">저장한 프롬프트 검색</label>
+          <input id="saved-search" class="inp" type="search" placeholder="저장한 프롬프트 검색" autocomplete="off">
+          <div class="row between wrap gap8 mt8">
+            <span class="subtle" id="saved-count">0개</span>
+            <div class="row gap8 wrap">
+              <button type="button" class="btn ghost sm" id="saved-export">JSON 내보내기</button>
+              <button type="button" class="btn ghost sm" id="saved-import-btn">JSON 가져오기</button>
+            </div>
+          </div>
+        </div>
+        <div id="saved-list" class="saved-list"></div>
+      </section>
+
+      <section class="sec" id="sec-system">
+        <h3 class="sec-h">화면 · 초기화</h3>
+        <div class="card pad">
+          <div class="row between wrap gap8">
+            <div><div class="fh m0">테마</div><div class="hint m0">다크 / 라이트</div></div>
+            <div class="seg" role="group" aria-label="테마 선택">
+              <button type="button" class="segbtn on" data-theme="dark" id="theme-dark" aria-pressed="true">다크</button>
+              <button type="button" class="segbtn" data-theme="light" id="theme-light" aria-pressed="false">라이트</button>
+            </div>
+          </div>
+          <hr class="sep">
+          <button type="button" class="btn ghost full" id="clear-chat">채팅 기록 지우기</button>
+          <button type="button" class="btn danger full mt8" id="reset-all">전체 초기화 (저장함·설정·기록)</button>
+          <p class="hint">전체 초기화는 이 브라우저의 AI Studio 데이터(AIHub 주소·채팅 기록·저장함·테마)만 지워요.</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- modal -->
+<div class="modal-overlay" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title"></h2>
+    <p id="modal-desc" class="modal-desc" hidden></p>
+    <div id="modal-body"></div>
+    <div class="modal-acts" id="modal-acts"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     CONSTANTS · STATE
+     ============================================================ */
+  var K = {
+    ai: 'aistudio.v2.ai',
+    live: 'aistudio.v2.live',
+    theme: 'aistudio.v2.theme',
+    hubUrl: 'aistudio.v2.hubUrl',
+    history: 'aistudio.v2.history',
+    saved: 'aistudio.v2.saved'
+  };
+  var AI = {
+    chatgpt: { label: 'ChatGPT', name: 'ChatGPT', link: 'ChatGPT', url: 'https://chatgpt.com/' },
+    mistral: { label: 'Mistral', name: 'Mistral Vibe', link: 'Mistral Vibe', url: 'https://chat.mistral.ai/' },
+    claude: { label: 'Claude', name: 'Claude', link: 'Claude', url: 'https://claude.ai/' },
+    gemini: { label: 'Gemini', name: 'Gemini', link: 'Gemini', url: 'https://gemini.google.com/app' },
+    meta: { label: 'Meta', name: 'Meta AI / Muse', link: 'Meta', url: 'https://www.meta.ai/' }
+  };
+  var AI_ORDER = ['chatgpt', 'mistral', 'claude', 'gemini', 'meta'];
+  var MAX_HISTORY = 100;
+  var MAX_SAVED = 300;
+  var HUB_COMMANDS = { status: 1, mem: 1, tasks: 1, inbox: 1, save: 1, task: 1, help: 1 };
+  var HUB_HEAD = {
+    hub_status: '허브 상태', memory_list: '공유 기억', task_list: '작업 보드',
+    msg_inbox: 'AI 메시지함', memory_save: '기억 저장', task_create: '작업 추가'
+  };
+
+  var state = {
+    ai: 'chatgpt', live: false, theme: 'dark', hubUrl: '',
+    hubStatus: 'idle', hubDetail: '', hubLast: '',
+    messages: [], saved: [], savedQuery: '', pickerCat: '전체'
+  };
+  var hubBusy = false;
+  var rpcSeq = 0;
+  var saveTimer = null;
+  var toastTimer = null;
+  var modalReturnFocus = null;
+
+  /* ============================================================
+     STORAGE HELPERS
+     ============================================================ */
+  function store(key, val) { try { localStorage.setItem(key, val); return true; } catch (e) { return false; } }
+  function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function drop(key) { try { localStorage.removeItem(key); } catch (e) {} }
+  function readJSON(key, fallback) {
+    var raw = read(key);
+    if (raw == null) return fallback;
+    try { var v = JSON.parse(raw); return v == null ? fallback : v; } catch (e) { return fallback; }
+  }
+
+  function loadState() {
+    var ai = read(K.ai); if (ai && AI[ai]) state.ai = ai;
+    state.live = read(K.live) === '1';
+    var th = read(K.theme); if (th === 'light' || th === 'dark') state.theme = th;
+    var u = read(K.hubUrl); if (u) state.hubUrl = String(u).trim();
+    var h = readJSON(K.history, []);
+    if (Array.isArray(h)) state.messages = h.filter(function (m) { return m && typeof m === 'object' && m.role && m.kind !== undefined || (m && m.role === 'user' && m.text); });
+    var s = readJSON(K.saved, []);
+    if (Array.isArray(s)) state.saved = s.filter(function (it) { return it && typeof it === 'object' && typeof it.prompt === 'string' && it.prompt.length > 0; });
+  }
+  function saveHistory() {
+    try { store(K.history, JSON.stringify(state.messages.slice(-MAX_HISTORY))); } catch (e) {}
+  }
+  function saveHistorySoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveHistory, 220); }
+  function saveSaved() { store(K.saved, JSON.stringify(state.saved.slice(0, MAX_SAVED))); }
+
+  /* ============================================================
+     SMALL UTILS
+     ============================================================ */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function uid(p) { return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function nowIso() { return new Date().toISOString(); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function clip(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+  function num(v) { return v == null ? '0' : String(v); }
+  function showEl(el) { if (el) el.hidden = false; }
+  function hideEl(el) { if (el) el.hidden = true; }
+  function toast(msg, ok) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (ok === false ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = 'toast'; }, 2300);
+  }
+  function fmtClock(ts) {
+    var d = ts ? new Date(ts) : new Date();
+    if (isNaN(d.getTime())) return '';
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtWhen(iso) {
+    if (!iso) return '-';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    var now = new Date();
+    var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    if (d.toDateString() === now.toDateString()) return hm;
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + hm;
+  }
+  function agentLabel(id) {
+    return ({ chatgpt: 'ChatGPT', mistral: 'Mistral', claude: 'Claude', shared: '공통', user: '나', all: '모두' })[id] || (id ? String(id) : '알 수 없음');
+  }
+  function taskStatusLabel(s) { return ({ todo: '할 일', doing: '하는 중', done: '완료', blocked: '막힘' })[s] || (s || '-'); }
+  function prioLabel(p) { return ({ high: '높음', normal: '보통', low: '낮음' })[p] || (p || '-'); }
+
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.focus(); ta.select();
+          var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          document.body.removeChild(ta); resolve(ok);
+        } catch (e) { resolve(false); }
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(function () { resolve(true); }, fallback);
+      } else fallback();
+    });
+  }
+  function doCopy(text) {
+    return copyText(text).then(function (ok) {
+      toast(ok ? '복사했어요 ✓' : '복사에 실패했어요 — 길게 눌러 선택해 주세요', ok);
+      return ok;
+    });
+  }
+
+  /* ============================================================
+     AIHUB MCP (JSON-RPC 2.0 tools/call over fetch)
+     ============================================================ */
+  function hubError(kind, message) { var e = new Error(message); e.kind = kind; return e; }
+
+  function validateHubUrl(raw) {
+    var u = String(raw == null ? '' : raw).trim();
+    if (!u) return { ok: false, msg: 'AIHub MCP 주소를 먼저 넣어 주세요.' };
+    var parsed;
+    try { parsed = new URL(u); } catch (e) { return { ok: false, msg: '주소 형식이 아니에요. https://…trycloudflare.com/mcp/shared_… 전체를 붙여넣어 주세요.' }; }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return { ok: false, msg: 'http(s) 주소만 쓸 수 있어요.' };
+    if (!/^\/mcp\/(shared_|chatgpt_|mistral_|claude_)[^\s\/]+$/.test(parsed.pathname)) {
+      return { ok: false, msg: '주소 끝이 /mcp/shared_… 처럼 되어 있어야 해요. AIHub 앱 [연결] 탭의 [URL 복사]로 다시 복사해 주세요.' };
+    }
+    return { ok: true, url: u };
+  }
+
+  function parseRpcBody(text) {
+    var t = String(text || '').trim();
+    if (!t) return null;
+    if (t.charAt(0) === '{' || t.charAt(0) === '[') { try { return JSON.parse(t); } catch (e) {} }
+    var out = null;
+    t.split(/\r?\n/).forEach(function (line) {
+      if (line.indexOf('data:') === 0) {
+        var payload = line.slice(5).trim();
+        if (payload && payload !== '[DONE]') {
+          try { var o = JSON.parse(payload); if (o && (o.result || o.error)) out = o; } catch (e) {}
+        }
+      }
+    });
+    return out;
+  }
+
+  function networkMessage() {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return '인터넷에 연결돼 있지 않아요. 연결을 확인한 뒤 다시 시도해 주세요.';
+    }
+    return 'AIHub에 닿지 못했어요 — ① AIHub 앱에서 허브가 ● 터널 ON인지 확인해 주세요. ② 터널이 켜져 있는데도 이 오류면 브라우저 보안(CORS) 때문에 이 페이지에서의 직접 호출이 막힌 것이에요 (AIHub v1.0.0 서버는 아직 CORS 헤더를 보내지 않아요). 그때는 같은 MCP 주소를 ChatGPT·Mistral·Claude 커스텀 MCP에 넣거나, ⚙ 설정의 [AI에게 맡길 안내 복사]를 AI 채팅에 붙여넣어 대신 불러 달라고 하세요.';
+  }
+
+  async function hubCall(tool, args) {
+    var v = validateHubUrl(state.hubUrl);
+    if (!v.ok) throw hubError('invalid', v.msg);
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+    var res;
+    try {
+      res = await fetch(v.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: ++rpcSeq, method: 'tools/call', params: { name: tool, arguments: args || {} } }),
+        signal: ctrl ? ctrl.signal : undefined,
+        cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'
+      });
+    } catch (e) {
+      clearTimeout(timer);
+      if (e && e.name === 'AbortError') throw hubError('timeout', 'AIHub가 12초 안에 답하지 않았어요. 앱에서 허브가 ● 터널 ON인지 확인한 뒤 다시 시도해 주세요.');
+      throw hubError('network', networkMessage());
+    }
+    clearTimeout(timer);
+    var bodyText = '';
+    try { bodyText = await res.text(); } catch (e) { bodyText = ''; }
+    var json = parseRpcBody(bodyText);
+    if (!res.ok) {
+      var srvMsg = json && (json.message || (json.error && json.error.message));
+      if (res.status === 401) throw hubError('auth', (srvMsg || 'MCP URL의 비밀 토큰이 올바르지 않아요.') + ' AIHub 앱 [연결] 탭의 [URL 복사]로 받은 주소를 다시 붙여넣어 주세요.');
+      if (res.status === 404) throw hubError('http', 'MCP 주소를 찾지 못했어요 (HTTP 404). 주소가 …/mcp/shared_… 로 끝나는지, 허브가 켜져 있는지 확인해 주세요.');
+      if (res.status === 405) throw hubError('http', '이 주소는 POST만 받아요 (HTTP 405). 주소 끝이 /mcp/shared_… 인지 확인해 주세요.');
+      if (res.status === 429) throw hubError('http', '시도가 너무 많아 잠시 막혔어요 (HTTP 429). 1분 뒤 다시 시도해 주세요.');
+      throw hubError('http', 'AIHub가 HTTP ' + res.status + '로 답했어요.' + (typeof srvMsg === 'string' && srvMsg ? ' ' + srvMsg : ''));
+    }
+    if (!json) throw hubError('parse', 'AIHub 응답을 읽지 못했어요. AIHub가 아닌 다른 페이지(HTML)가 답한 것 같아요 — 주소를 다시 확인해 주세요.');
+    if (json.error) throw hubError('rpc', 'MCP 오류: ' + (json.error.message || '알 수 없는 오류'));
+    var result = json.result || {};
+    if (result.isError) {
+      var em = (result.structuredContent && result.structuredContent.error) || (result.content && result.content[0] && result.content[0].text) || '도구가 오류를 냈어요.';
+      throw hubError('tool', String(em).replace(/^오류:\s*/, ''));
+    }
+    var data = result.structuredContent || null;
+    if (!data && result.content && result.content[0] && typeof result.content[0].text === 'string') {
+      try { data = JSON.parse(result.content[0].text); } catch (e) { data = { text: result.content[0].text }; }
+    }
+    return data || {};
+  }
+
+  /* ---------- hub result rendering ---------- */
+  function hubStatusHtml(d) {
+    var c = d.counts || {};
+    var tiles = [
+      ['허브 버전', d.hub_version || '-'],
+      ['내 신원', agentLabel(d.caller)],
+      ['터널', d.tunnel_running ? 'ON' : '꺼짐'],
+      ['기억', num(c.memories)],
+      ['작업', num(c.tasks)],
+      ['안 읽은 메시지', num(c.unread_for_you)],
+      ['문서', num(c.docs)],
+      ['마지막 활동', d.last_activity_at ? fmtWhen(d.last_activity_at) : '-']
+    ];
+    var html = '<div class="statgrid">' + tiles.map(function (t) {
+      return '<div class="stat"><span>' + esc(t[0]) + '</span><b>' + esc(t[1]) + '</b></div>';
+    }).join('') + '</div>';
+    html += '<div class="subrow"><span class="minibadge">할 일 ' + esc(num(c.tasks_todo)) + '</span><span class="minibadge">하는 중 ' + esc(num(c.tasks_doing)) + '</span><span class="minibadge">완료 ' + esc(num(c.tasks_done)) + '</span><span class="minibadge">막힘 ' + esc(num(c.tasks_blocked)) + '</span></div>';
+    var agents = Array.isArray(d.connected_agents) ? d.connected_agents : [];
+    if (agents.length) {
+      html += '<div class="subrow">' + agents.map(function (a) {
+        return '<span class="minibadge' + (a.recent ? ' on' : '') + '">' + esc(a.label || agentLabel(a.agent)) + (a.recent ? ' · 최근' : '') + '</span>';
+      }).join('') + '</div>';
+    }
+    return html;
+  }
+  function hubStatusText(d) {
+    var c = d.counts || {};
+    var lines = [
+      'AIHub v' + (d.hub_version || '?') + ' · 내 신원: ' + agentLabel(d.caller),
+      '터널: ' + (d.tunnel_running ? 'ON' : '꺼짐'),
+      '기억 ' + num(c.memories) + ' · 작업 ' + num(c.tasks) + ' (할 일 ' + num(c.tasks_todo) + ' / 하는 중 ' + num(c.tasks_doing) + ' / 완료 ' + num(c.tasks_done) + ' / 막힘 ' + num(c.tasks_blocked) + ') · 문서 ' + num(c.docs) + ' · 안 읽은 메시지 ' + num(c.unread_for_you)
+    ];
+    var agents = Array.isArray(d.connected_agents) ? d.connected_agents : [];
+    if (agents.length) lines.push('최근 접속: ' + agents.map(function (a) { return (a.label || agentLabel(a.agent)) + (a.recent ? '(최근)' : ''); }).join(' · '));
+    if (d.last_activity_at) lines.push('마지막 활동: ' + fmtWhen(d.last_activity_at));
+    return lines.join('\n');
+  }
+  function memoriesHtml(d) {
+    var items = Array.isArray(d.items) ? d.items : [];
+    if (!items.length) return '<p class="empty-line">아직 저장된 기억이 없어요. 채팅창에서 <code>/save key=내용</code> 또는 설정의 기억 저장으로 첫 기억을 남겨 보세요.</p>';
+    return '<ul class="hublist">' + items.map(function (it) {
+      var tags = Array.isArray(it.tags) ? it.tags : [];
+      return '<li class="hitem"><div class="hitem-top"><span class="hkey">' + esc(it.key || '') + '</span><span class="hby">' + esc(agentLabel(it.updated_by)) + ' · ' + esc(fmtWhen(it.updated_at)) + '</span></div>' +
+        '<div class="hval">' + esc(it.value || '') + '</div>' +
+        (tags.length ? '<div class="subrow">' + tags.map(function (t) { return '<span class="minibadge">#' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+        '</li>';
+    }).join('') + '</ul>';
+  }
+  function memoriesText(d) {
+    var items = Array.isArray(d.items) ? d.items : [];
+    if (!items.length) return '아직 저장된 기억이 없어요.';
+    return '공유 기억 ' + items.length + '개\n' + items.map(function (it) {
+      var tags = (Array.isArray(it.tags) && it.tags.length) ? ' #' + it.tags.join(' #') : '';
+      return '• ' + it.key + ' — ' + clip(String(it.value == null ? '' : it.value).replace(/\s+/g, ' '), 240) + ' (' + agentLabel(it.updated_by) + ' · ' + fmtWhen(it.updated_at) + ')' + tags;
+    }).join('\n');
+  }
+  function tasksHtml(d) {
+    var items = Array.isArray(d.items) ? d.items : [];
+    if (!items.length) return '<p class="empty-line">작업 보드가 비어 있어요. 채팅창에서 <code>/task 제목</code> 또는 설정의 작업 추가로 첫 작업을 만들어 보세요.</p>';
+    return '<ul class="hublist">' + items.map(function (t) {
+      return '<li class="hitem"><div class="hitem-top"><span class="tstat s-' + esc(t.status || 'todo') + '">' + esc(taskStatusLabel(t.status)) + '</span><span class="htitle">' + esc(t.title || '') + '</span></div>' +
+        '<div class="subrow"><span class="minibadge">담당 ' + esc(t.assignee ? agentLabel(t.assignee) : '없음') + '</span><span class="minibadge">우선순위 ' + esc(prioLabel(t.priority)) + '</span><span class="hub-dim mono">' + esc(t.id || '') + '</span></div>' +
+        (t.detail ? '<div class="hval">' + esc(t.detail) + '</div>' : '') +
+        (t.result ? '<div class="hval hres">결과: ' + esc(t.result) + '</div>' : '') +
+        '</li>';
+    }).join('') + '</ul>';
+  }
+  function tasksText(d) {
+    var items = Array.isArray(d.items) ? d.items : [];
+    if (!items.length) return '작업 보드가 비어 있어요.';
+    return '작업 보드 ' + items.length + '개\n' + items.map(function (t) {
+      return '• [' + taskStatusLabel(t.status) + '] ' + t.title + ' — 담당: ' + (t.assignee ? agentLabel(t.assignee) : '없음') + ' · 우선순위: ' + prioLabel(t.priority) + (t.detail ? ' · ' + clip(String(t.detail).replace(/\s+/g, ' '), 160) : '');
+    }).join('\n');
+  }
+  function inboxHtml(d) {
+    var items = Array.isArray(d.items) ? d.items : [];
+    if (!items.length) return '<p class="empty-line">메시지함이 비어 있어요. AIHub에 연결된 AI끼리 <span class="mono">msg_send</span>로 메시지를 주고받으면 여기에 쌓여요.</p>';
+    return '<ul class="hublist">' + items.map(function (m) {
+      var read = m.read === true;
+      return '<li class="hitem"><div class="hitem-top"><span class="minibadge' + (read ? '' : ' on') + '">' + (read ? '읽음' : '안 읽음') + '</span><span class="hroute">' + esc(agentLabel(m.from)) + ' → ' + esc(agentLabel(m.to)) + '</span><span class="hby">' + esc(fmtWhen(m.created_at)) + '</span></div>' +
+        '<div class="hval">' + esc(m.text || '') + '</div></li>';
+    }).join('') + '</ul>';
+  }
+  function inboxText(d) {
+    var items = Array.isArray(d.items) ? d.items : [];
+    if (!items.length) return 'AI 메시지함이 비어 있어요.';
+    return 'AI 메시지함 ' + items.length + '개' + (d.unread != null ? ' (안 읽음 ' + d.unread + ')' : '') + '\n' + items.map(function (m) {
+      return '• ' + agentLabel(m.from) + ' → ' + agentLabel(m.to) + (m.read ? '' : ' [안 읽음]') + ': ' + clip(String(m.text || '').replace(/\s+/g, ' '), 240);
+    }).join('\n');
+  }
+  function memorySaveHtml(d) {
+    return '<p class="okline">기억에 저장했어요 ✓</p><div class="kv"><span class="hkey">' + esc(d.key || '') + '</span><span>' + (d.created ? '새로 만듦' : '덮어씀') + ' · ' + esc(agentLabel(d.updated_by)) + ' · ' + esc(fmtWhen(d.updated_at)) + '</span></div>';
+  }
+  function taskCreateHtml(d) {
+    var t = d.task || {};
+    return '<p class="okline">작업을 추가했어요 ✓</p><div class="kv"><span class="tstat s-' + esc(t.status || 'todo') + '">' + esc(taskStatusLabel(t.status)) + '</span><span class="htitle">' + esc(t.title || '') + '</span></div>' +
+      '<div class="subrow"><span class="minibadge">담당 ' + esc(t.assignee ? agentLabel(t.assignee) : '없음') + '</span><span class="minibadge">우선순위 ' + esc(prioLabel(t.priority)) + '</span><span class="hub-dim mono">' + esc(t.id || d.id || '') + '</span></div>' +
+      (t.detail ? '<div class="hval" style="margin-top:6px">' + esc(t.detail) + '</div>' : '');
+  }
+  function makeHubCard(tool, d) {
+    d = d || {};
+    var html = '', text = '', headline = HUB_HEAD[tool] || tool;
+    if (tool === 'hub_status') { html = hubStatusHtml(d); text = hubStatusText(d); }
+    else if (tool === 'memory_list') {
+      var n1 = Array.isArray(d.items) ? d.items.length : (d.count || 0);
+      headline = '공유 기억 ' + n1 + '개'; html = memoriesHtml(d); text = memoriesText(d);
+    } else if (tool === 'task_list') {
+      var n2 = Array.isArray(d.items) ? d.items.length : (d.count || 0);
+      headline = '작업 보드 ' + n2 + '개'; html = tasksHtml(d); text = tasksText(d);
+    } else if (tool === 'msg_inbox') {
+      var n3 = Array.isArray(d.items) ? d.items.length : (d.count || 0);
+      headline = 'AI 메시지함 ' + n3 + '개' + (d.unread != null ? ' · 안 읽음 ' + d.unread : '');
+      html = inboxHtml(d); text = inboxText(d);
+    } else if (tool === 'memory_save') {
+      headline = '기억 저장됨 ✓'; html = memorySaveHtml(d);
+      text = '기억에 저장했어요: ' + (d.key || '') + ' (' + (d.created ? '새로 만듦' : '덮어씀') + ' · ' + agentLabel(d.updated_by) + ' · ' + fmtWhen(d.updated_at) + ')';
+    } else if (tool === 'task_create') {
+      headline = '작업 추가됨 ✓'; html = taskCreateHtml(d);
+      text = '작업을 추가했어요: ' + ((d.task && d.task.title) || '') + ' · id ' + ((d.task && d.task.id) || d.id || '') + ' · 상태 ' + taskStatusLabel((d.task && d.task.status) || 'todo');
+    } else {
+      html = '<pre class="prompt">' + esc(JSON.stringify(d, null, 2)) + '</pre>'; text = JSON.stringify(d, null, 2);
+    }
+    return { headline: headline, html: html, text: text };
+  }
+
+  /* ============================================================
+     WORKFLOW TEMPLATES (12)
+     ============================================================ */
+  function ctxFor(tpl, vals) {
+    var defs = {};
+    tpl.fields.forEach(function (f) { defs[f.id] = f; });
+    return {
+      str: function (id) { var x = vals ? vals[id] : ''; return typeof x === 'string' ? x.trim() : ''; },
+      has: function (id) { return this.str(id) !== ''; },
+      or: function (id) { var s = this.str(id); return s || ('[' + (defs[id] ? defs[id].label : id) + ']'); },
+      list: function (id) { var x = vals ? vals[id] : null; return Array.isArray(x) ? x.slice() : []; }
+    };
+  }
+
+  var TEMPLATES = [
+    {
+      id: 'relay3', cat: '바통 터치', cats: ['바통 터치'],
+      title: '3 AI 바통 터치 (ChatGPT → Mistral → Claude)',
+      desc: '한 번에 못 끝내는 일을 세 AI가 AIHub 공유 기억·작업·메시지로 이어받게 만드는 프롬프트 3종.',
+      fields: [
+        { id: 'mcp', label: 'AIHub MCP 주소', type: 'text', mono: true, ph: 'https://….trycloudflare.com/mcp/shared_…' },
+        { id: 'goal', label: '끝낼 목표', type: 'area', rows: 2, ph: '예: AI Studio 사용법을 스레드 글 3개로 써서 배포하기' },
+        { id: 'ctx', label: '지금까지 상황·자료', type: 'area', rows: 3, ph: '예: ai-studio.html 배포 완료 · 무료 ChatGPT·Mistral·Claude로 홍보 예정' }
+      ],
+      sample: { mcp: 'https://demo-hub.trycloudflare.com/mcp/shared_1a2b3c', goal: 'AI Studio 사용법을 스레드 글 3개로 써서 배포하기', ctx: 'ai-studio.html을 방금 배포했고, 무료 ChatGPT·Mistral Vibe·Claude로 홍보할 예정' },
+      build: function (c) {
+        var goal = c.or('goal'), ctx = c.or('ctx');
+        return [
+          '━━ 3 AI 바통 터치 · AIHub 공유 허브로 이어 달리기 ━━',
+          '내 AIHub 공통 MCP 주소: ' + c.or('mcp'),
+          '최종 목표: ' + goal,
+          '지금까지 상황·자료: ' + ctx,
+          '',
+          '[세 AI 공통 규칙]',
+          '· 너는 AIHub MCP 도구로만 다른 AI와 소통한다: memory_list, memory_get, memory_save, task_list, task_create, task_update, msg_inbox, msg_send, msg_ack',
+          '· 시작할 때 반드시 memory_list와 task_list로 앞사람이 남긴 기억·작업부터 확인한다. 내 msg_inbox(only_unread=true)도 확인한다.',
+          '· 끝낼 때 반드시 이 순서로 다음 주자에게 넘긴다.',
+          '  ① memory_save(key="relay.단계", value=다음 사람이 꼭 알아야 할 사실·결정·자료)',
+          '  ② task_create(title="다음 단계 작업", assignee="다음 AI", priority="high", detail="할 일과 완료 기준")',
+          '  ③ msg_send(to="다음 AI", text="바로 이어받을 3줄 브리핑", task_id=②에서 받은 id)',
+          '· 받은 작업 id는 task_update(id, status="doing")로 시작하고, 끝나면 task_update(id, status="done", result="한 줄 결과")로 닫는다.',
+          '· 모르는 것·확인 못 한 것은 지어내지 말고 "확인 필요"라고 적는다.',
+          '',
+          '━━ 1번 · ChatGPT에게 (여기에 붙여넣기) ━━',
+          '[1번 ChatGPT] 너는 바통 1번 주자다. 역할: 문제를 쪼개고 조사·초안을 만든다.',
+          '1) 최종 목표: ' + goal,
+          '2) 상황·자료: ' + ctx,
+          '3) 해줄 일: 목표를 3~5단계로 쪼개고, 1단계(조사·정리·뼈대)를 실제로 끝내라. 결과물은 바로 쓸 수 있는 목록·표·초안으로.',
+          '4) 마무리: memory_save(key="relay.step1", value=핵심 발견·결정) → task_create(title="2단계: 검증·다듬기", assignee="mistral", priority="high", detail=할 일과 완료 기준) → msg_send(to="mistral", text=3줄 브리핑, task_id=받은 id)',
+          '5) 나에게는 "Mistral로 넘겼어요: <한 줄 요약>"만 말해라.',
+          '',
+          '━━ 2번 · Mistral에게 (1번이 끝난 뒤 붙여넣기) ━━',
+          '[2번 Mistral] 너는 바통 2번 주자다. 역할: 1번 초안을 검증하고 실전용으로 다듬는다.',
+          '1) 최종 목표: ' + goal,
+          '2) 먼저 memory_list·task_list·msg_inbox(only_unread=true)로 ChatGPT가 남긴 기억과 "2단계" 작업을 읽어라.',
+          '3) 해줄 일: 1번 초안에서 틀린 점·빠진 점을 표시하고, 말이 되는 버전으로 고쳐라. 애매하면 1가지로 결정하고 이유를 한 줄 남겨라.',
+          '4) 마무리: memory_save(key="relay.step2", value=고친 점·결정·주의사항) → task_create(title="3단계: 최종 마무리", assignee="claude", priority="high", detail=할 일과 완료 기준) → msg_send(to="claude", text=3줄 브리핑, task_id=받은 id)',
+          '5) 받은 2단계 작업은 task_update(id, status="done", result="…")로 닫고, 나에게 "Claude로 넘겼어요: <한 줄 요약>"만 말해라.',
+          '',
+          '━━ 3번 · Claude에게 (2번이 끝난 뒤 붙여넣기) ━━',
+          '[3번 Claude] 너는 바통 3번(마지막) 주자다. 역할: 완성·검수·최종 산출물.',
+          '1) 최종 목표: ' + goal,
+          '2) 먼저 memory_list·task_list·msg_inbox(only_unread=true)로 앞의 두 AI가 남긴 것을 전부 읽어라.',
+          '3) 해줄 일: 앞의 내용을 하나로 합쳐 최종 산출물을 완성하고, 빠진 것·위험한 부분·내가 직접 결정할 것을 3줄 이내로 짚어라.',
+          '4) 마무리: memory_save(key="relay.result", value=최종 결과 요약) → task_update(받은 작업 id, status="done", result=최종 요약) → msg_send(to="user", text="완료: 한 줄 요약 + 내가 확인할 것")',
+          '5) 나에게 최종 결과물만 깔끔하게 보여줘라.',
+          '',
+          '※ 세 AI 모두 각자 전용 주소(/mcp/chatgpt_… · /mcp/mistral_… · /mcp/claude_…)로 AIHub에 연결되면 누가 보냈는지 정확히 구분돼요. 공통 주소 하나만 쓸 때는 위 "내 AIHub 공통 MCP 주소"를 세 AI에 똑같이 넣으면 돼요.'
+        ].join('\n');
+      }
+    },
+    {
+      id: 'hooks', cat: '수익화', cats: ['수익화'],
+      title: '쿠팡/스레드 수익화 훅 5개',
+      desc: '과장 없이, 근거 있는 사실만으로 스레드에 바로 올릴 훅 5개와 정직한 대가성 문구까지.',
+      fields: [
+        { id: 'product', label: '상품/주제', type: 'text', ph: '예: 무선 미니 청소기' },
+        { id: 'audience', label: '타깃', type: 'text', ph: '예: 자취 1년 차 직장인' },
+        { id: 'facts', label: '사실 근거', type: 'area', rows: 2, ph: '예: 무게 480g · 흡입력 12kPa · 배터리 20분 · 가격 3.9만원 · 직접 써보니 소음은 보통' },
+        { id: 'style', label: '말투', type: 'select', options: ['친근한 반말', '담백한 존댓말'], def: '친근한 반말' }
+      ],
+      sample: { product: '무선 미니 청소기', audience: '자취 1년 차 직장인', facts: '무게 480g · 흡입력 12kPa · 배터리 20분 · 가격 3.9만원 · 직접 써보니 소음은 보통', style: '친근한 반말' },
+      build: function (c) {
+        return [
+          '[쿠팡 파트너스 · 스레드 수익화 훅 5개]',
+          '상품/주제: ' + c.or('product'),
+          '타깃: ' + c.or('audience'),
+          '사실 근거(스펙·직접 써본 점·가격대): ' + c.or('facts'),
+          '말투: ' + c.or('style'),
+          '',
+          '너는 과장 없이 팔리는 글을 쓰는 카피라이터다. 아래 규칙을 어기면 답 전체를 버린다.',
+          '[절대 규칙 — 과장 금지]',
+          '· 최상급·1위·최저가·완벽·무조건·100%·역대급 같은 표현 금지. 숫자는 내가 준 근거에 있는 것만 쓴다.',
+          '· 없는 효과·후기·수치를 지어내지 마라. 모르면 "확인 필요"라고 쓴다.',
+          '· 단점 1개를 솔직히 먼저 꺼내고, "이런 사람에겐 안 맞아요"를 한 줄 넣는다.',
+          '· 대가성 문구를 글 끝에 그대로 넣는다: "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."',
+          '· 링크는 넣지 마라(내가 직접 붙인다). 구매 강요·불안 마케팅 금지.',
+          '',
+          '[출력 형식]',
+          '훅 5개. 각 훅은:',
+          '① 첫 줄 (15자 안팎, 스크롤을 멈추는 한 문장)',
+          '② 본문 2~3줄 (근거 있는 사실 + 타깃의 일상 장면)',
+          '③ 솔직한 한정 1줄',
+          '④ 마무리 질문 또는 CTA 1줄 (예: "같은 고민 있으면 댓글에 남겨 주세요")',
+          '',
+          '각 훅은 서로 다른 각도로: ① 문제 제기 ② 비교 기준 제시 ③ 내 경험담 ④ 반전·의외의 사실 ⑤ 체크리스트.',
+          '마지막에 "오늘 바로 쓸 1번 추천 + 이유 1줄"을 붙여라.'
+        ].join('\n');
+      }
+    },
+    {
+      id: 'shorts', cat: '수익화', cats: ['수익화'],
+      title: '유튜브 쇼츠 30초 대본 (첫 3초 훅)',
+      desc: '첫 3초 훅 3안과 초 단위 타임코드 대본, 제목·해시태그까지 한 번에.',
+      fields: [
+        { id: 'topic', label: '주제', type: 'text', ph: '예: 무선 미니 청소기로 책상 먼지 10초에 털기' },
+        { id: 'point', label: '핵심 메시지', type: 'text', ph: '예: 작은 틈은 미니 청소기가 더 빠르다' },
+        { id: 'proof', label: '근거·사실', type: 'area', rows: 2, ph: '예: 무게 480g, 배터리 20분, 흡입력 12kPa' },
+        { id: 'cta', label: '마지막 CTA', type: 'text', ph: '예: 댓글에 "청소" 남기면 링크 보내기' }
+      ],
+      sample: { topic: '무선 미니 청소기로 책상 먼지 10초에 털기', point: '작은 틈은 미니 청소기가 더 빠르다', proof: '무게 480g, 배터리 20분, 흡입력 12kPa, 가격 3.9만원', cta: '댓글에 "청소" 남기면 링크 보내기' },
+      build: function (c) {
+        return [
+          '[유튜브 쇼츠 30초 대본 — 첫 3초 훅]',
+          '주제: ' + c.or('topic'),
+          '핵심 메시지(딱 하나): ' + c.or('point'),
+          '근거·사실: ' + c.or('proof'),
+          '마지막 유도(CTA): ' + c.or('cta'),
+          '',
+          '규칙',
+          '· 30초 분량. 한국어로 말했을 때 전체 대사 150~185자 안팎(초당 5~6자 기준).',
+          '· 첫 3초에 시선을 붙잡는 말과 화면 자막이 있어야 한다. 인사·자기소개·"오늘은 ~에 대해 알려드릴게요"로 시작하지 않는다.',
+          '· 과장·허위 금지. 숫자는 내가 준 근거에 있는 것만 쓴다.',
+          '· 한 문장은 짧게(호흡 1번). 쉬운 말로.',
+          '',
+          '[출력 형식]',
+          '■ 첫 3초 훅 3안 (각각 대사 1줄 + 화면 자막 1줄)',
+          '■ 추천 훅 1개와 이유 1줄',
+          '■ 타임코드 대본 표: | 시간 | 내레이션(대사) | 화면 자막 | 화면에 보여줄 것 |',
+          '  구간: 0~3초 / 3~10초 / 10~20초 / 20~27초 / 27~30초',
+          '■ 제목 아이디어 3개 (24자 이내) + 해시태그 5개',
+          '■ 전체 대사 글자 수 (실제 세어서 표시)'
+        ].join('\n');
+      }
+    },
+    {
+      id: 'mvp', cat: '수익화', cats: ['수익화', '개발/폰'],
+      title: 'AI 앱 아이디어 → 수익 모델 & MVP 10분 기획',
+      desc: '아이디어 한 줄을 수익 모델 3안, MVP 5기능, 7일 일정, 첫 검증 지표까지 10분 기획서로.',
+      fields: [
+        { id: 'idea', label: '앱 아이디어', type: 'area', rows: 2, ph: '예: AIHub 공유 기억·작업 보드를 스레드 글로 정리해 주는 앱' },
+        { id: 'who', label: '쓰는 사람', type: 'text', ph: '예: 폰 하나로 앱을 만드는 1인 개발자' },
+        { id: 'pain', label: '해결할 불편', type: 'area', rows: 2, ph: '예: 여러 AI를 오가며 같은 설명을 반복하고, 정리한 내용을 다시 찾기 어렵다' },
+        { id: 'limit', label: '제약', type: 'area', rows: 2, def: '1인 개발 · PC 없음 · 안드로이드 폰 + GitHub Pages · 무료 도구만 · API 키 없이', ph: '예: 무료 도구만, PC 없음' }
+      ],
+      sample: { idea: 'AIHub 공유 기억·작업 보드를 스레드 글로 정리해 주는 앱', who: '폰 하나로 앱을 만드는 1인 개발자', pain: '여러 AI를 오가며 같은 설명을 반복하고, 정리한 내용을 다시 찾기 어렵다', limit: '1인 개발 · PC 없음 · 안드로이드 폰 + GitHub Pages · 무료 도구만 · API 키 없이' },
+      build: function (c) {
+        return [
+          '[AI 앱 아이디어 → 수익 모델 & MVP 10분 기획]',
+          '아이디어: ' + c.or('idea'),
+          '쓰는 사람: ' + c.or('who'),
+          '해결할 불편: ' + c.or('pain'),
+          '제약: ' + c.or('limit'),
+          '',
+          '너는 1인 개발자의 출시 코치다. 미사여구 없이 10분이면 결정할 수 있는 짧은 기획서를 써라.',
+          '[출력 형식 — 이 항목만, 이 순서로]',
+          '1. 한 줄 정의: "<누가> <무엇을> <어떻게> 해 주는 앱" (30자 안팎)',
+          '2. 수익 모델 3안: 각각 (누가·언제·얼마를 내는지 / 왜 낼지 / 0원으로 시작 가능한지). 가격은 월 구독·1회 결제·광고·제휴 중에서.',
+          '3. 가장 먼저 팔릴 1안 + 이유 1줄 + 첫 결제까지 필요한 것',
+          '4. MVP 기능: 최대 5개. "이게 없으면 안 팔리는가?" 기준으로 아니면 잘라라.',
+          '5. 7일 일정: Day1~Day7, 하루에 끝내야 하는 결과물 하나씩 (오늘 만들 기능 1개 포함)',
+          '6. 지금 버릴 것 1개와 이유',
+          '7. 첫 검증 지표 1개(숫자와 기한): 예) 7일 안에 ○○명이 ○○을 ○○번',
+          '8. 제약 점검: 제약 안에서 막히는 부분 1개와 우회법 1개',
+          '[규칙] 시장 규모·매출은 근거 없이 지어내지 마라. 홍보 문구 금지. 전체 600단어 이내.'
+        ].join('\n');
+      }
+    },
+    {
+      id: 'agentphone', cat: '개발/폰', cats: ['개발/폰'],
+      title: 'AgentPhone 실전 명령 팩 (배터리·조도·와이파이·일정)',
+      desc: '갤럭시 S25의 AgentPhone MCP 도구로 지금 상태를 점검하고 6줄로 보고하게 하는 실행 프롬프트.',
+      fields: [
+        { id: 'situation', label: '상황·목표', type: 'text', ph: '예: 출근 전 아침 점검' },
+        { id: 'when', label: '일정 시각', type: 'text', ph: '예: 2027-01-03T09:00' },
+        { id: 'event', label: '일정 제목', type: 'text', ph: '예: 팀 회의' },
+        { id: 'items', label: '점검 항목', type: 'chips', options: ['배터리', '조도', '와이파이', '볼륨', '알림', '일정'], def: ['배터리', '조도', '와이파이', '일정'] }
+      ],
+      sample: { situation: '출근 전 아침 점검', when: '2027-01-03T09:00', event: '팀 회의', items: ['배터리', '조도', '와이파이', '볼륨', '일정'] },
+      build: function (c) {
+        var items = c.list('items');
+        function has(x) { return items.indexOf(x) >= 0; }
+        var sensor = [];
+        if (has('배터리')) sensor.push('battery(percent, charging)');
+        if (has('조도')) sensor.push('light(lux, null이면 "측정 불가")');
+        if (has('와이파이')) sensor.push('connectivity(wifi, mobile, metered)');
+        if (!sensor.length) sensor.push('battery(percent, charging)', 'light(lux)', 'connectivity(wifi, mobile, metered)');
+        var lines = [
+          '[AgentPhone 실전 명령 팩 — 갤럭시 S25 점검]',
+          '상황: ' + c.or('situation'),
+          '일정/시각: ' + c.or('when') + ' · ' + c.or('event'),
+          '점검 항목: ' + (items.length ? items.join(' · ') : '[점검 항목]'),
+          '',
+          '너는 AgentPhone MCP로 내 갤럭시 S25에 연결돼 실행하는 폰 비서다. 아래 도구를 실제로 호출해 지금 상태를 점검하고, 6줄 이내로 보고해라. 인증번호·비밀번호·알림 내용 같은 민감정보는 그대로 옮기지 마라.',
+          '[실행 순서]',
+          '1) get_device_status → battery_saver, screen_on, brightness, ringer_mode, storage_free_mb, device_model',
+          '2) device_sensors → ' + sensor.join(' · ')
+        ];
+        var n = 3;
+        if (has('볼륨')) lines.push((n++) + ') get_volume → music · notification · alarm · ring');
+        if (has('알림')) lines.push((n++) + ') get_notifications → 알림 접근이 켜져 있을 때만. 꺼져 있으면 "알림 접근 꺼짐"이라고 솔직히 보고하고 억지로 켜지 마.');
+        if (has('일정')) lines.push((n++) + ') add_calendar_event(title="' + c.or('event') + '", start_iso="' + c.or('when') + '") → 일정 초안을 캘린더에 미리 채워 연다. 저장은 내가 확인 버튼을 누른다. 시각이 불명확하면 먼저 나에게 물어라.');
+        lines.push((n++) + ') 설정을 바꾸는 도구는 실행하지 마라. 문제가 있으면 open_system_panel(panel="wifi"|"volume"|"battery"|"display")로 열어 주는 것만 제안해.');
+        lines.push('');
+        lines.push('[보고 형식 — 6줄 이내]');
+        lines.push('① 한 줄 총평');
+        lines.push('② 항목별 상태: 항목 — 수치 — 정상/주의');
+        lines.push('③ 내가 누르거나 켜야 할 것 (없으면 "없음")');
+        lines.push('④ 하지 못한 것(권한 꺼짐·실패)이 있으면 그대로 표시');
+        if (has('일정')) lines.push('⑤ 캘린더 초안 제목·시각 확인 요청');
+        return lines.join('\n');
+      }
+    },
+    {
+      id: 'bug', cat: '개발/폰', cats: ['개발/폰'],
+      title: '코드 버그/에러 → 원인 3줄 + 수정안',
+      desc: '에러 로그와 코드를 넣으면 원인 후보 3줄, 유력 원인 1문장, 고칠 부분만 콕 집은 수정안.',
+      fields: [
+        { id: 'error', label: '에러 메시지', type: 'area', rows: 3, ph: '에러 메시지·스택트레이스를 그대로 붙여넣기' },
+        { id: 'lang', label: '환경', type: 'text', ph: '예: Kotlin · Android 17 / Node 22 · Chrome' },
+        { id: 'code', label: '관련 코드', type: 'area', rows: 3, ph: '문제가 나는 함수·줄을 그대로 붙여넣기' },
+        { id: 'tried', label: '이미 해본 것', type: 'text', ph: '예: 캐시 삭제, 재빌드 해봤는데 그대로' }
+      ],
+      sample: { error: 'Uncaught (in promise) TypeError: Failed to fetch\n    at hubCall (ai-studio.html:1)', lang: 'HTML + Vanilla JS · Chrome Android 17', code: 'const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });', tried: '터널 주소가 맞는지 확인했고, AIHub 앱에서 허브는 터널 ON 상태' },
+      build: function (c) {
+        return [
+          '[코드 버그 → 원인 3줄 + 수정안]',
+          '환경: ' + c.or('lang'),
+          '에러 메시지·로그:',
+          c.or('error'),
+          '관련 코드:',
+          c.or('code'),
+          '이미 해본 것: ' + c.or('tried'),
+          '',
+          '너는 10년 차 디버깅 전문가다. 짧고 검증 가능한 답만 써라.',
+          '[출력 형식 — 이 순서만]',
+          '1. 원인 후보 3줄 (가능성 높은 순, 각 줄에 "근거: 로그·코드의 어느 부분인지")',
+          '2. 가장 유력한 원인 1문장',
+          '3. 수정안: 바꿔야 할 부분만 코드 블록으로 (변경점에 // ← 고침 주석). 전체 파일을 다시 쓰지 말고 어디를 어떻게 바꾸는지 정확히.',
+          '4. 재발 방지 확인 1줄: 어떤 테스트·명령으로 확인하는지',
+          '5. 정보가 부족하면 딱 1가지만 물어라',
+          '[규칙] 확실하지 않으면 "확실하지 않음"이라고 표시. 없는 API·함수를 지어내지 마.'
+        ].join('\n');
+      }
+    },
+    {
+      id: 'summarize', cat: '글쓰기/요약', cats: ['글쓰기/요약'],
+      title: '긴 글 → 카톡 500자 이내 핵심 요약',
+      desc: '긴 글을 받는 사람에게 바로 보낼 카톡용 500자 요약으로. 숫자·날짜는 원문 그대로.',
+      fields: [
+        { id: 'text', label: '긴 글', type: 'area', rows: 4, ph: '요약할 글을 그대로 붙여넣기' },
+        { id: 'to', label: '받는 사람', type: 'text', ph: '예: 팀장님' },
+        { id: 'keep', label: '꼭 들어갈 것', type: 'text', ph: '예: 회의 시간과 자료 마감일' }
+      ],
+      sample: { text: '이번 주 금요일(1월 8일) 오후 3시에 신제품 발표 자료 리뷰 회의를 합니다. 장소는 3층 회의실이고, 발표 자료는 목요일 오전까지 공유 폴더에 올려 주세요. 각 팀은 핵심 슬라이드 3장과 예상 질문 2개를 준비하면 됩니다. 참석이 어려우면 전날까지 알려 주시고, 대신 의견을 댓글로 남겨 주세요.', to: '팀장님', keep: '회의 시간과 자료 마감일' },
+      build: function (c) {
+        return [
+          '[긴 글 → 카톡 핵심 요약 (500자 이내)]',
+          '받는 사람: ' + c.or('to'),
+          '꼭 들어가야 할 것: ' + c.or('keep'),
+          '',
+          '아래 글을 카톡으로 바로 보낼 수 있게 요약해라.',
+          '',
+          '<원문>',
+          c.or('text'),
+          '</원문>',
+          '',
+          '[형식]',
+          '· 첫 줄: 한 문장 결론 (받는 사람이 제일 먼저 알아야 할 것)',
+          '· "•"로 시작하는 핵심 3줄 (각 40자 안팎)',
+          '· 마지막 줄: 요청하거나 확인할 것 1줄 (없으면 생략)',
+          '· 전체 500자 이내(공백 포함). 보낸 뒤 실제 글자 수를 괄호로 표시: (n자)',
+          '',
+          '[규칙]',
+          '· 원문에 없는 내용은 지어내지 마라. 숫자·날짜·이름·금액은 그대로 옮긴다.',
+          '· 받는 사람에게 맞는 존댓말. 자기소개·"바쁘시겠지만" 같은 군더더기 금지.',
+          '· 이모지는 최대 1개. 카톡에서 줄바꿈이 예쁘게 보이도록 3~4줄.'
+        ].join('\n');
+      }
+    },
+    {
+      id: 'promptfx', cat: '글쓰기/요약', cats: ['글쓰기/요약'],
+      title: '프롬프트 압축/강화기',
+      desc: '어설픈 한 줄 프롬프트를 AI가 한 번에 이해하는 간결형·완전형 지시문으로 다시 쓰기.',
+      fields: [
+        { id: 'rough', label: '어설픈 프롬프트', type: 'area', rows: 2, ph: '예: 우리 앱 홍보글 써줘' },
+        { id: 'shape', label: '원하는 결과물', type: 'text', ph: '예: 스레드 게시글 3개, 각 400자 이내' },
+        { id: 'rules', label: '규칙·금지', type: 'text', ph: '예: 과장 금지 · 실제 기능만 · 마지막에 링크 CTA' }
+      ],
+      sample: { rough: '우리 앱 홍보글 써줘', shape: '스레드 게시글 3개, 각 400자 이내', rules: '과장 금지 · 실제 기능만 · 마지막에 링크 CTA' },
+      build: function (c) {
+        return [
+          '[프롬프트 압축·강화기]',
+          '어설픈 원래 프롬프트: "' + c.or('rough') + '"',
+          '원하는 결과물: ' + c.or('shape'),
+          '꼭 지킬 규칙·금지: ' + c.or('rules'),
+          '',
+          '너는 프롬프트 엔지니어다. 내 한 줄 프롬프트를 AI가 한 번에 제대로 이해하는 지시문으로 다시 써라.',
+          '[출력 형식]',
+          '1. 간결형 (3~5줄): 역할 / 해줄 일 / 출력 형식 / 규칙',
+          '2. 완전형: 아래 7칸을 모두 채운 재사용 프롬프트 (내가 바꿀 곳은 [대괄호])',
+          '   - 역할, 목표, 입력(내가 줄 것), 출력 형식(예시 포함), 제약·금지, 품질 기준(무엇이면 합격인지), 되물을 것',
+          '3. 바꾼 이유 3줄 (원래 프롬프트에서 무엇이 모호했는지)',
+          '[규칙] 내가 적지 않은 사실을 지어내지 말고, 빈 곳은 [대괄호]로 남겨라. 결과물은 복사해서 바로 쓸 수 있게 일반 텍스트로.'
+        ].join('\n');
+      }
+    },
+    {
+      id: 'rivals', cat: '수익화', cats: ['수익화', '개발/폰'],
+      title: '경쟁 앱 3곳 약점 → 차별점 뽑기',
+      desc: '경쟁 앱의 약점을 사실·추정으로 나눠 표로 정리하고, 0원으로 이기는 차별점 3개와 포지셔닝 한 문장.',
+      fields: [
+        { id: 'myApp', label: '내 앱·아이디어', type: 'text', ph: '예: AIHub — 폰 안의 멀티 AI MCP 허브' },
+        { id: 'rivals', label: '경쟁 앱 3곳', type: 'text', ph: '예: 채팅 기록 앱 A, 노트 앱 B, 프롬프트 앱 C' },
+        { id: 'users', label: '타깃 사용자', type: 'text', ph: '예: 무료 ChatGPT·Mistral·Claude를 같이 쓰는 사람' },
+        { id: 'strong', label: '내 무기', type: 'text', ph: '예: API 키 0원, 폰 안에서만 돌아감, 19개 MCP 도구' }
+      ],
+      sample: { myApp: 'AIHub — 폰 안의 멀티 AI MCP 허브', rivals: '채팅 기록 앱 A, 노트 앱 B, 프롬프트 앱 C', users: '무료 ChatGPT·Mistral·Claude를 같이 쓰는 사람', strong: 'API 키 0원, 폰 안에서만 돌아감, 19개 MCP 도구' },
+      build: function (c) {
+        return [
+          '[경쟁 앱 3곳 약점 → 차별점 뽑기]',
+          '내 앱/아이디어: ' + c.or('myApp'),
+          '경쟁 앱 3곳: ' + c.or('rivals'),
+          '타깃 사용자: ' + c.or('users'),
+          '내 무기/강점: ' + c.or('strong'),
+          '',
+          '너는 1인 개발 제품 포지셔닝 코치다. 아래 순서로만 답해라.',
+          '1. 경쟁 앱 3곳 표: | 앱 | 사용자가 흔히 불평하는 약점 | 근거 수준(확인됨/추정) |',
+          '   · 내가 알려준 사실 외에는 "직접 써보고 확인할 것"으로 표시. 리뷰·수치를 지어내지 마라.',
+          '2. 약점 중 1인 개발이 0원으로 이길 수 있는 빈틈 1곳',
+          '3. 포지셔닝 한 문장: "<타깃 사용자>를 위한, <경쟁의 약점> 없이 <핵심 가치>를 주는 앱"',
+          '4. 차별점 3개: 각각 (무엇을 / 어떻게 0원으로 / 왜 경쟁자는 쉽게 못 따라오는지 1줄)',
+          '5. 이번 달에 만들 차별점 딱 1개와, 하지 말아야 할 기능 1개',
+          '6. 스토어 한 줄 소개 2안 (각 20자 내외)',
+          '[규칙] 과장 금지. "1위", "최고", "완벽" 같은 말 금지.'
+        ].join('\n');
+      }
+    },
+    {
+      id: 'today3', cat: '개발/폰', cats: ['개발/폰'],
+      title: '1인 개발 오늘 할 일 3개 쪼개기',
+      desc: '폰만으로 만드는 1인 개발자의 오늘 할 일을 15~30분 단위 3개로. 완료 기준과 2분 버전까지.',
+      fields: [
+        { id: 'project', label: '프로젝트', type: 'text', ph: '예: AI Studio (ai-studio.html)' },
+        { id: 'goal', label: '최종 목표', type: 'text', ph: '예: 이번 주 안에 배포하고 첫 사용자 피드백 받기' },
+        { id: 'hours', label: '오늘 쓸 수 있는 시간', type: 'text', def: '2시간', ph: '예: 2시간' },
+        { id: 'done', label: '이미 끝난 것', type: 'area', rows: 2, ph: '예: 채팅 UI·설정 시트 뼈대, 저장함 localStorage' }
+      ],
+      sample: { project: 'AI Studio (ai-studio.html)', goal: '이번 주 안에 배포하고 첫 사용자 피드백 받기', hours: '2시간', done: '채팅 UI·설정 시트 뼈대, 저장함 localStorage' },
+      build: function (c) {
+        var hours = c.or('hours');
+        return [
+          '[1인 개발 오늘 할 일 3개 쪼개기]',
+          '프로젝트: ' + c.or('project'),
+          '최종 목표: ' + c.or('goal'),
+          '오늘 쓸 수 있는 시간: ' + hours,
+          '이미 끝난 것: ' + c.or('done'),
+          '',
+          '너는 PC 없이 폰과 GitHub만으로 만드는 1인 개발자의 코치다. 오늘 안에 끝낼 수 있는 일만 고른다.',
+          '[출력 형식]',
+          '오늘의 할 일은 딱 3개. 각각:',
+          '■ 할 일: (15~30분 안에 끝나는 동작 하나)',
+          '  · 완료 기준: (눈으로 확인 가능한 것 1줄 — 예: "배포 주소가 HTTP 200")',
+          '  · 단계: ① ② ③ (5~10분 단위)',
+          '  · 머리가 안 풀리면 2분 버전: (제일 작게 해볼 수 있는 한 끗)',
+          '  · 예상 시간: n분',
+          '마지막에:',
+          '- 오늘 하지 말 것 1개 (지금 안 해도 되는 일)',
+          '- 3개 다 끝났을 때 남아 있는 상태 1줄',
+          '[규칙] 3개 합이 ' + hours + '를 넘지 않게. "열심히 하기" 같은 추상적인 일 금지. 모든 일은 내가 폰만으로 실행할 수 있어야 한다.'
+        ].join('\n');
+      }
+    },
+    {
+      id: 'polish', cat: '글쓰기/요약', cats: ['글쓰기/요약'],
+      title: '협업/문의 메시지 다듬기 (예의·간결)',
+      desc: '카톡·이메일·DM으로 보낼 메시지를 정중형·간결형·정리형 3가지로. 5초 안에 용건이 잡히게.',
+      fields: [
+        { id: 'draft', label: '상황·하려는 말', type: 'area', rows: 2, ph: '예: 금요일까지였던 자료를 월요일에 보내도 될지 부탁드리는 메시지' },
+        { id: 'to', label: '받는 사람', type: 'text', ph: '예: 거래처 담당자' },
+        { id: 'channel', label: '보낼 곳', type: 'select', options: ['카톡', '이메일', '스레드 DM', '문자'], def: '카톡' },
+        { id: 'ask', label: '원하는 것', type: 'text', ph: '예: 월요일 오전 10시까지 하루 미루기' }
+      ],
+      sample: { draft: '금요일까지였던 자료를 월요일에 보내도 될지 부탁드리는 메시지', to: '거래처 담당자', channel: '이메일', ask: '월요일 오전 10시까지 하루 미루기' },
+      build: function (c) {
+        var ch = c.or('channel');
+        return [
+          '[협업·문의 메시지 다듬기 — 예의·간결]',
+          '받는 사람: ' + c.or('to'),
+          '보낼 곳: ' + ch,
+          '원하는 것: ' + c.or('ask'),
+          '지금 쓰려던 메시지·상황: ' + c.or('draft'),
+          '',
+          '너는 오래 일해 본 기획자다. 읽는 사람이 5초 안에 용건을 잡게 다듬어라.',
+          '[출력 형식]',
+          '1. 정중형 (기본 추천)',
+          '2. 간결형 (3줄 이내, 바쁜 상대용)',
+          '3. 부드러운 정리형 (내가 실수·지연이 있을 때)',
+          '각 버전: 첫 줄에 결론(용건) → 이유·상황 1~2줄 → 원하는 것(날짜·선택지)을 분명히.',
+          '[규칙]',
+          '· 보낼 곳이 이메일이면 제목 1줄을 추가. 카톡·DM이면 인사·"바쁘시겠지만"·과한 사과 금지.',
+          '· 없는 사실·날짜·약속을 만들지 말고, 비어 있으면 [날짜]처럼 남긴다.',
+          '· 전체 5줄 이내, 존댓말. 이모지 금지.',
+          '· 마지막에 "이 메시지에서 내가 직접 채워야 할 것"을 1줄로.'
+        ].join('\n');
+      }
+    },
+    {
+      id: 'explain', cat: '글쓰기/요약', cats: ['글쓰기/요약'],
+      title: '복잡한 개념 10초 비유 설명',
+      desc: '어려운 개념을 듣는 사람 수준에 맞춘 일상 비유 하나로. 비유가 틀어지는 곳까지 솔직하게.',
+      fields: [
+        { id: 'concept', label: '개념', type: 'text', ph: '예: MCP, 블록체인, 금리' },
+        { id: 'listener', label: '듣는 사람', type: 'text', ph: '예: 중학생 · 우리 엄마 · 신입 개발자' },
+        { id: 'why', label: '왜 알아야 하나', type: 'text', ph: '예: AI가 내 폰의 도구를 쓰게 하는 원리라서' }
+      ],
+      sample: { concept: 'MCP', listener: '중학생', why: 'AI가 내 폰의 도구를 쓰게 하는 원리라서' },
+      build: function (c) {
+        var listener = c.or('listener');
+        return [
+          '[복잡한 개념 10초 비유 설명]',
+          '개념: ' + c.or('concept'),
+          '듣는 사람: ' + listener,
+          '왜 알아야 하나: ' + c.or('why'),
+          '',
+          '너는 어려운 걸 일상 언어로 바꾸는 선생님이다. ' + listener + '가 10초 안에 "아, 그거구나" 하게 설명해라.',
+          '[출력 형식]',
+          '1. 10초 요약: 딱 2문장 (10초면 말할 수 있는 분량)',
+          '2. 한 가지 비유: 일상에서 매일 보는 사물 하나로 (비유 3~4문장)',
+          '3. 비유를 한 단계 더: 실제로 어떤 점이 같은지 1줄',
+          '4. 비유가 틀어지는 곳: 딱 1가지 (이것까지 알면 어른이 된다)',
+          '5. 3단 나눠 설명: ① 초등학생도 아는 부분 ② 핵심 ③ 더 깊은 이야기 — 한 줄씩',
+          '[규칙] 전문 용어를 쓰면 그 자리에서 쉬운 말로 바꿔 쓴다. 숫자는 꼭 필요할 때 하나만. 과장·"정말 어려운데요" 같은 도입부 금지.'
+        ].join('\n');
+      }
+    }
+  ];
+  var CATS = ['전체', '바통 터치', '수익화', '개발/폰', '글쓰기/요약'];
+
+  function tplById(id) {
+    for (var i = 0; i < TEMPLATES.length; i++) if (TEMPLATES[i].id === id) return TEMPLATES[i];
+    return null;
+  }
+  function defaultValues(tpl) {
+    var v = {};
+    tpl.fields.forEach(function (f) {
+      if (f.type === 'chips') v[f.id] = (f.def || []).slice();
+      else if (f.type === 'select') v[f.id] = f.def != null ? f.def : (f.options && f.options[0]) || '';
+      else v[f.id] = f.def != null ? f.def : '';
+    });
+    if (tpl.id === 'relay3' && !v.mcp && state.hubUrl) v.mcp = state.hubUrl;
+    return v;
+  }
+  function computeFlowPrompt(m) {
+    var tpl = tplById(m.tplId);
+    if (!tpl) return '';
+    return tpl.build(ctxFor(tpl, m.values || {}));
+  }
+
+  /* ============================================================
+     PROMPT ASSEMBLY FOR THE SELECTED AI
+     ============================================================ */
+  function metaMuseLine() {
+    var url = (state.hubUrl || '').trim() || '[AIHub MCP 주소]';
+    return 'Create a custom connector for this MCP server: ' + url + '. It needs no sign-in. Then use its tools to read my shared memory and task board, and to save what we decide.';
+  }
+
+  function buildDirectPrompt(ai, text) {
+    var aiInfo = AI[ai] || AI.chatgpt;
+    var t = String(text || '').trim();
+    var headline = aiInfo.name + ' 프롬프트';
+    var titleHint = '[' + aiInfo.label + '] ' + clip(t.replace(/\s+/g, ' '), 30);
+    var body;
+    if (ai === 'mistral') {
+      body = [
+        '[Mistral Vibe에 붙여넣기 — AI Studio]',
+        '역할: 내 실무 파트너. 인사·서론 없이 바로 결과만.',
+        '',
+        '요청',
+        t,
+        '',
+        '규칙',
+        '- 결론 먼저, 간결하게. 필요하면 ① ② ③ 번호로 단계를 나눠라.',
+        '- 항목은 3~5개 이내. 내가 준 사실 외 숫자·날짜·이름은 [확인 필요].',
+        '- 과장 금지. 마지막에 필요한 정보 1가지만 질문.'
+      ].join('\n');
+    } else if (ai === 'claude') {
+      body = [
+        '[Claude에 붙여넣기 — AI Studio]',
+        '<role>너는 내 실무 파트너다. 인사·서론 없이 결과부터.</role>',
+        '<task>',
+        t,
+        '</task>',
+        '<rules>',
+        '- 결론부터, 한국어로 짧고 선명하게. 목록은 3~5개 이내.',
+        '- 내가 준 사실 외 숫자·날짜·이름은 지어내지 말고 [확인 필요]로 표시. 과장 금지.',
+        '</rules>',
+        '<output_format>',
+        '- 첫 줄: 한 줄 결론 → 항목별 핵심 → 마지막 줄: 더 정확히 하려면 필요한 정보 1가지.',
+        '</output_format>'
+      ].join('\n');
+    } else if (ai === 'gemini') {
+      body = [
+        '[Gemini에 붙여넣기 — AI Studio]',
+        '아래 순서대로 처리해.',
+        '1) 내 요청: ' + t,
+        '2) 첫 줄에 결론을 한 문장으로.',
+        '3) 핵심을 3~5개 번호 목록으로 — 각 항목 첫 줄에 핵심.',
+        '4) 내가 준 사실 외 숫자·날짜·이름은 [확인 필요]로 표시하고 과장하지 마.',
+        '5) 마지막에 더 정확히 하려면 필요한 정보 1가지만 질문. 한국어로, 인사 없이.'
+      ].join('\n');
+    } else if (ai === 'meta') {
+      body = [
+        '[Meta AI에 붙여넣기 — AI Studio]',
+        t,
+        '',
+        'Rules: Korean. Conclusion first. Short (3-5 bullets). My facts only — mark unknowns [확인 필요]. No hype. End with one question.',
+        '',
+        '──── Meta Muse 연결 한 줄 (Meta Muse 채팅에 그대로 보내기) ────',
+        metaMuseLine()
+      ].join('\n');
+    } else {
+      body = [
+        '[ChatGPT에 붙여넣기 — AI Studio]',
+        '너는 내 실무 파트너다. 인사·서론 없이 결과부터 보여줘라.',
+        '',
+        '■ 요청',
+        t,
+        '',
+        '■ 출력 규칙',
+        '· 결론부터, 한국어로 짧고 선명하게. 표가 더 읽기 쉬우면 마크다운 표로.',
+        '· 항목은 3~5개, 각 항목은 첫 줄에 핵심.',
+        '· 내가 준 사실 외의 숫자·날짜·이름은 [확인 필요]로 표시. 과장 금지.',
+        '· 마지막에 더 정확히 하려면 필요한 정보 1가지만 물어라.'
+      ].join('\n');
+    }
+    return { headline: headline, text: body, titleHint: titleHint };
+  }
+
+  /* ============================================================
+     MESSAGE MODEL · RENDERING
+     ============================================================ */
+  function addMessage(obj) {
+    var m = Object.assign({ id: uid('m'), ts: nowIso() }, obj);
+    state.messages.push(m);
+    if (state.messages.length > MAX_HISTORY) state.messages = state.messages.slice(-MAX_HISTORY);
+    renderStream();
+    saveHistory();
+    return m;
+  }
+  function addUserMessage(text, tag) {
+    var m = { id: uid('m'), role: 'user', text: text, tag: tag || '', ts: nowIso() };
+    state.messages.push(m);
+    if (state.messages.length > MAX_HISTORY) state.messages = state.messages.slice(-MAX_HISTORY);
+    renderStream();
+    saveHistory();
+    return m;
+  }
+  function addNote(html, tone) {
+    return addMessage({ role: 'assistant', kind: 'note', html: html, text: String(html).replace(/<[^>]+>/g, ''), titleHint: '안내' });
+  }
+  function addError(text, openSettings) {
+    return addMessage({ role: 'assistant', kind: 'error', text: text, openSettings: !!openSettings, titleHint: 'AIHub 오류' });
+  }
+  function findMsg(id) {
+    for (var i = 0; i < state.messages.length; i++) if (state.messages[i].id === id) return state.messages[i];
+    return null;
+  }
+  function messageText(m) {
+    if (!m) return '';
+    if (m.kind === 'flow') return computeFlowPrompt(m);
+    if (m.kind === 'hub' && m.ok && m.structured) return makeHubCard(m.tool, m.structured).text || m.text || '';
+    return m.text || '';
+  }
+  function buildSaveTitle(m) {
+    if (m.kind === 'flow') {
+      var tpl = tplById(m.tplId);
+      var extra = '';
+      if (tpl) {
+        for (var i = 0; i < tpl.fields.length; i++) {
+          var f = tpl.fields[i];
+          if (f.type === 'text' || f.type === 'area') {
+            var v = (m.values && m.values[f.id]) ? String(m.values[f.id]).trim() : '';
+            if (v) { extra = ' — ' + clip(v.replace(/\s+/g, ' '), 24); break; }
+          }
+        }
+      }
+      return clip((tpl ? tpl.title : '워크플로우') + extra, 80);
+    }
+    return clip(m.titleHint || m.headline || '저장한 프롬프트', 80);
+  }
+  function savedBadge(m) {
+    if (m.kind === 'flow') { var t = tplById(m.tplId); return t ? t.title : '워크플로우'; }
+    if (m.kind === 'prompt') return AI[m.ai] ? AI[m.ai].name + ' 프롬프트' : '프롬프트';
+    if (m.kind === 'hub') return 'AIHub · ' + (m.tool || '');
+    return '저장한 프롬프트';
+  }
+
+  function scrollBottom(instant) {
+    var s = $('stream');
+    if (!s) return;
+    if (instant) { s.scrollTop = s.scrollHeight; return; }
+    requestAnimationFrame(function () { s.scrollTop = s.scrollHeight; });
+  }
+
+  function welcomeHTML() {
+    return '<div class="msg ai" data-id="welcome"><div class="card ai-card welcome">' +
+      '<div class="welcome-ic" aria-hidden="true">✦</div>' +
+      '<h2>한 줄이면 프롬프트가 됩니다</h2>' +
+      '<p>하고 싶은 일을 아래 입력창에 적고 보내면, 고른 AI(<b>ChatGPT · Mistral Vibe · Claude · Gemini · Meta</b>)에 바로 붙여넣을 <b>복사용 프롬프트</b>로 다듬어 드려요. API 키도, 회원가입도 필요 없어요.</p>' +
+      '<div class="wchips">' +
+        '<button type="button" class="wchip" data-quick-tpl="hooks">쿠팡 수익화 훅</button>' +
+        '<button type="button" class="wchip" data-quick-tpl="relay3">3 AI 바통 터치</button>' +
+        '<button type="button" class="wchip" data-quick-tpl="shorts">쇼츠 30초 대본</button>' +
+        '<button type="button" class="wchip" data-quick-tpl="bug">버그·에러 수정</button>' +
+      '</div>' +
+      '<p class="welcome-foot">⚡ 버튼: 실전 워크플로우 12종 · ⚙ 설정: AIHub 연동 · 워크플로우 · 저장함 · 테마</p>' +
+      '</div></div>';
+  }
+
+  function headHTML(badgeHtml, kindText, ts) {
+    return '<div class="ai-head">' + badgeHtml + '<span class="kind">' + esc(kindText || '') + '</span><time>' + esc(fmtClock(ts)) + '</time></div>';
+  }
+
+  function actionsHTML(m) {
+    var isMeta = (m.kind === 'prompt' && m.ai === 'meta') || (m.kind === 'flow' && state.ai === 'meta');
+    var target = (m.kind === 'prompt') ? m.ai : null;
+    var h = '<div class="acts">';
+    h += '<button type="button" class="abtn primary" data-act="copy">복사</button>';
+    h += '<button type="button" class="abtn" data-act="save">저장</button>';
+    if (isMeta) h += '<button type="button" class="abtn" data-act="copy-muse">Muse 연결 1줄 복사</button>';
+    h += '</div>';
+    h += '<div class="links" role="group" aria-label="이 프롬프트를 열 AI"><span class="links-label">열기</span>';
+    AI_ORDER.forEach(function (k) {
+      h += '<a class="alink' + (target === k ? ' target' : '') + '" href="' + AI[k].url + '" target="_blank" rel="noopener noreferrer">' + esc(AI[k].link) + ' ↗</a>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function fieldHTML(msgId, f, value) {
+    var fid = 'ff_' + msgId + '_' + f.id;
+    var label = '<label class="flabel" for="' + fid + '">' + esc(f.label) + '</label>';
+    if (f.type === 'chips') {
+      var arr = Array.isArray(value) ? value : [];
+      var chips = (f.options || []).map(function (o) {
+        var on = arr.indexOf(o) >= 0;
+        return '<button type="button" class="fchip" data-chip-field="' + esc(f.id) + '" data-chip-val="' + esc(o) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(o) + '</button>';
+      }).join('');
+      return '<div class="field"><div class="flabel">' + esc(f.label) + '</div><div class="chipset" role="group" aria-label="' + esc(f.label) + '">' + chips + '</div></div>';
+    }
+    if (f.type === 'select') {
+      var opts = (f.options || []).map(function (o) {
+        return '<option value="' + esc(o) + '"' + (String(value) === String(o) ? ' selected' : '') + '>' + esc(o) + '</option>';
+      }).join('');
+      return '<div class="field">' + label + '<select class="inp" id="' + fid + '" data-flow-field="' + esc(f.id) + '">' + opts + '</select></div>';
+    }
+    if (f.type === 'area') {
+      return '<div class="field">' + label + '<textarea class="inp" id="' + fid + '" data-flow-field="' + esc(f.id) + '" rows="' + (f.rows || 2) + '" maxlength="' + (f.max || 4000) + '" placeholder="' + esc(f.ph || '') + '">' + esc(value == null ? '' : value) + '</textarea></div>';
+    }
+    return '<div class="field">' + label + '<input class="inp' + (f.mono ? ' mono' : '') + '" type="text" id="' + fid + '" data-flow-field="' + esc(f.id) + '" maxlength="' + (f.max || 400) + '" autocomplete="off" spellcheck="false" placeholder="' + esc(f.ph || '') + '" value="' + esc(value == null ? '' : value) + '"></div>';
+  }
+
+  function flowCardHTML(m) {
+    var tpl = tplById(m.tplId);
+    if (!tpl) return '<div class="card ai-card"><p class="err-text">템플릿을 찾을 수 없어요.</p></div>';
+    if (!m.values) m.values = defaultValues(tpl);
+    var prompt = computeFlowPrompt(m);
+    var fieldsHtml = tpl.fields.map(function (f) { return fieldHTML(m.id, f, m.values[f.id]); }).join('');
+    return '<div class="card ai-card flow-card">' +
+      headHTML('<span class="ai-badge">⚡ 워크플로우</span>', tpl.cats.join(' · '), m.ts) +
+      '<h3 class="flow-title">' + esc(tpl.title) + '</h3>' +
+      '<p class="flow-desc">' + esc(tpl.desc) + '</p>' +
+      '<div class="flow-fields">' + fieldsHtml + '</div>' +
+      '<div class="flow-ops"><button type="button" class="linkbtn" data-act="flow-sample">예시로 채우기</button><button type="button" class="linkbtn" data-act="flow-clear">비우기</button><span class="subtle flow-chars" data-flow-chars>' + prompt.length + '자</span></div>' +
+      '<div class="out-label">완성된 프롬프트</div>' +
+      '<pre class="prompt flow-pre" data-flow-pre tabindex="0">' + esc(prompt) + '</pre>' +
+      actionsHTML(m) +
+      '</div>';
+  }
+
+  function assistantCardHTML(m) {
+    if (m.kind === 'prompt') {
+      return '<div class="card ai-card">' + headHTML('<span class="ai-badge">' + esc(AI[m.ai] ? AI[m.ai].name : 'AI') + '</span>', '프롬프트', m.ts) +
+        '<pre class="prompt" tabindex="0">' + esc(m.text || '') + '</pre>' + actionsHTML(m) + '</div>';
+    }
+    if (m.kind === 'flow') return flowCardHTML(m);
+    if (m.kind === 'hub') {
+      if (m.pending) {
+        return '<div class="card ai-card"><div class="ai-head"><span class="ai-badge hub">AIHub</span><span class="kind">' + esc(m.tool || '') + '</span></div><div class="pending"><span class="spinner" aria-hidden="true"></span>' + esc(pendingHeadline(m.tool)) + '</div></div>';
+      }
+      var hc = makeHubCard(m.tool, m.structured || {});
+      return '<div class="card ai-card hub-card">' + headHTML('<span class="ai-badge hub">AIHub</span>', hc.headline, m.ts) +
+        '<div class="hub-body">' + hc.html + '</div>' + actionsHTML(m) + '</div>';
+    }
+    if (m.kind === 'error') {
+      return '<div class="card ai-card err-card"><div class="ai-head"><span class="ai-badge danger">오류</span><span class="kind">' + esc(m.titleHint || 'AIHub') + '</span><time>' + esc(fmtClock(m.ts)) + '</time></div><p class="err-text">' + esc(m.text || '') + '</p>' +
+        (m.openSettings ? '<div class="acts"><button type="button" class="abtn primary" data-act="open-settings">⚙ 설정 열기</button></div>' : '') + '</div>';
+    }
+    return '<div class="card ai-card note-card"><div class="ai-head"><span class="ai-badge warn">안내</span><span class="kind">AI Studio</span><time>' + esc(fmtClock(m.ts)) + '</time></div><p class="note-text">' + (m.html || esc(m.text || '')) + '</p>' +
+      (m.openSettings ? '<div class="acts"><button type="button" class="abtn primary" data-act="open-settings">⚙ 설정 열기</button></div>' : '') + '</div>';
+  }
+
+  function messageHTML(m) {
+    if (m.role === 'user') {
+      return '<div class="msg user" data-id="' + esc(m.id) + '"><div class="ububble">' + esc(m.text || '') + '</div>' + (m.tag ? '<div class="umeta">' + esc(m.tag) + '</div>' : '') + '</div>';
+    }
+    return '<div class="msg ai" data-id="' + esc(m.id) + '">' + assistantCardHTML(m) + '</div>';
+  }
+
+  function renderStream() {
+    var el = $('stream');
+    if (!el) return;
+    var html = '';
+    if (!state.messages.length) html += welcomeHTML();
+    state.messages.forEach(function (m) { html += messageHTML(m); });
+    el.innerHTML = html;
+    scrollBottom(true);
+  }
+
+  function pendingHeadline(tool) {
+    return ({ hub_status: '허브 상태 확인 중…', memory_list: '공유 기억 불러오는 중…', task_list: '작업 보드 불러오는 중…', msg_inbox: 'AI 메시지함 불러오는 중…', memory_save: '기억 저장 중…', task_create: '작업 추가 중…' })[tool] || 'AIHub에 묻는 중…';
+  }
+
+  /* ============================================================
+     SEND FLOW
+     ============================================================ */
+  function parseSlashCommand(text) {
+    var m = String(text || '').match(/^\/([a-zA-Z]+)(?:\s+([\s\S]*))?$/);
+    if (!m) return null;
+    return { name: m[1].toLowerCase(), rest: (m[2] || '').trim() };
+  }
+
+  async function handleSend(rawText) {
+    var text = String(rawText == null ? '' : rawText).trim();
+    if (!text) return;
+    var cmd = parseSlashCommand(text);
+    if (cmd) {
+      if (state.live) { await runChatCommand(text, cmd); return; }
+      if (HUB_COMMANDS[cmd.name]) {
+        addUserMessage(text, '명령');
+        var note = addNote('AIHub 라이브 모드가 꺼져 있어요. ⚙ 설정 → <b>연결 · AIHub 연동</b>에서 <b>AIHub 라이브 모드</b>를 켜면 <code>/status</code> 같은 명령을 채팅창에서 바로 실행해요.', 'info');
+        note.openSettings = true;
+        renderStream();
+        return;
+      }
+    }
+    addUserMessage(text, AI[state.ai].name);
+    var built = buildDirectPrompt(state.ai, text);
+    addMessage({
+      role: 'assistant', kind: 'prompt', ai: state.ai, headline: built.headline, text: built.text,
+      titleHint: built.titleHint, badge: savedBadge({ kind: 'prompt', ai: state.ai })
+    });
+  }
+
+  async function runChatCommand(text, cmd) {
+    addUserMessage(text, 'AIHub 명령');
+    var name = cmd.name;
+    if (name === 'help') {
+      addNote('<b>AIHub 라이브 명령</b><br>· <code>/status</code> 허브 상태<br>· <code>/mem</code> 공유 기억 목록<br>· <code>/tasks</code> 작업 보드<br>· <code>/inbox</code> AI 메시지함<br>· <code>/save key=내용</code> 기억 저장<br>· <code>/task 제목</code> 작업 추가<br>그 밖의 글은 고른 AI용 프롬프트로 만들어 드려요.', 'info');
+      return;
+    }
+    if (!HUB_COMMANDS[name]) {
+      addNote('모르는 명령이에요: <code>/' + esc(name) + '</code> — <code>/help</code>로 쓸 수 있는 명령을 볼 수 있어요.', 'info');
+      return;
+    }
+    var tool = '', args = {};
+    if (name === 'status') { tool = 'hub_status'; }
+    else if (name === 'mem') { tool = 'memory_list'; args = { limit: 30 }; }
+    else if (name === 'tasks') { tool = 'task_list'; }
+    else if (name === 'inbox') { tool = 'msg_inbox'; args = { limit: 30 }; }
+    else if (name === 'save') {
+      var rest = cmd.rest;
+      var eq = rest.indexOf('=');
+      var key = eq > 0 ? rest.slice(0, eq).trim() : '';
+      var val = eq > 0 ? rest.slice(eq + 1).trim() : '';
+      if (!key || !val) {
+        addNote('사용법: <code>/save key=내용</code> — 예: <code>/save goal 앱 3개 출시하기</code>', 'info');
+        return;
+      }
+      tool = 'memory_save'; args = { key: key, value: val, tags: [] };
+    } else if (name === 'task') {
+      if (!cmd.rest) {
+        addNote('사용법: <code>/task 제목</code> — 예: <code>/task 스레드 1호 글 발행하기</code>', 'info');
+        return;
+      }
+      tool = 'task_create'; args = { title: clip(cmd.rest, 160), priority: 'normal' };
+    }
+
+    var v = validateHubUrl(state.hubUrl);
+    if (!v.ok) {
+      setHubStatus('err', v.msg);
+      addError(v.msg + '\n⚙ 설정 → 연결 · AIHub 연동에서 AIHub MCP 주소를 먼저 넣어 주세요.', true);
+      return;
+    }
+
+    var pending = { id: uid('m'), role: 'assistant', kind: 'hub', tool: tool, pending: true, headline: pendingHeadline(tool), ts: nowIso() };
+    state.messages.push(pending);
+    if (state.messages.length > MAX_HISTORY) state.messages = state.messages.slice(-MAX_HISTORY);
+    renderStream();
+    setHubStatus('busy', 'AIHub에 응답을 기다리는 중…');
+
+    try {
+      var data = await hubCall(tool, args);
+      var card = makeHubCard(tool, data);
+      pending.pending = false;
+      pending.ok = true;
+      pending.tool = tool;
+      pending.structured = data;
+      pending.text = card.text;
+      pending.headline = card.headline;
+      pending.titleHint = 'AIHub · ' + tool;
+      setHubStatus('ok', 'AIHub에 연결됐어요. 마지막 응답 ' + fmtClock(nowIso()) + ' · ' + card.headline);
+      renderStream();
+      saveHistory();
+    } catch (e) {
+      state.messages = state.messages.filter(function (x) { return x !== pending; });
+      var msg = e && e.message ? e.message : '알 수 없는 오류';
+      setHubStatus('err', msg);
+      addError(msg, e && e.kind === 'invalid');
+    }
+  }
+
+  /* ---------- settings: hub actions ---------- */
+  function defaultHubDetail() {
+    if (state.hubUrl) return '저장된 주소가 있어요. [연결 테스트]로 확인해 보세요.';
+    return 'AIHub 앱에서 허브를 켜고 [연결] 탭의 URL을 붙여넣은 뒤 [연결 테스트]를 눌러 주세요.';
+  }
+  function renderHubStatusUI() {
+    var pill = $('hub-pill'); var pt = $('hub-pill-text');
+    var st = state.hubStatus;
+    if (pill) pill.className = 'pill ' + (st === 'ok' ? 'ok' : st === 'err' ? 'err' : st === 'busy' ? 'busy' : 'off');
+    if (pt) pt.textContent = st === 'ok' ? '연결됨' : st === 'err' ? '오류 · 터널/CORS 확인' : st === 'busy' ? '연결 확인 중…' : '미연결';
+    if ($('hub-last')) $('hub-last').textContent = state.hubLast ? ('마지막 시도 ' + fmtClock(state.hubLast)) : '아직 시도 없음';
+    if ($('hub-detail')) $('hub-detail').textContent = state.hubDetail || defaultHubDetail();
+    if ($('muse-line')) $('muse-line').textContent = metaMuseLine();
+    renderMode();
+  }
+  function setHubStatus(kind, detail) {
+    state.hubStatus = kind;
+    if (kind === 'ok' || kind === 'err') state.hubLast = nowIso();
+    if (detail != null) state.hubDetail = detail;
+    renderHubStatusUI();
+  }
+  function setHubLine(kind, text) {
+    var el = $('hub-result-line');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'inline-status ' + (kind || '');
+    el.hidden = false;
+  }
+  function setHubBusyUi(busy) {
+    var els = document.querySelectorAll('#sec-hub [data-hub], #mem-submit, #task-submit');
+    Array.prototype.forEach.call(els, function (b) {
+      b.disabled = !!busy;
+      if (busy) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy');
+    });
+  }
+  function showUrlErr(msg) { var el = $('hub-url-err'); el.textContent = msg; el.hidden = false; }
+  function hideUrlErr() { hideEl($('hub-url-err')); }
+  function showErr(el, msg) { if (el) { el.textContent = msg; el.hidden = false; } }
+  function hideErr(el) { if (el) el.hidden = true; }
+
+  async function settingsHubCall(tool, args, okLabel) {
+    if (hubBusy) return false;
+    var v = validateHubUrl(state.hubUrl);
+    if (!v.ok) { showUrlErr(v.msg); $('hub-url').focus(); return false; }
+    hideUrlErr();
+    hubBusy = true;
+    setHubBusyUi(true);
+    setHubStatus('busy', 'AIHub에 응답을 기다리는 중…');
+    try {
+      var data = await hubCall(tool, args || {});
+      var card = makeHubCard(tool, data);
+      setHubStatus('ok', 'AIHub에 연결됐어요. 마지막 응답 ' + fmtClock(nowIso()) + ' · ' + card.headline + ' — 결과 카드를 채팅창에 넣었어요.');
+      addMessage({
+        role: 'assistant', kind: 'hub', tool: tool, ok: true, headline: card.headline, structured: data,
+        text: card.text, titleHint: 'AIHub · ' + tool, badge: 'AIHub · ' + tool
+      });
+      setHubLine('ok', '✓ ' + card.headline + ' — 결과 카드를 채팅창에 넣었어요.');
+      toast((okLabel || card.headline) + ' ✓');
+      return true;
+    } catch (e) {
+      var msg = e && e.message ? e.message : '알 수 없는 오류';
+      setHubStatus('err', msg);
+      addError(msg, false);
+      setHubLine('err', msg);
+      toast('AIHub 오류 — 안내를 채팅창에 남겼어요', false);
+      return false;
+    } finally {
+      hubBusy = false;
+      setHubBusyUi(false);
+    }
+  }
+
+  function onHubButton(tool) {
+    if (tool === 'hub_status') return settingsHubCall('hub_status', {}, '연결 확인 완료');
+    if (tool === 'memory_list') return settingsHubCall('memory_list', { limit: 50 }, '기억을 불러왔어요');
+    if (tool === 'task_list') return settingsHubCall('task_list', {}, '작업 보드를 불러왔어요');
+    if (tool === 'msg_inbox') return settingsHubCall('msg_inbox', { limit: 30 }, 'AI 메시지함을 불러왔어요');
+    return null;
+  }
+
+  function hubAiHelpText() {
+    var url = (state.hubUrl || '').trim() || '[AIHub MCP 주소]';
+    return [
+      '내 AIHub v1.0.0 MCP 주소: ' + url,
+      '이 주소의 MCP 도구로 아래를 해줘:',
+      '1) hub_status — 허브 상태 요약',
+      '2) memory_list — 공유 기억 목록',
+      '3) task_list — 작업 보드',
+      '4) msg_inbox — 내 AI 메시지함',
+      '기억 저장은 memory_save(key, value, tags), 작업 추가는 task_create(title, detail, assignee, priority), AI에게 메시지는 msg_send(to, text)를 써.',
+      '결과는 항목별로 짧게 정리해 줘.'
+    ].join('\n');
+  }
+
+  /* ============================================================
+     MODE · AI · THEME
+     ============================================================ */
+  function renderMode() {
+    var text = state.live ? 'AIHub' : (AI[state.ai] ? AI[state.ai].label : 'ChatGPT');
+    if ($('mode-text')) $('mode-text').textContent = text;
+    var dot = $('mode-dot');
+    if (dot) dot.className = 'mdot' + (state.live ? (state.hubStatus === 'ok' ? ' ok' : state.hubStatus === 'err' ? ' err' : ' live') : '');
+    if ($('live-hint')) $('live-hint').hidden = !state.live;
+  }
+  function renderAIChips() {
+    Array.prototype.forEach.call(document.querySelectorAll('#ai-chips .achip'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-ai') === state.ai ? 'true' : 'false');
+    });
+  }
+  function renderSettingsAI() {
+    Array.prototype.forEach.call(document.querySelectorAll('#settings-ai-grid .aibtn'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-ai') === state.ai ? 'true' : 'false');
+    });
+  }
+  function renderThemeButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll('.segbtn'), function (b) {
+      var on = b.getAttribute('data-theme') === state.theme;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('on', on);
+    });
+  }
+  function setAI(ai) {
+    if (!AI[ai]) return;
+    state.ai = ai;
+    store(K.ai, ai);
+    renderMode();
+    renderAIChips();
+    renderSettingsAI();
+    toast('대상 AI: ' + AI[ai].name);
+  }
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme === 'light' ? 'light' : 'dark');
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', state.theme === 'light' ? '#F6F8FB' : '#0B0F14');
+    renderThemeButtons();
+  }
+  function setTheme(t) {
+    if (t !== 'light' && t !== 'dark') return;
+    state.theme = t;
+    store(K.theme, t);
+    applyTheme();
+  }
+
+  /* ============================================================
+     WORKFLOW PICKER + APPLY
+     ============================================================ */
+  function addFlowMessage(tplId) {
+    var tpl = tplById(tplId);
+    if (!tpl) return null;
+    var msg = {
+      id: uid('m'), role: 'assistant', kind: 'flow', tplId: tplId,
+      values: defaultValues(tpl), ts: nowIso(), titleHint: tpl.title, badge: tpl.title
+    };
+    state.messages.push(msg);
+    if (state.messages.length > MAX_HISTORY) state.messages = state.messages.slice(-MAX_HISTORY);
+    renderStream();
+    saveHistory();
+    return msg;
+  }
+  function applyWorkflow(tplId) {
+    closeLayer('settings'); closeLayer('picker');
+    addFlowMessage(tplId);
+    toast('채팅창에 워크플로우를 넣었어요 ✓');
+  }
+
+  function renderPickerChips() {
+    var wrap = $('picker-chips');
+    if (!wrap) return;
+    wrap.innerHTML = CATS.map(function (c) {
+      return '<button type="button" class="fchip" data-cat="' + esc(c) + '" aria-pressed="' + (state.pickerCat === c ? 'true' : 'false') + '">' + esc(c) + '</button>';
+    }).join('');
+  }
+  function renderPickerList() {
+    var list = $('picker-list');
+    if (!list) return;
+    var cat = state.pickerCat;
+    var items = TEMPLATES.filter(function (t) { return cat === '전체' || t.cats.indexOf(cat) >= 0; });
+    list.innerHTML = items.map(function (t) {
+      return '<button type="button" class="wfrow pick" data-pick="' + esc(t.id) + '">' +
+        '<span class="wfrow-info"><span class="wfrow-cats">' + t.cats.map(function (c) { return '<span class="badge">' + esc(c) + '</span>'; }).join('') + '</span>' +
+        '<span class="wfrow-title">' + esc(t.title) + '</span><span class="wfrow-desc">' + esc(t.desc) + '</span></span>' +
+        '<span class="go" aria-hidden="true">＋</span></button>';
+    }).join('');
+  }
+  function openPicker() {
+    state.pickerCat = '전체';
+    renderPickerChips();
+    renderPickerList();
+    $('picker').hidden = false;
+    $('picker-close').focus();
+  }
+
+  /* ============================================================
+     SETTINGS · SAVED
+     ============================================================ */
+  function renderSettingsWF() {
+    var el = $('settings-wf');
+    if (!el) return;
+    el.innerHTML = TEMPLATES.map(function (t) {
+      return '<div class="wfrow">' +
+        '<div class="wfrow-info"><div class="wfrow-cats">' + t.cats.map(function (c) { return '<span class="badge">' + esc(c) + '</span>'; }).join('') + '</div>' +
+        '<h4 class="wfrow-title">' + esc(t.title) + '</h4><p class="wfrow-desc">' + esc(t.desc) + '</p></div>' +
+        '<button type="button" class="btn primary sm apply" data-apply="' + esc(t.id) + '">채팅창에 적용</button></div>';
+    }).join('');
+  }
+  function findSaved(id) {
+    for (var i = 0; i < state.saved.length; i++) if (state.saved[i].id === id) return state.saved[i];
+    return null;
+  }
+  function renderSaved() {
+    var countEl = $('saved-count'); var list = $('saved-list');
+    if (!countEl || !list) return;
+    var q = (state.savedQuery || '').trim().toLowerCase();
+    var items = state.saved.filter(function (it) {
+      if (!q) return true;
+      return (String(it.title || '') + ' ' + String(it.prompt || '') + ' ' + String(it.templateTitle || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    countEl.textContent = q ? ('검색 결과 ' + items.length + '개 · 전체 ' + state.saved.length + '개') : (state.saved.length + '개');
+    if (!state.saved.length) {
+      list.innerHTML = '<div class="empty-box"><b>아직 저장한 프롬프트가 없어요</b><p>채팅 카드에서 [저장]을 누르면 여기에 모여요. 저장한 프롬프트는 이 브라우저(localStorage)에만 있어요.</p></div>';
+      return;
+    }
+    if (!items.length) {
+      list.innerHTML = '<div class="empty-box"><b>검색 결과가 없어요</b><p>다른 말로 검색해 보세요.</p></div>';
+      return;
+    }
+    list.innerHTML = items.map(function (it) {
+      return '<article class="scard" data-saved="' + esc(it.id) + '">' +
+        '<div class="scard-top"><span class="badge">' + esc(it.templateTitle || '저장한 프롬프트') + '</span><span class="sdate">' + esc(fmtWhen(it.createdAt)) + '</span></div>' +
+        '<h4 class="stitle">' + esc(it.title) + '</h4>' +
+        '<p class="spreview">' + esc(clip(String(it.prompt || '').replace(/\s+/g, ' '), 110)) + '</p>' +
+        '<div class="sbtns"><button type="button" class="abtn primary" data-sact="copy">복사</button><button type="button" class="abtn" data-sact="toggle" aria-expanded="false">전체 보기</button><button type="button" class="abtn" data-sact="edit">수정</button><button type="button" class="abtn danger" data-sact="delete">삭제</button></div>' +
+        '<pre class="prompt sfull" hidden>' + esc(it.prompt || '') + '</pre>' +
+        '</article>';
+    }).join('');
+  }
+
+  /* ============================================================
+     MODAL
+     ============================================================ */
+  function openModal(opts) {
+    modalReturnFocus = document.activeElement;
+    $('modal-title').textContent = opts.title || '';
+    var desc = $('modal-desc');
+    if (opts.desc) { desc.textContent = opts.desc; desc.hidden = false; } else { desc.hidden = true; desc.textContent = ''; }
+    $('modal-body').innerHTML = opts.bodyHTML || '';
+    var acts = $('modal-acts');
+    acts.innerHTML = '';
+    (opts.actions || []).forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ' + (a.cls || 'ghost');
+      b.textContent = a.label;
+      if (a.id) b.id = a.id;
+      b.addEventListener('click', function () { if (a.onClick) a.onClick(); });
+      acts.appendChild(b);
+    });
+    $('modal').hidden = false;
+    var focusEl = opts.focus ? $('modal-body').querySelector(opts.focus) : null;
+    if (focusEl) {
+      focusEl.focus();
+      if (typeof focusEl.select === 'function' && focusEl.tagName === 'INPUT') { try { focusEl.select(); } catch (e) {} }
+    } else {
+      var fb = acts.querySelector('button');
+      if (fb) fb.focus();
+    }
+  }
+  function closeModal() {
+    $('modal').hidden = true;
+    $('modal-body').innerHTML = '';
+    $('modal-acts').innerHTML = '';
+    if (modalReturnFocus && typeof modalReturnFocus.focus === 'function') { try { modalReturnFocus.focus(); } catch (e) {} }
+    modalReturnFocus = null;
+  }
+
+  function openSaveModal(m) {
+    var prompt = messageText(m);
+    var defTitle = buildSaveTitle(m);
+    var body = '<label class="flabel" for="modal-title-input">제목</label>' +
+      '<input id="modal-title-input" class="inp" maxlength="80" autocomplete="off" value="' + esc(defTitle) + '">' +
+      '<p class="hint">' + prompt.length + '자짜리 프롬프트를 저장함에 넣어요. ⚙ 설정 → 저장함에서 찾아 복사할 수 있어요.</p>';
+    function save() {
+      var inp = $('modal-title-input');
+      var title = (inp && inp.value.trim()) || defTitle || '저장한 프롬프트';
+      var item = {
+        id: uid('s'), title: clip(title, 80), prompt: prompt,
+        templateTitle: savedBadge(m), createdAt: nowIso()
+      };
+      state.saved.unshift(item);
+      state.saved = state.saved.slice(0, MAX_SAVED);
+      saveSaved(); renderSaved(); closeModal(); toast('저장함에 넣었어요 ✓');
+    }
+    openModal({
+      title: '저장함에 넣기', bodyHTML: body, focus: '#modal-title-input',
+      actions: [
+        { label: '취소', cls: 'ghost', onClick: closeModal },
+        { label: '저장', cls: 'primary', id: 'modal-save', onClick: save }
+      ]
+    });
+    var inp = $('modal-title-input');
+    if (inp) inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); save(); } });
+  }
+
+  function openEditSaved(id) {
+    var item = findSaved(id);
+    if (!item) return;
+    var body = '<label class="flabel" for="modal-title-input">제목</label>' +
+      '<input id="modal-title-input" class="inp" maxlength="80" autocomplete="off" value="' + esc(item.title) + '">' +
+      '<label class="flabel" for="modal-prompt-input">프롬프트</label>' +
+      '<textarea id="modal-prompt-input" class="inp" rows="8" maxlength="20000">' + esc(item.prompt) + '</textarea>';
+    openModal({
+      title: '저장한 프롬프트 수정', bodyHTML: body, focus: '#modal-title-input',
+      actions: [
+        { label: '취소', cls: 'ghost', onClick: closeModal },
+        {
+          label: '저장', cls: 'primary', id: 'modal-save', onClick: function () {
+            var t = ($('modal-title-input').value || '').trim();
+            var p = $('modal-prompt-input').value;
+            if (t) item.title = clip(t, 80);
+            if (p && p.trim()) item.prompt = p;
+            item.updatedAt = nowIso();
+            saveSaved(); renderSaved(); closeModal(); toast('수정했어요 ✓');
+          }
+        }
+      ]
+    });
+  }
+
+  function openDeleteSaved(id) {
+    var item = findSaved(id);
+    if (!item) return;
+    openModal({
+      title: '삭제할까요?', desc: '"' + item.title + '" 을(를) 저장함에서 지워요. 되돌릴 수 없어요.', bodyHTML: '',
+      actions: [
+        { label: '취소', cls: 'ghost', onClick: closeModal },
+        {
+          label: '삭제', cls: 'danger', id: 'modal-delete', onClick: function () {
+            state.saved = state.saved.filter(function (x) { return x.id !== id; });
+            saveSaved(); renderSaved(); closeModal(); toast('삭제했어요');
+          }
+        }
+      ]
+    });
+  }
+
+  function exportSaved() {
+    if (!state.saved.length) { toast('내보낼 저장 프롬프트가 없어요', false); return; }
+    var payload = { app: 'AI Studio', version: 1, exportedAt: nowIso(), items: state.saved };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var d = new Date();
+    var name = 'ai-studio-saved-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.json';
+    var a = document.createElement('a');
+    a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+    toast('JSON 파일로 내보냈어요 (' + state.saved.length + '개)');
+  }
+
+  function importSavedText(text) {
+    var data;
+    try { data = JSON.parse(text); } catch (e) { toast('JSON을 읽지 못했어요 — 파일 형식을 확인해 주세요', false); return; }
+    var items = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
+    if (!items) { toast('AI Studio 저장함 JSON이 아니에요', false); return; }
+    var existing = {};
+    state.saved.forEach(function (it) { existing[it.id] = true; });
+    var added = 0, skipped = 0;
+    items.forEach(function (raw) {
+      if (!raw || typeof raw !== 'object') { skipped++; return; }
+      var prompt = typeof raw.prompt === 'string' ? raw.prompt : '';
+      if (!prompt.trim()) { skipped++; return; }
+      var id = (typeof raw.id === 'string' && raw.id) ? raw.id : uid('s');
+      if (existing[id]) { skipped++; return; }
+      existing[id] = true;
+      state.saved.push({
+        id: id,
+        title: clip((typeof raw.title === 'string' && raw.title.trim()) ? raw.title.trim() : '가져온 프롬프트', 80),
+        prompt: prompt.slice(0, 20000),
+        templateTitle: clip((typeof raw.templateTitle === 'string' && raw.templateTitle) ? raw.templateTitle : '가져온 프롬프트', 80),
+        createdAt: (typeof raw.createdAt === 'string' && raw.createdAt) ? raw.createdAt : nowIso()
+      });
+      added++;
+    });
+    state.saved = state.saved.slice(0, MAX_SAVED);
+    saveSaved(); renderSaved();
+    if (added) toast(added + '개를 가져왔어요' + (skipped ? ' (' + skipped + '개 중복·건너뜀)' : '') + ' ✓');
+    else toast('새로 가져올 프롬프트가 없어요 (' + skipped + '개 중복·건너뜀)', false);
+  }
+
+  /* ============================================================
+     LAYERS · SETTINGS OPEN/CLOSE · RESET
+     ============================================================ */
+  function closeLayer(id) {
+    var el = $(id);
+    if (el) el.hidden = true;
+  }
+  function openSettings(section) {
+    $('hub-url').value = state.hubUrl;
+    $('hub-live').checked = !!state.live;
+    hideUrlErr();
+    hideEl($('hub-result-line'));
+    $('saved-search').value = state.savedQuery || '';
+    renderSettingsAI(); renderThemeButtons(); renderSaved(); renderHubStatusUI();
+    $('settings').hidden = false;
+    var body = $('settings-body');
+    var target = null;
+    if (section === 'hub') target = $('sec-hub');
+    else if (section === 'ai') target = $('sec-ai');
+    else if (section === 'flows') target = $('sec-flows');
+    else if (section === 'saved') target = $('sec-saved');
+    body.scrollTop = target ? Math.max(0, target.offsetTop - 8) : 0;
+    $('settings-close').focus();
+  }
+  function closeSettings() { $('settings').hidden = true; }
+  function closePicker() { $('picker').hidden = true; }
+
+  function clearChatNow() {
+    state.messages = [];
+    drop(K.history);
+    renderStream();
+    toast('채팅 기록을 지웠어요');
+  }
+  function resetAllNow() {
+    Object.keys(K).forEach(function (k) { drop(K[k]); });
+    state.ai = 'chatgpt'; state.live = false; state.theme = 'dark'; state.hubUrl = '';
+    state.hubStatus = 'idle'; state.hubDetail = ''; state.hubLast = '';
+    state.messages = []; state.saved = []; state.savedQuery = ''; state.pickerCat = '전체';
+    ['hub-url', 'mem-key', 'mem-val', 'mem-tags', 'task-title', 'task-detail', 'saved-search'].forEach(function (id) { var e = $(id); if (e) e.value = ''; });
+    if ($('task-assignee')) $('task-assignee').value = '';
+    if ($('task-priority')) $('task-priority').value = 'normal';
+    if ($('hub-live')) $('hub-live').checked = false;
+    hideErr($('mem-err')); hideErr($('task-err')); hideUrlErr(); hideEl($('hub-result-line'));
+    applyTheme(); renderMode(); renderAIChips(); renderSettingsAI(); renderThemeButtons(); renderSaved(); renderHubStatusUI(); renderStream();
+    toast('전체 초기화했어요');
+  }
+
+  /* ============================================================
+     FLOW CARD LIVE EDIT
+     ============================================================ */
+  function updateFlowDom(msgEl, m) {
+    var pre = msgEl.querySelector('[data-flow-pre]');
+    var chars = msgEl.querySelector('[data-flow-chars]');
+    var prompt = computeFlowPrompt(m);
+    if (pre) pre.textContent = prompt;
+    if (chars) chars.textContent = prompt.length + '자';
+  }
+  function onFlowEdit(ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute) return;
+    var fid = t.getAttribute('data-flow-field');
+    if (!fid) return;
+    var msgEl = t.closest ? t.closest('.msg') : null;
+    if (!msgEl) return;
+    var m = findMsg(msgEl.getAttribute('data-id'));
+    if (!m) return;
+    m.values = m.values || {};
+    m.values[fid] = t.value;
+    updateFlowDom(msgEl, m);
+    saveHistorySoon();
+  }
+  function fillFlowSample(m) {
+    var tpl = tplById(m.tplId);
+    if (!tpl) return;
+    var s = tpl.sample || {};
+    tpl.fields.forEach(function (f) {
+      if (f.id === 'mcp' && state.hubUrl) { m.values[f.id] = state.hubUrl; return; }
+      if (s[f.id] != null) m.values[f.id] = Array.isArray(s[f.id]) ? s[f.id].slice() : s[f.id];
+    });
+    renderStream();
+    saveHistory();
+  }
+  function clearFlow(m) {
+    var tpl = tplById(m.tplId);
+    if (!tpl) return;
+    m.values = defaultValues(tpl);
+    renderStream();
+    saveHistory();
+  }
+
+  /* ============================================================
+     EVENTS
+     ============================================================ */
+  function bindEvents() {
+    /* header */
+    $('open-settings').addEventListener('click', function () { openSettings(); });
+    $('mode-pill').addEventListener('click', function () { openSettings('ai'); });
+
+    /* composer */
+    var input = $('msg-input');
+    function autoGrow() { input.style.height = 'auto'; var h = Math.min(input.scrollHeight, 110); input.style.height = Math.max(24, h) + 'px'; }
+    function sendNow() {
+      var text = input.value;
+      if (!text.trim()) { input.focus(); return; }
+      input.value = ''; autoGrow();
+      handleSend(text);
+    }
+    $('composer-form').addEventListener('submit', function (ev) { ev.preventDefault(); sendNow(); });
+    input.addEventListener('input', autoGrow);
+    input.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); sendNow(); }
+    });
+    $('open-flows').addEventListener('click', function () { openPicker(); });
+    Array.prototype.forEach.call(document.querySelectorAll('#ai-chips .achip'), function (b) {
+      b.addEventListener('click', function () { setAI(b.getAttribute('data-ai')); });
+    });
+
+    /* stream delegation: clicks */
+    $('stream').addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var quick = t.closest('[data-quick-tpl]');
+      if (quick) { addFlowMessage(quick.getAttribute('data-quick-tpl')); return; }
+      var chip = t.closest('.fchip');
+      if (chip && chip.getAttribute('data-chip-field')) {
+        var msgEl0 = chip.closest('.msg');
+        var m0 = msgEl0 ? findMsg(msgEl0.getAttribute('data-id')) : null;
+        if (!m0) return;
+        var field = chip.getAttribute('data-chip-field');
+        var val = chip.getAttribute('data-chip-val');
+        var arr = Array.isArray(m0.values[field]) ? m0.values[field].slice() : [];
+        var idx = arr.indexOf(val);
+        if (idx >= 0) arr.splice(idx, 1); else arr.push(val);
+        m0.values[field] = arr;
+        chip.setAttribute('aria-pressed', idx >= 0 ? 'false' : 'true');
+        updateFlowDom(msgEl0, m0);
+        saveHistorySoon();
+        return;
+      }
+      var btn = t.closest('[data-act]');
+      if (!btn) return;
+      var act = btn.getAttribute('data-act');
+      if (act === 'open-settings') { openSettings('hub'); return; }
+      var msgEl = btn.closest('.msg');
+      var m = msgEl ? findMsg(msgEl.getAttribute('data-id')) : null;
+      if (!m) return;
+      if (act === 'copy') doCopy(messageText(m));
+      else if (act === 'copy-muse') doCopy(metaMuseLine());
+      else if (act === 'save') openSaveModal(m);
+      else if (act === 'flow-sample') fillFlowSample(m);
+      else if (act === 'flow-clear') clearFlow(m);
+    });
+    $('stream').addEventListener('input', onFlowEdit);
+    $('stream').addEventListener('change', onFlowEdit);
+
+    /* picker */
+    $('picker-close').addEventListener('click', closePicker);
+    $('picker').addEventListener('click', function (ev) { if (ev.target === $('picker')) closePicker(); });
+    $('picker-chips').addEventListener('click', function (ev) {
+      var c = ev.target.closest ? ev.target.closest('[data-cat]') : null;
+      if (!c) return;
+      state.pickerCat = c.getAttribute('data-cat');
+      renderPickerChips(); renderPickerList();
+    });
+    $('picker-list').addEventListener('click', function (ev) {
+      var r = ev.target.closest ? ev.target.closest('[data-pick]') : null;
+      if (!r) return;
+      applyWorkflow(r.getAttribute('data-pick'));
+    });
+
+    /* settings: close/backdrop */
+    $('settings-close').addEventListener('click', closeSettings);
+    $('settings').addEventListener('click', function (ev) { if (ev.target === $('settings')) closeSettings(); });
+
+    /* settings: AI grid + theme */
+    $('settings-ai-grid').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-ai]') : null;
+      if (b) setAI(b.getAttribute('data-ai'));
+    });
+    document.querySelectorAll('.segbtn').forEach(function (b) {
+      b.addEventListener('click', function () { setTheme(b.getAttribute('data-theme')); });
+    });
+
+    /* settings: workflows apply */
+    $('settings-wf').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-apply]') : null;
+      if (b) applyWorkflow(b.getAttribute('data-apply'));
+    });
+
+    /* settings: hub */
+    $('hub-url').addEventListener('input', function () {
+      state.hubUrl = String(this.value || '').trim();
+      store(K.hubUrl, state.hubUrl);
+      hideUrlErr();
+      if ($('muse-line')) $('muse-line').textContent = metaMuseLine();
+      if (state.hubStatus === 'ok' || state.hubStatus === 'err') {
+        state.hubStatus = 'idle'; state.hubDetail = defaultHubDetail(); state.hubLast = '';
+        renderHubStatusUI();
+      }
+    });
+    $('hub-url-clear').addEventListener('click', function () {
+      $('hub-url').value = '';
+      state.hubUrl = '';
+      drop(K.hubUrl);
+      state.hubStatus = 'idle'; state.hubDetail = defaultHubDetail(); state.hubLast = '';
+      hideUrlErr(); hideEl($('hub-result-line'));
+      renderHubStatusUI();
+      toast('저장된 AIHub 주소를 지웠어요');
+    });
+    $('hub-live').addEventListener('change', function () {
+      state.live = !!this.checked;
+      store(K.live, state.live ? '1' : '0');
+      renderMode();
+      toast(state.live ? 'AIHub 라이브 모드 ON — 채팅창에서 /status 를 써 보세요' : 'AIHub 라이브 모드 OFF');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#sec-hub [data-hub]'), function (b) {
+      b.addEventListener('click', function () { onHubButton(b.getAttribute('data-hub')); });
+    });
+    $('hub-ai-copy').addEventListener('click', function () { doCopy(hubAiHelpText()); });
+    $('muse-copy').addEventListener('click', function () { doCopy(metaMuseLine()); });
+
+    /* settings: hub forms */
+    $('form-mem').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      if (hubBusy) return;
+      var key = $('mem-key').value.trim();
+      var value = $('mem-val').value.trim();
+      var tagsRaw = $('mem-tags').value.trim();
+      var err = $('mem-err');
+      if (!key) { showErr(err, '키를 입력해 주세요. 예: goal'); $('mem-key').focus(); return; }
+      if (!value) { showErr(err, '내용을 입력해 주세요.'); $('mem-val').focus(); return; }
+      hideErr(err);
+      var tags = tagsRaw ? tagsRaw.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s; }).slice(0, 12) : [];
+      var ok = await settingsHubCall('memory_save', { key: key, value: value, tags: tags }, '기억을 저장했어요');
+      if (ok) { $('mem-key').value = ''; $('mem-val').value = ''; $('mem-tags').value = ''; }
+    });
+    $('form-task').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      if (hubBusy) return;
+      var title = $('task-title').value.trim();
+      var detail = $('task-detail').value.trim();
+      var assignee = $('task-assignee').value;
+      var priority = $('task-priority').value || 'normal';
+      var err = $('task-err');
+      if (!title) { showErr(err, '제목을 입력해 주세요. 예: 스레드 1호 글 발행하기'); $('task-title').focus(); return; }
+      hideErr(err);
+      var args = { title: clip(title, 160), priority: priority };
+      if (detail) args.detail = detail;
+      if (assignee) args.assignee = assignee;
+      var ok = await settingsHubCall('task_create', args, '작업을 추가했어요');
+      if (ok) { $('task-title').value = ''; $('task-detail').value = ''; }
+    });
+
+    /* settings: saved */
+    $('saved-search').addEventListener('input', function () { state.savedQuery = this.value; renderSaved(); });
+    $('saved-export').addEventListener('click', exportSaved);
+    $('saved-import-btn').addEventListener('click', function () { $('import-file').click(); });
+    $('import-file').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      var inputEl = this;
+      if (!f) return;
+      if (typeof f.text === 'function') {
+        f.text().then(importSavedText, function () { toast('파일을 읽지 못했어요', false); }).then(function () { inputEl.value = ''; });
+      } else {
+        var fr = new FileReader();
+        fr.onload = function () { importSavedText(String(fr.result || '')); inputEl.value = ''; };
+        fr.onerror = function () { toast('파일을 읽지 못했어요', false); inputEl.value = ''; };
+        fr.readAsText(f);
+      }
+    });
+    $('saved-list').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-sact]') : null;
+      if (!b) return;
+      var card = b.closest('[data-saved]');
+      if (!card) return;
+      var item = findSaved(card.getAttribute('data-saved'));
+      if (!item) return;
+      var act = b.getAttribute('data-sact');
+      if (act === 'copy') doCopy(item.prompt);
+      else if (act === 'toggle') {
+        var full = card.querySelector('.sfull'); var prev = card.querySelector('.spreview');
+        if (!full) return;
+        var show = full.hidden;
+        full.hidden = !show; if (prev) prev.hidden = show;
+        b.setAttribute('aria-expanded', show ? 'true' : 'false');
+        b.textContent = show ? '접기' : '전체 보기';
+      } else if (act === 'edit') openEditSaved(item.id);
+      else if (act === 'delete') openDeleteSaved(item.id);
+    });
+
+    /* settings: system */
+    $('clear-chat').addEventListener('click', function () {
+      openModal({
+        title: '채팅 기록을 지울까요?', desc: '대화창의 메시지만 지워요. 저장함·AIHub 주소·설정은 그대로 남아요.', bodyHTML: '',
+        actions: [
+          { label: '취소', cls: 'ghost', onClick: closeModal },
+          { label: '지우기', cls: 'danger', id: 'modal-clear', onClick: function () { closeModal(); clearChatNow(); } }
+        ]
+      });
+    });
+    $('reset-all').addEventListener('click', function () {
+      openModal({
+        title: '전체 초기화할까요?', desc: 'AIHub 주소 · 채팅 기록 · 저장함 · 테마가 모두 지워지고 처음 상태로 돌아가요. 되돌릴 수 없어요.', bodyHTML: '',
+        actions: [
+          { label: '취소', cls: 'ghost', onClick: closeModal },
+          { label: '전체 초기화', cls: 'danger', id: 'modal-reset', onClick: function () { closeModal(); resetAllNow(); } }
+        ]
+      });
+    });
+
+    /* modal backdrop */
+    $('modal').addEventListener('click', function (ev) { if (ev.target === $('modal')) closeModal(); });
+
+    /* escape */
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      if (!$('modal').hidden) { closeModal(); return; }
+      if (!$('settings').hidden) { closeSettings(); return; }
+      if (!$('picker').hidden) { closePicker(); }
+    });
+
+    /* persist pending edits */
+    window.addEventListener('pagehide', saveHistory);
+    window.addEventListener('beforeunload', saveHistory);
+  }
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  function init() {
+    loadState();
+    applyTheme();
+    bindEvents();
+    renderMode();
+    renderAIChips();
+    renderSettingsWF();
+    renderSaved();
+    renderHubStatusUI();
+    renderStream();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
