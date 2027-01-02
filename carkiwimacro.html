@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0F14">
@@ -176,7 +176,7 @@ h1,h2,h3,p,ul,ol{margin:0}
       <span class="dot" aria-hidden="true"></span>
       <span class="wordmark">CarKiwiMacro</span>
     </div>
-    <a class="toplink" href="https://github.com/yslove0111-oss/bat-sonar/releases" target="_blank" rel="noopener noreferrer">GitHub 릴리스</a>
+    <a class="toplink" href="./carkiwimacro-debug-v1.0.0.apk" download="carkiwimacro-debug-v1.0.0.apk">APK 받기</a>
   </header>
 
   <main>
@@ -188,17 +188,17 @@ h1,h2,h3,p,ul,ol{margin:0}
       <p class="sub">갤럭시 점프 전용 · 0.97 MB · 인터넷 권한 0개 · <span style="white-space:nowrap">광고 0</span></p>
 
       <div class="actions">
-        <a id="dlBtn" class="dl" href="https://github.com/yslove0111-oss/bat-sonar/releases" target="_blank" rel="noopener noreferrer">
+        <a id="dlBtn" class="dl" href="./carkiwimacro-debug-v1.0.0.apk" download="carkiwimacro-debug-v1.0.0.apk">
           <span class="dl-top">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
-            <span>APK 다운로드</span>
+            <span>APK 바로 다운로드</span>
           </span>
-          <span id="dlMeta" class="dl-meta">최신 릴리스 확인 중…</span>
+          <span id="dlMeta" class="dl-meta">v1.0.0 · 0.97 MB · 직접 다운로드</span>
         </a>
         <a class="ghost" href="#guide">1분 세팅 가이드 <span class="arr" aria-hidden="true">↓</span></a>
       </div>
 
-      <p id="dlStatus" class="status" role="status" aria-live="polite">최신 릴리스를 확인하고 있어요…</p>
+      <p id="dlStatus" class="status" role="status" aria-live="polite">버튼을 누르면 GitHub Releases를 거치지 않고 이 페이지에서 CarKiwiMacro APK를 바로 내려받아요. · SHA-256 <span class="k">1f56…50a1</span></p>
 
       <div class="pills" aria-label="검증 요약">
         <span class="pill"><b>73 / 73</b> 테스트 통과</span>
@@ -256,7 +256,7 @@ h1,h2,h3,p,ul,ol{margin:0}
           <span class="num" aria-hidden="true">1</span>
           <div>
             <h3>APK 설치 후 <span class="path">차량 블루투스</span> 선택</h3>
-            <p>위 <span class="k">APK 다운로드</span>로 설치(출처 허용 1회) → 앱에서 <span class="k">블루투스 권한 허용</span> → <span class="k">기기 선택</span>에서 차량 기기를 고르세요. 목록에 없으면 이름/MAC 직접 입력. 헤더의 <span class="k">자동 실행</span> 스위치도 ON.</p>
+            <p>위 <span class="k">APK 바로 다운로드</span>로 설치(출처 허용 1회) → 앱에서 <span class="k">블루투스 권한 허용</span> → <span class="k">기기 선택</span>에서 차량 기기를 고르세요. 목록에 없으면 이름/MAC 직접 입력. 헤더의 <span class="k">자동 실행</span> 스위치도 ON.</p>
           </div>
         </li>
         <li>
@@ -366,7 +366,7 @@ h1,h2,h3,p,ul,ol{margin:0}
 
   <footer>
     <nav class="foot" aria-label="관련 링크">
-      <a href="https://github.com/yslove0111-oss/bat-sonar/releases" target="_blank" rel="noopener noreferrer">GitHub 릴리스</a>
+      <a href="./carkiwimacro-debug-v1.0.0.apk" download="carkiwimacro-debug-v1.0.0.apk">APK 다운로드</a>
       <a href="https://github.com/yslove0111-oss/bat-sonar" target="_blank" rel="noopener noreferrer">GitHub 저장소</a>
     </nav>
     <p class="copy">CarKiwiMacro v1.0.0 · 공식 배포 yslove0111-oss/bat-sonar</p>
@@ -432,180 +432,6 @@ h1,h2,h3,p,ul,ol{margin:0}
     if (text) copyText(text, el);
   });
 
-  /* ---------------- download link (GitHub Releases check) ---------------- */
-  var API_URL = 'https://api.github.com/repos/yslove0111-oss/bat-sonar/releases?per_page=20';
-  var RELEASES_URL = 'https://github.com/yslove0111-oss/bat-sonar/releases';
-  var TAG_PREFIX = 'carkiwimacro-v';
-  var TIMEOUT_MS = 7000;
-  var EXPECTED = [1, 0, 0];
-
-  var btn = document.getElementById('dlBtn');
-  var meta = document.getElementById('dlMeta');
-  var status = document.getElementById('dlStatus');
-
-  var MSG_EMPTY = '아직 GitHub Releases에 APK가 올라가기 전이면 Releases 페이지를 확인하세요.';
-  var MSG_ERROR = '지금은 GitHub Releases 정보를 불러오지 못했어요. Releases 페이지에서 최신 APK를 확인하세요.';
-
-  function safeGithubUrl(url) {
-    return (typeof url === 'string' && /^https:\/\/github\.com\//i.test(url)) ? url : null;
-  }
-
-  function parseTime(iso) {
-    if (typeof iso !== 'string') return 0;
-    var t = Date.parse(iso);
-    return isNaN(t) ? 0 : t;
-  }
-
-  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
-
-  function formatDate(iso) {
-    var t = parseTime(iso);
-    if (!t) return '';
-    var d = new Date(t);
-    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
-  }
-
-  function formatSize(bytes) {
-    if (typeof bytes !== 'number' || !(bytes > 0)) return '';
-    var mb = bytes / 1048576;
-    return (mb >= 10 ? mb.toFixed(1) : mb.toFixed(2)) + ' MB';
-  }
-
-  function parseSemver(tag) {
-    var m = /^carkiwimacro-v(\d+)\.(\d+)\.(\d+)/.exec(tag);
-    if (!m) return null;
-    return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
-  }
-
-  function semverLess(a, b) {
-    if (!a || !b) return false;
-    for (var i = 0; i < 3; i++) {
-      if (a[i] !== b[i]) return a[i] < b[i];
-    }
-    return false;
-  }
-
-  function findApk(assets) {
-    if (!Array.isArray(assets)) return null;
-    var fallback = null;
-    for (var i = 0; i < assets.length; i++) {
-      var a = assets[i];
-      if (!a || typeof a.name !== 'string') continue;
-      var lower = a.name.toLowerCase();
-      if (lower.slice(-4) !== '.apk') continue;
-      var url = safeGithubUrl(a.browser_download_url);
-      if (!url) continue;
-      var item = { url: url, size: (typeof a.size === 'number' && a.size > 0) ? a.size : 0, name: a.name };
-      if (lower.indexOf('carkiwimacro') !== -1) return item;
-      if (!fallback) fallback = item;
-    }
-    return fallback;
-  }
-
-  function pickReleases(data) {
-    if (!Array.isArray(data)) return [];
-    var out = [];
-    for (var i = 0; i < data.length; i++) {
-      var r = data[i];
-      if (!r || typeof r !== 'object') continue;
-      if (r.draft === true || r.prerelease === true) continue;
-      var tag = typeof r.tag_name === 'string' ? r.tag_name : '';
-      if (tag.indexOf(TAG_PREFIX) !== 0) continue;
-      var published = r.published_at || r.created_at;
-      out.push({
-        tag: tag,
-        name: typeof r.name === 'string' ? r.name : '',
-        url: safeGithubUrl(r.html_url) || RELEASES_URL,
-        time: parseTime(published),
-        dateText: formatDate(published),
-        apk: findApk(r.assets),
-        semver: parseSemver(tag)
-      });
-    }
-    out.sort(function (a, b) {
-      if (a.semver && b.semver) {
-        for (var k = 0; k < 3; k++) {
-          if (a.semver[k] !== b.semver[k]) return b.semver[k] - a.semver[k];
-        }
-      } else if (a.semver) {
-        return -1;
-      } else if (b.semver) {
-        return 1;
-      }
-      return b.time - a.time;
-    });
-    return out;
-  }
-
-  function displayVersion(tag) {
-    return 'v' + tag.slice(TAG_PREFIX.length);
-  }
-
-  function showFallback(message) {
-    btn.setAttribute('href', RELEASES_URL);
-    meta.textContent = 'GitHub Releases로 이동';
-    meta.classList.remove('pulse');
-    status.textContent = message;
-    status.hidden = false;
-  }
-
-  function renderLatest(rel) {
-    btn.setAttribute('href', rel.apk ? rel.apk.url : rel.url);
-    var bits = [displayVersion(rel.tag)];
-    if (rel.apk && rel.apk.size) bits.push(formatSize(rel.apk.size));
-    if (rel.dateText) bits.push(rel.dateText);
-    meta.textContent = bits.join(' · ');
-    meta.classList.remove('pulse');
-    if (semverLess(rel.semver, EXPECTED)) {
-      status.textContent = 'GitHub Releases 최신 등록은 ' + displayVersion(rel.tag) + '예요. ' + MSG_EMPTY;
-      status.hidden = false;
-    } else {
-      status.textContent = '';
-      status.hidden = true;
-    }
-  }
-
-  function load() {
-    if (typeof window.fetch !== 'function') {
-      showFallback(MSG_ERROR);
-      return;
-    }
-
-    btn.setAttribute('href', RELEASES_URL);
-    meta.textContent = '최신 릴리스 확인 중…';
-    meta.classList.add('pulse');
-    status.textContent = '최신 릴리스를 확인하고 있어요…';
-    status.hidden = false;
-
-    var controller = (typeof AbortController === 'function') ? new AbortController() : null;
-    var timer = setTimeout(function () {
-      if (controller) { try { controller.abort(); } catch (e) {} }
-    }, TIMEOUT_MS);
-
-    var opts = { headers: { 'Accept': 'application/vnd.github+json' } };
-    if (controller) opts.signal = controller.signal;
-
-    fetch(API_URL, opts)
-      .then(function (res) {
-        clearTimeout(timer);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(function (data) {
-        var releases = pickReleases(data);
-        if (!releases.length) {
-          showFallback(MSG_EMPTY);
-          return;
-        }
-        renderLatest(releases[0]);
-      })
-      .catch(function () {
-        clearTimeout(timer);
-        showFallback(MSG_ERROR);
-      });
-  }
-
-  load();
 })();
 </script>
 </body>
